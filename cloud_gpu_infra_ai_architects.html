@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud & GPU Infra | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Cloud & GPU Infra</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive cloud and GPU infrastructure reference for AI architects — seven topics covering GPU tiers, spot vs on-demand, multi-GPU topology, cloud providers, CUDA memory hierarchy, GPU utilisation, and cost modelling</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('gpus',this)">GPU tiers</button>
+  <button class="nb" onclick="show('spot',this)">Spot vs on-demand</button>
+  <button class="nb" onclick="show('topology',this)">Multi-GPU topology</button>
+  <button class="nb" onclick="show('providers',this)">Cloud providers</button>
+  <button class="nb" onclick="show('cuda',this)">CUDA memory</button>
+  <button class="nb" onclick="show('util',this)">GPU utilisation</button>
+  <button class="nb" onclick="show('cost',this)">Cost modelling</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+const SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axX(x0,x1,tks,h,fmt){h=h||SH;const b=h-SP;return`<line x1="${SP}" y1="${b}" x2="${SW-SP}" y2="${b}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`+tks.map(t=>`<text x="${lx(t,x0,x1).toFixed(1)}" y="${b+13}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">${fmt?fmt(t):t}</text><line x1="${lx(t,x0,x1).toFixed(1)}" y1="${b}" x2="${lx(t,x0,x1).toFixed(1)}" y2="${b+4}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`).join('');}
+function ls(a,b,n){return Array.from({length:n||200},(_,i)=>a+(b-a)*i/((n||200)-1));}
+function pth(xs,ys,x0,x1,yMin,yMax,h){h=h||SH;return'M'+xs.map((x,i)=>lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMin,yMax,h).toFixed(1)).join('L');}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+const C={
+
+gpus:{
+  title:"GPU tiers — what you are actually renting",
+  tagline:"Not all GPUs are equal, and the differences matter for cost modelling. Memory bandwidth often dominates raw FLOPS for inference — generating tokens is memory-bound, not compute-bound. You are loading model weights from HBM on every forward pass. Picking the wrong GPU tier can mean paying 3× too much or hitting a wall at 70B models.",
+  tags:['blue','purple','amber'],tn:['hardware','inference','cost'],
+  viz(){
+    const metric=document.getElementById('gpu-met')?.value??'bw';
+    const gpus=[
+      {name:'T4',vram:16,bw:300,tflops:65,cost:0.53,col:'#888780'},
+      {name:'A10G',vram:24,bw:600,tflops:125,cost:1.50,col:'#1D9E75'},
+      {name:'A100 40',vram:40,bw:1555,tflops:312,cost:3.00,col:'#7F77DD'},
+      {name:'A100 80',vram:80,bw:2000,tflops:312,cost:4.50,col:'#534AB7'},
+      {name:'H100 SXM',vram:80,bw:3350,tflops:989,cost:10.00,col:'#378ADD'},
+      {name:'H100 NVL',vram:188,bw:7800,tflops:1979,cost:18.00,col:'#185FA5'},
+    ];
+    const metricKey={bw:'bw',flops:'tflops',vram:'vram',perf:'dollar'}[metric]||'bw';
+    const vals=gpus.map(g=>metricKey==='dollar'?g.tflops/g.cost:g[metricKey]);
+    const maxVal=Math.max(...vals);
+    const H=SH+20;
+    const barW=(SW-2*SP)/gpus.length-10;
+    const labels={bw:'memory bandwidth (GB/s)',flops:'FP16 TFLOPS',vram:'VRAM (GB)',dollar:'TFLOPS per $/hr'};
+    return`
+<div class="sr"><span style="width:80px">metric</span>
+<select id="gpu-met" onchange="refresh('gpus')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">
+<option value="bw" ${metric==='bw'?'selected':''}>memory bandwidth</option>
+<option value="flops" ${metric==='flops'?'selected':''}>FP16 TFLOPS</option>
+<option value="vram" ${metric==='vram'?'selected':''}>VRAM</option>
+<option value="dollar" ${metric==='dollar'?'selected':''}>TFLOPS per $/hr</option>
+</select></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${gpus.map((g,i)=>{
+    const v=metricKey==='dollar'?g.tflops/g.cost:g[metricKey];
+    const bh=((H-80)*(v/maxVal));
+    const x=SP+i*(barW+10);
+    return`<rect x="${x}" y="${H-60-bh}" width="${barW}" height="${bh}" rx="4" fill="${g.col}" opacity="0.75"/>
+    <text x="${x+barW/2}" y="${H-44}" text-anchor="middle" font-size="10" fill="${g.col}" font-weight="500">${g.name}</text>
+    <text x="${x+barW/2}" y="${H-30}" text-anchor="middle" font-size="10" fill="${g.col}">${v>=1000?(v/1000).toFixed(1)+'K':v.toFixed(0)}</text>
+    <text x="${x+barW/2}" y="${H-16}" text-anchor="middle" font-size="9" fill="var(--color-text-tertiary)">$${g.cost}/hr</text>`;
+  }).join('')}
+  <text x="${SP}" y="${H-2}" font-size="10" fill="var(--color-text-tertiary)">${labels[metric]}  |  on-demand spot pricing varies ±60%</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">inference bottleneck</div><div class="mcard-val">memory-bound</div><div class="mcard-sub">bandwidth matters more than FLOPS for token generation</div></div>
+  <div class="mcard"><div class="mcard-label">H100 bw gain vs A100</div><div class="mcard-val" style="color:var(--color-text-success)">1.7× (SXM) / 3.9× (NVL)</div><div class="mcard-sub">direct inference throughput multiplier</div></div>
+  <div class="mcard"><div class="mcard-label">70B model minimum</div><div class="mcard-val">2× A100 80GB</div><div class="mcard-sub">fp16 weights = 140 GB; needs NVLink node</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> torch
+
+<span class="cm"># Inspect available GPUs at runtime — drive config from hardware</span>
+<span class="kw">def</span> gpu_inventory():
+    <span class="kw">if not</span> torch.cuda.is_available():
+        <span class="kw">return</span> []
+    gpus = []
+    <span class="kw">for</span> i <span class="kw">in</span> range(torch.cuda.device_count()):
+        p = torch.cuda.get_device_properties(i)
+        gpus.append({
+            <span class="st">"index"</span>:  i,
+            <span class="st">"name"</span>:   p.name,
+            <span class="st">"vram_gb"</span>: p.total_memory / 1e9,
+            <span class="st">"sm_count"</span>: p.multi_processor_count,
+        })
+    <span class="kw">return</span> gpus
+
+<span class="cm"># Choose tensor-parallel size based on available VRAM</span>
+<span class="kw">def</span> choose_tp_size(model_size_b: float) -> int:
+    gpus = gpu_inventory()
+    vram = gpus[<span class="st">0</span>][<span class="st">"vram_gb"</span>] <span class="kw">if</span> gpus <span class="kw">else</span> <span class="st">0</span>
+    needed_gb = model_size_b * <span class="st">2</span>   <span class="cm"># fp16: 2 bytes/param</span>
+    <span class="kw">return</span> max(<span class="st">1</span>, int(needed_gb / vram) + <span class="st">1</span>)
+
+tp = choose_tp_size(<span class="st">70</span>)   <span class="cm"># 70B → 4× A100 80GB</span>`,
+  insight:"The metric most architects overlook is memory bandwidth efficiency, not raw TFLOPS. An H100 SXM is 2.3× faster than an A100 at matrix multiply but only 1.7× faster at bandwidth — which means for inference-heavy workloads, the H100 cost premium of ~2.2× is only justified if you are doing substantial prefill (prompt processing) or training. For pure decode-heavy inference with short prompts and long outputs, two A100 80GBs often beat one H100 on cost-per-token. Always profile arithmetic intensity on your actual workload before committing to a GPU tier.",
+  prompt:"How do I measure arithmetic intensity for my specific LLM workload to decide between A100 and H100?"
+},
+
+spot:{
+  title:"Spot vs on-demand vs reserved — the cost triangle",
+  tagline:"Spot instances offer 60–70% discounts but can be reclaimed with 2 minutes notice. On-demand instances have no interruption risk but cost 3× more. Reserved capacity (1–3yr commit) sits in between. The correct choice depends on workload type: training jobs can checkpoint and resume; inference APIs cannot tolerate cold-start delays. Getting this wrong is the most common source of avoidable GPU spend.",
+  tags:['amber','teal','coral'],tn:['cost','reliability','MLOps'],
+  viz(){
+    const hrs=parseInt(document.getElementById('sp-hrs')?.value??48);
+    const gpus=parseInt(document.getElementById('sp-gpus')?.value??8);
+    const intRate=parseFloat(document.getElementById('sp-int')?.value??0.15);
+    const odPh=4.50,spotPh=1.50,resPh=2.80;
+    const odTotal=hrs*gpus*odPh;
+    const spotTotal=hrs*gpus*spotPh;
+    const resTotal=hrs*gpus*resPh;
+    const rerunCost=spotTotal*intRate*0.3;
+    const spotEffective=spotTotal+rerunCost;
+    const H=SH+10;
+    const hVals=ls(1,168,200);
+    const maxCost=168*gpus*odPh;
+    const pathOD=pth(hVals,hVals.map(h=>h*gpus*odPh),1,168,0,maxCost,H);
+    const pathRes=pth(hVals,hVals.map(h=>h*gpus*resPh),1,168,0,maxCost,H);
+    const pathSpot=pth(hVals,hVals.map(h=>h*gpus*spotPh),1,168,0,maxCost,H);
+    return`
+<div class="sr"><span style="width:80px">duration (hrs)</span><input type="range" id="sp-hrs" min="1" max="168" step="1" value="${hrs}" oninput="refresh('spot')"><span class="sv">${hrs}h</span></div>
+<div class="sr"><span style="width:80px">GPU count</span><input type="range" id="sp-gpus" min="1" max="64" step="1" value="${gpus}" oninput="refresh('spot')"><span class="sv">${gpus}× A100</span></div>
+<div class="sr"><span style="width:80px">interruption rate</span><input type="range" id="sp-int" min="0" max="0.5" step="0.01" value="${intRate}" oninput="refresh('spot')"><span class="sv">${(intRate*100).toFixed(0)}%</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(1,168,[24,48,96,168],H,v=>v+'h')}
+  <path d="${pathOD}" fill="none" stroke="#E24B4A" stroke-width="2"/>
+  <path d="${pathRes}" fill="none" stroke="#EF9F27" stroke-width="2"/>
+  <path d="${pathSpot}" fill="none" stroke="#1D9E75" stroke-width="2"/>
+  <line x1="${lx(hrs,1,168).toFixed(1)}" y1="${SP}" x2="${lx(hrs,1,168).toFixed(1)}" y2="${H-SP}" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#E24B4A">on-demand: $${odTotal.toFixed(0)}</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="#EF9F27">reserved (1yr): $${resTotal.toFixed(0)}</text>
+  <text x="${SW-SP}" y="46" text-anchor="end" font-size="11" fill="#1D9E75">spot + reruns: $${spotEffective.toFixed(0)}</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">spot savings vs on-demand</div><div class="mcard-val" style="color:var(--color-text-success)">$${(odTotal-spotEffective).toFixed(0)}</div><div class="mcard-sub">${((1-spotEffective/odTotal)*100).toFixed(0)}% cheaper incl. rerun cost</div></div>
+  <div class="mcard"><div class="mcard-label">interruption rerun cost</div><div class="mcard-val" style="color:${rerunCost>200?'var(--color-text-warning)':'var(--color-text-primary)'}">$${rerunCost.toFixed(0)}</div><div class="mcard-sub">${(intRate*100).toFixed(0)}% interrupt rate × partial rerun</div></div>
+  <div class="mcard"><div class="mcard-label">recommended for training</div><div class="mcard-val">spot + checkpoints</div><div class="mcard-sub">save every 15–30 min, resume from last</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> torch, os
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+
+<span class="cm"># Spot-safe training loop — checkpoint on every epoch</span>
+<span class="cm"># On AWS: SIGTERM fires 2 min before reclaim; catch it to save cleanly</span>
+<span class="kw">import</span> signal, sys
+
+<span class="kw">def</span> handle_spot_termination(signum, frame):
+    print(<span class="st">"Spot reclaim signal — saving checkpoint"</span>)
+    save_checkpoint(model, optimizer, epoch, step)
+    sys.exit(<span class="st">0</span>)
+
+signal.signal(signal.SIGTERM, handle_spot_termination)
+
+<span class="kw">def</span> save_checkpoint(model, opt, epoch, step, path=<span class="st">"ckpt/"</span>):
+    Path(path).mkdir(exist_ok=<span class="st">True</span>)
+    torch.save({
+        <span class="st">"epoch"</span>: epoch, <span class="st">"step"</span>: step,
+        <span class="st">"model"</span>: model.state_dict(),
+        <span class="st">"optimizer"</span>: opt.state_dict(),
+    }, <span class="st">f"{path}/ckpt_e{epoch}_s{step}.pt"</span>)
+
+<span class="kw">def</span> load_latest_checkpoint(model, opt, path=<span class="st">"ckpt/"</span>):
+    ckpts = sorted(Path(path).glob(<span class="st">"*.pt"</span>))
+    <span class="kw">if not</span> ckpts: <span class="kw">return</span> <span class="st">0</span>, <span class="st">0</span>
+    ck = torch.load(ckpts[<span class="st">-1</span>])
+    model.load_state_dict(ck[<span class="st">"model"</span>])
+    opt.load_state_dict(ck[<span class="st">"optimizer"</span>])
+    <span class="kw">return</span> ck[<span class="st">"epoch"</span>], ck[<span class="st">"step"</span>]`,
+  insight:"The worst spot instance mistake is not the interruptions themselves — it is storing checkpoints only on local instance storage, which disappears on reclaim. Checkpoints must go to durable object storage (S3, GCS) immediately after saving. The second mistake is using spot instances for inference serving. Even a 2-minute interruption while a replacement instance cold-starts (model load on A100 takes 30–90 seconds) will cause your p99 latency SLA to spike catastrophically. Use on-demand or reserved for serving, spot for training and batch inference jobs.",
+  prompt:"How do I design a fault-tolerant distributed training loop that handles spot interruptions gracefully on AWS?"
+},
+
+topology:{
+  title:"Multi-GPU topology — NVLink, PCIe, and InfiniBand",
+  tagline:"When a model does not fit on one GPU you need multiple GPUs to communicate tensor shards. The interconnect bandwidth determines whether tensor parallelism is viable. NVLink (within an 8-GPU node) delivers ~600 GB/s — fast enough for tight tensor parallelism. PCIe delivers ~64 GB/s — acceptable only for pipeline parallelism with large compute chunks between syncs. Cross-node InfiniBand tops out at ~25 GB/s per link.",
+  tags:['blue','purple','teal'],tn:['hardware','distributed','systems'],
+  viz(){
+    const mode=document.getElementById('top-mode')?.value??'nvlink';
+    const modelB=parseFloat(document.getElementById('top-mb')?.value??70);
+    const gpus=parseInt(document.getElementById('top-gpus')?.value??8);
+    const bwMap={nvlink:600,pcie:64,infiniband:25};
+    const bw=bwMap[mode]||600;
+    const shardGB=(modelB*2)/gpus;
+    const syncBytes=shardGB*1024*0.1;
+    const syncMs=(syncBytes/bw)*1000;
+    const H=SH;
+    const bwVals=[25,64,200,400,600,1200,3600];
+    const maxSyncMs=(syncBytes/25)*1000;
+    const pathSync=pth(bwVals,bwVals.map(b=>(syncBytes/b)*1000),25,3600,0,maxSyncMs,H);
+    const curX=lx(bw,25,3600);
+    const curY=ly(syncMs,0,maxSyncMs,H);
+    return`
+<div class="sr"><span style="width:80px">interconnect</span>
+<select id="top-mode" onchange="refresh('topology')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">
+<option value="nvlink" ${mode==='nvlink'?'selected':''}>NVLink (same node)</option>
+<option value="pcie" ${mode==='pcie'?'selected':''}>PCIe (same node)</option>
+<option value="infiniband" ${mode==='infiniband'?'selected':''}>InfiniBand (cross-node)</option>
+</select></div>
+<div class="sr"><span style="width:80px">model size</span><input type="range" id="top-mb" min="7" max="405" step="7" value="${modelB}" oninput="refresh('topology')"><span class="sv">${modelB}B</span></div>
+<div class="sr"><span style="width:80px">GPU count</span><input type="range" id="top-gpus" min="2" max="64" step="2" value="${gpus}" oninput="refresh('topology')"><span class="sv">${gpus} GPUs</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(25,3600,[64,200,600,1200,3600],H,v=>v+'GB/s')}
+  <path d="${pathSync}" fill="none" stroke="#7F77DD" stroke-width="2"/>
+  <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="5" fill="${mode==='nvlink'?'#1D9E75':mode==='pcie'?'#EF9F27':'#E24B4A'}"/>
+  <line x1="${curX.toFixed(1)}" y1="${SP}" x2="${curX.toFixed(1)}" y2="${H-SP}" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="${curX+8}" y="${curY-6}" font-size="11" fill="${mode==='nvlink'?'#1D9E75':mode==='pcie'?'#EF9F27':'#E24B4A'}">${syncMs.toFixed(1)}ms sync @ ${bw} GB/s</text>
+  <text x="${SP}" y="${H-32}" font-size="10" fill="var(--color-text-tertiary)">x-axis: interconnect bandwidth  |  y-axis: all-reduce sync time per layer</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">shard size per GPU</div><div class="mcard-val">${shardGB.toFixed(1)} GB</div><div class="mcard-sub">${modelB}B × fp16 ÷ ${gpus} GPUs</div></div>
+  <div class="mcard"><div class="mcard-label">all-reduce latency</div><div class="mcard-val" style="color:${syncMs>5?'var(--color-text-danger)':syncMs>1?'var(--color-text-warning)':'var(--color-text-success)'}">${syncMs.toFixed(1)}ms</div><div class="mcard-sub">${mode} @ ${bw} GB/s</div></div>
+  <div class="mcard"><div class="mcard-label">recommended strategy</div><div class="mcard-val" style="font-size:12px">${mode==='nvlink'?'tensor parallel':'pipeline parallel'}</div><div class="mcard-sub">${mode==='nvlink'?'tight sync viable':'hide latency with large micro-batches'}</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> torch
+<span class="kw">import</span> torch.distributed <span class="kw">as</span> dist
+
+<span class="cm"># Detect interconnect quality at startup — choose parallelism strategy accordingly</span>
+<span class="kw">def</span> detect_interconnect():
+    <span class="cm"># P2P access = NVLink or fast PCIe; no P2P = separate PCIe domains</span>
+    <span class="kw">if</span> torch.cuda.device_count() < <span class="st">2</span>:
+        <span class="kw">return</span> <span class="st">"single"</span>
+    can_p2p = torch.cuda.can_device_access_peer(<span class="st">0</span>, <span class="st">1</span>)
+    <span class="kw">return</span> <span class="st">"nvlink"</span> <span class="kw">if</span> can_p2p <span class="kw">else</span> <span class="st">"pcie"</span>
+
+<span class="cm"># NCCL backend automatically uses NVLink when available</span>
+dist.init_process_group(backend=<span class="st">"nccl"</span>, init_method=<span class="st">"env://"</span>)
+
+<span class="cm"># Benchmark actual all-reduce bandwidth before committing to TP size</span>
+<span class="kw">def</span> bench_allreduce(size_mb=<span class="st">256</span>):
+    <span class="kw">import</span> time
+    t = torch.randn(size_mb * <span class="st">1024</span> * <span class="st">256</span>, device=<span class="st">"cuda"</span>)
+    torch.cuda.synchronize()
+    t0 = time.perf_counter()
+    dist.all_reduce(t, op=dist.ReduceOp.SUM)
+    torch.cuda.synchronize()
+    elapsed = time.perf_counter() - t0
+    bw_gbs = (t.nbytes * <span class="st">2</span>) / elapsed / <span class="st">1e9</span>
+    <span class="kw">return</span> bw_gbs`,
+  insight:"The interconnect determines your practical tensor-parallel ceiling, not the GPU count. With PCIe, all-reduce sync across 8 GPUs for a 70B model layer takes ~40ms — longer than the actual compute step. This makes tensor parallelism slower than a single GPU. The fix is pipeline parallelism: partition layers across GPUs, pass activations sequentially, and overlap compute with communication using micro-batches. NVLink changes the equation entirely — ~2ms sync makes tight tensor parallelism viable. This is why P4d instances (NVLink) cost more than P3 (PCIe) but are essential for large models. Always benchmark actual all-reduce bandwidth with NCCL tests before designing your parallelism strategy.",
+  prompt:"How do I choose between tensor parallelism and pipeline parallelism given my specific GPU interconnect topology?"
+},
+
+providers:{
+  title:"Cloud providers — real differences for AI workloads",
+  tagline:"AWS, GCP, and Azure each have meaningful differences in GPU availability, networking, managed services, and pricing. The right choice depends on your existing ecosystem, team expertise, and workload mix. TPUs on GCP are genuinely competitive for large-scale transformer training. AWS has the broadest GPU availability and ecosystem. Azure is the default for Microsoft/OpenAI integrations.",
+  tags:['blue','teal','amber'],tn:['infrastructure','cost','architecture'],
+  viz(){
+    const H=SH+20;
+    const provider=document.getElementById('prov-sel')?.value??'aws';
+    const providers={
+      aws:{
+        gpu_avail:95,ecosystem:95,managed:85,tpu:0,networking:90,spot_avail:88,
+        instances:['p4d.24xlarge — 8× A100 40GB + EFA','p4de.24xlarge — 8× A100 80GB + EFA','p5.48xlarge — 8× H100 + EFA','g5.48xlarge — 8× A10G (inference)'],
+        note:'EFA (Elastic Fabric Adapter) = InfiniBand-class networking. Best GPU availability globally. SageMaker for managed training/serving.'
+      },
+      gcp:{
+        gpu_avail:80,ecosystem:78,managed:80,tpu:98,networking:85,spot_avail:75,
+        instances:['a2-highgpu-8g — 8× A100 40GB','a2-ultragpu-8g — 8× A100 80GB','a3-highgpu-8g — 8× H100','tpu-v4-pod — up to 4096 chips'],
+        note:'TPU v4/v5 pods are 2–4× cost-efficient vs A100 for JAX/XLA workloads. Cloud TPU is the default for Google-scale training.'
+      },
+      azure:{
+        gpu_avail:82,ecosystem:85,managed:88,tpu:0,networking:82,spot_avail:78,
+        instances:['ND96asr_v4 — 8× A100 40GB + InfiniBand','ND96amsr_v4 — 8× A100 80GB','ND96isr_H100_v5 — 8× H100 + InfiniBand','NVadsA10_v5 — A10 inference'],
+        note:'Best for Microsoft/Azure ecosystem. Native OpenAI API integration. Azure ML for managed pipelines. Strong enterprise compliance.'
+      }
+    };
+    const p=providers[provider];
+    const metrics=['GPU avail','ecosystem','managed svc','TPU','networking','spot avail'];
+    const vals=[p.gpu_avail,p.ecosystem,p.managed,p.tpu,p.networking,p.spot_avail];
+    const cols={aws:'#EF9F27',gcp:'#1D9E75',azure:'#378ADD'};
+    const col=cols[provider];
+    const barW=(SW-2*SP)/metrics.length-10;
+    return`
+<div class="sr"><span style="width:60px">provider</span>
+<select id="prov-sel" onchange="refresh('providers')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">
+<option value="aws" ${provider==='aws'?'selected':''}>AWS</option>
+<option value="gcp" ${provider==='gcp'?'selected':''}>Google Cloud</option>
+<option value="azure" ${provider==='azure'?'selected':''}>Azure</option>
+</select><span class="sv" style="color:${col}">${provider.toUpperCase()}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${metrics.map((m,i)=>{
+    const v=vals[i];
+    const bh=((H-90)*(v/100));
+    const x=SP+i*(barW+10);
+    return`<rect x="${x}" y="${H-70-bh}" width="${barW}" height="${bh}" rx="4" fill="${col}" opacity="0.75"/>
+    <text x="${x+barW/2}" y="${H-54}" text-anchor="middle" font-size="9" fill="${col}">${m}</text>
+    <text x="${x+barW/2}" y="${H-40}" text-anchor="middle" font-size="10" fill="${col}" font-weight="500">${v}</text>`;
+  }).join('')}
+  <text x="${SP}" y="${H-22}" font-size="10" fill="var(--color-text-tertiary)" style="font-style:italic">${p.note}</text>
+  <text x="${SP}" y="${H-8}" font-size="10" fill="var(--color-text-tertiary)">scores 0–100 (subjective, 2025 mid-year)  |  GPU availability varies by region and time</text>
+</svg>
+<div class="mcard" style="margin-top:8px"><div class="mcard-label">key instance types</div><div style="margin-top:6px">${p.instances.map(s=>`<div style="font-size:12px;color:var(--color-text-secondary);padding:2px 0;font-family:var(--font-mono)">${s}</div>`).join('')}</div></div>`;
+  },
+  code:`<span class="kw">import</span> requests, boto3
+
+<span class="cm"># Detect cloud provider at runtime — drive config from environment</span>
+<span class="kw">def</span> detect_cloud():
+    endpoints = {
+        <span class="st">"aws"</span>:   <span class="st">"http://169.254.169.254/latest/meta-data/instance-type"</span>,
+        <span class="st">"gcp"</span>:   <span class="st">"http://metadata.google.internal/computeMetadata/v1/instance/machine-type"</span>,
+        <span class="st">"azure"</span>: <span class="st">"http://169.254.169.254/metadata/instance?api-version=2021-02-01"</span>,
+    }
+    <span class="kw">for</span> cloud, url <span class="kw">in</span> endpoints.items():
+        <span class="kw">try</span>:
+            r = requests.get(url, timeout=<span class="st">0.5</span>,
+                headers={<span class="st">"Metadata"</span>: <span class="st">"true"</span>} <span class="kw">if</span> cloud == <span class="st">"gcp"</span> <span class="kw">else</span> {})
+            <span class="kw">if</span> r.status_code == <span class="st">200</span>: <span class="kw">return</span> cloud, r.text[:<span class="st">120</span>]
+        <span class="kw">except</span>: <span class="kw">pass</span>
+    <span class="kw">return</span> <span class="st">"unknown"</span>, <span class="st">""</span>
+
+<span class="cm"># Upload checkpoint to S3 (works on AWS and GCP via gsutil-compatible SDK)</span>
+<span class="kw">def</span> upload_checkpoint(local_path: str, bucket: str, key: str):
+    s3 = boto3.client(<span class="st">"s3"</span>)
+    s3.upload_file(local_path, bucket, key)
+    print(<span class="st">f"Checkpoint saved: s3://{bucket}/{key}"</span>)`,
+  insight:"The biggest provider decision mistake is treating all A100s as equivalent across clouds. AWS P4d instances use EFA networking that delivers near-InfiniBand performance for multi-node training. GCP A2 instances use Google's Jupiter network fabric which is competitive. Azure NDv4 uses InfiniBand HDR. The difference matters enormously at scale: a 200-node training run on fast inter-node networking completes in hours vs days on slow networking. Always test actual all-reduce bandwidth with NCCL tests before committing to a multi-node topology. Synthetic benchmarks from provider marketing are always measured under ideal conditions.",
+  prompt:"How do I benchmark actual multi-node networking bandwidth on my cloud provider before committing to a large training run?"
+},
+
+cuda:{
+  title:"CUDA memory hierarchy — what every AI architect must understand",
+  tagline:"You do not need to write CUDA kernels, but you must understand the memory hierarchy to diagnose performance problems. The most common production bottleneck is not model architecture — it is unnecessary data movement: CPU↔GPU transfers over PCIe, redundant host↔device syncs, and fragmented memory allocations. Each level of the hierarchy has wildly different bandwidth.",
+  tags:['purple','blue','coral'],tn:['CUDA','performance','hardware'],
+  viz(){
+    const H=SH+30;
+    const op=document.getElementById('cuda-op')?.value??'hbm';
+    const layers=[
+      {name:'Registers',bw:19000,size:'256 KB/SM',col:'#534AB7',desc:'per-thread fastest'},
+      {name:'Shared mem',bw:12000,size:'48 KB/SM',col:'#7F77DD',desc:'explicit L1'},
+      {name:'L2 cache',bw:4000,size:'40 MB',col:'#1D9E75',desc:'automatic'},
+      {name:'HBM (VRAM)',bw:2000,size:'80 GB',col:'#EF9F27',desc:'main GPU RAM'},
+      {name:'PCIe (CPU)',bw:32,size:'host RAM',col:'#E24B4A',desc:'CPU↔GPU transfer'},
+    ];
+    const opBW={registers:19000,shared:12000,l2:4000,hbm:2000,pcie:32}[op]||2000;
+    const dataGB=parseFloat(document.getElementById('cuda-data')?.value??1.0);
+    const timeMs=(dataGB*1024)/opBW*1000;
+    const maxBW=19000;
+    const barH=22,gap=8,startY=12;
+    const isActive=(l)=>({registers:'Registers',shared:'Shared mem',l2:'L2 cache',hbm:'HBM (VRAM)',pcie:'PCIe (CPU)'}[op]===l.name);
+    return`
+<div class="sr"><span style="width:80px">memory level</span>
+<select id="cuda-op" onchange="refresh('cuda')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">
+<option value="registers" ${op==='registers'?'selected':''}>Registers</option>
+<option value="shared" ${op==='shared'?'selected':''}>Shared memory</option>
+<option value="l2" ${op==='l2'?'selected':''}>L2 cache</option>
+<option value="hbm" ${op==='hbm'?'selected':''}>HBM (VRAM)</option>
+<option value="pcie" ${op==='pcie'?'selected':''}>PCIe (CPU↔GPU)</option>
+</select></div>
+<div class="sr"><span style="width:80px">data size</span><input type="range" id="cuda-data" min="0.1" max="10" step="0.1" value="${dataGB}" oninput="refresh('cuda')"><span class="sv">${dataGB.toFixed(1)} GB</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H+20}">
+  ${layers.map((l,i)=>{
+    const y=startY+i*(barH+gap);
+    const active=isActive(l);
+    const barW=(SW-2*SP-180)*(l.bw/maxBW);
+    return`<text x="${SP}" y="${y+15}" font-size="11" fill="${active?l.col:'var(--color-text-secondary)'}" font-weight="${active?500:400}">${l.name}</text>
+    <rect x="${SP+100}" y="${y}" width="${(SW-2*SP-180)}" height="${barH}" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>
+    <rect x="${SP+100}" y="${y}" width="${barW.toFixed(1)}" height="${barH}" rx="4" fill="${l.col}" opacity="${active?0.85:0.3}"/>
+    ${active?`<rect x="${SP+99}" y="${y-1}" width="${barW+2}" height="${barH+2}" rx="5" fill="none" stroke="${l.col}" stroke-width="1.5"/>`:''}
+    <text x="${SP+108+barW}" y="${y+15}" font-size="10" fill="${l.col}" font-weight="${active?500:400}">${l.bw>=1000?(l.bw/1000).toFixed(0)+'K':l.bw} GB/s</text>
+    <text x="${SW-SP}" y="${y+15}" text-anchor="end" font-size="9" fill="var(--color-text-tertiary)">${l.size}</text>`;
+  }).join('')}
+  <text x="${SP}" y="${H+16}" font-size="10" fill="var(--color-text-tertiary)">time to move ${dataGB.toFixed(1)} GB at selected level: ${timeMs<1?timeMs.toFixed(3)+'ms':timeMs.toFixed(1)+'ms'}  |  PCIe is ${(19000/32).toFixed(0)}× slower than registers</text>
+</svg>
+<div class="grid2">
+  <div class="mcard"><div class="mcard-label">transfer time (${dataGB.toFixed(1)} GB)</div><div class="mcard-val" style="color:${op==='pcie'?'var(--color-text-danger)':'var(--color-text-success)'}">${timeMs<1?timeMs.toFixed(3)+'ms':timeMs.toFixed(1)+'ms'}</div><div class="mcard-sub">${opBW} GB/s at ${op.toUpperCase()} level</div></div>
+  <div class="mcard"><div class="mcard-label">vs PCIe baseline</div><div class="mcard-val">${op==='pcie'?'baseline':(opBW/32).toFixed(0)+'× faster'}</div><div class="mcard-sub">${op==='pcie'?'this is the bottleneck to avoid':'keep tensors on GPU — never go via CPU'}</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> torch
+
+<span class="cm"># WRONG: unnecessary CPU round-trip (PCIe bottleneck)</span>
+<span class="kw">def</span> slow_postprocess(logits: torch.Tensor) -> list:
+    arr = logits.cpu().numpy()         <span class="cm"># GPU→CPU: PCIe transfer + sync</span>
+    top = arr.argmax(axis=-<span class="st">1</span>).tolist() <span class="cm"># numpy on CPU</span>
+    <span class="kw">return</span> top
+
+<span class="cm"># RIGHT: stay on GPU, use torch ops throughout</span>
+<span class="kw">def</span> fast_postprocess(logits: torch.Tensor) -> torch.Tensor:
+    <span class="kw">return</span> logits.argmax(dim=-<span class="st">1</span>)      <span class="cm"># stays in HBM, no PCIe transfer</span>
+
+<span class="cm"># Profile to find actual bottlenecks — always measure before optimising</span>
+<span class="kw">with</span> torch.profiler.profile(
+    activities=[
+        torch.profiler.ProfilerActivity.CPU,
+        torch.profiler.ProfilerActivity.CUDA,
+    ],
+    record_shapes=<span class="st">True</span>,
+    with_flops=<span class="st">True</span>,
+) <span class="kw">as</span> prof:
+    output = model(input_tensor)
+
+<span class="cm"># Sort by CUDA time to find GPU bottlenecks</span>
+print(prof.key_averages().table(
+    sort_by=<span class="st">"cuda_time_total"</span>, row_limit=<span class="st">10</span>
+))`,
+  insight:"The PCIe bottleneck is 600× slower than HBM and 600,000× slower than registers — yet it is the most common performance problem in production ML systems. It is usually invisible until you profile: code that looks fine (a single .cpu().numpy() call) can dominate your inference latency when it is inside a tight generation loop. Use torch.profiler, not wall-clock timing, to find real bottlenecks. The second most common mistake is calling torch.cuda.synchronize() unnecessarily — it stalls the GPU pipeline and forces sequential execution. Only synchronize when you actually need the result on CPU.",
+  prompt:"How do I profile and eliminate CPU-GPU data transfer bottlenecks in my PyTorch inference pipeline?"
+},
+
+util:{
+  title:"GPU utilisation — the metric you are probably ignoring",
+  tagline:"nvidia-smi's 'GPU utilization %' means 'was any kernel running in this sampling window?' — not 'how busy were the SMs?'. A model that runs one tiny kernel per second shows 100% utilisation by this metric. True metrics are SM active %, tensor core utilisation, and memory bandwidth utilisation. A well-tuned inference server should show SM active > 70% and bandwidth util > 50%.",
+  tags:['teal','amber','blue'],tn:['monitoring','performance','MLOps'],
+  viz(){
+    const batchSize=parseInt(document.getElementById('util-bs')?.value??4);
+    const seqLen=parseInt(document.getElementById('util-sl')?.value??512);
+    const H=SH;
+    const smUtil=Math.min(96,8+55*(1-Math.exp(-batchSize/10))+25*(1-Math.exp(-seqLen/600)));
+    const bwUtil=Math.min(92,10+50*(1-Math.exp(-batchSize/8))+20*(1-Math.exp(-seqLen/500)));
+    const tcUtil=Math.min(88,5+48*(1-Math.exp(-batchSize/12))+22*(1-Math.exp(-seqLen/700)));
+    const nvsmiFake=smUtil>10?Math.min(99,smUtil+15):10;
+    const bsVals=ls(1,64,200);
+    const maxUtil=100;
+    const pathSM=pth(bsVals,bsVals.map(b=>Math.min(96,8+55*(1-Math.exp(-b/10))+25*(1-Math.exp(-seqLen/600)))),1,64,0,maxUtil,H);
+    const pathNV=pth(bsVals,bsVals.map(b=>Math.min(99,(Math.min(96,8+55*(1-Math.exp(-b/10))+25*(1-Math.exp(-seqLen/600))))+15)),1,64,0,maxUtil,H);
+    return`
+<div class="sr"><span style="width:72px">batch size</span><input type="range" id="util-bs" min="1" max="64" step="1" value="${batchSize}" oninput="refresh('util')"><span class="sv">bs=${batchSize}</span></div>
+<div class="sr"><span style="width:72px">seq length</span><input type="range" id="util-sl" min="64" max="4096" step="64" value="${seqLen}" oninput="refresh('util')"><span class="sv">${seqLen} tok</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(1,64,[8,16,32,48,64],H)}
+  <path d="${pathNV}" fill="none" stroke="#888780" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <path d="${pathSM}" fill="none" stroke="#7F77DD" stroke-width="2"/>
+  <line x1="${lx(batchSize,1,64).toFixed(1)}" y1="${SP}" x2="${lx(batchSize,1,64).toFixed(1)}" y2="${H-SP}" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="3 2"/>
+  <line x1="${SP}" y1="${ly(70,0,100,H).toFixed(1)}" x2="${SW-SP}" y2="${ly(70,0,100,H).toFixed(1)}" stroke="#1D9E75" stroke-width="0.5" stroke-dasharray="4 3"/>
+  <text x="${SW-SP-4}" y="${ly(70,0,100,H)-4}" text-anchor="end" font-size="10" fill="#1D9E75">70% target</text>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#888780">nvidia-smi util (misleading): ${nvsmiFake.toFixed(0)}%</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="#7F77DD">true SM active: ${smUtil.toFixed(0)}%</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">SM active %</div><div class="mcard-val" style="color:${smUtil<40?'var(--color-text-danger)':smUtil<70?'var(--color-text-warning)':'var(--color-text-success)'}">${smUtil.toFixed(0)}%</div><div class="mcard-sub">${smUtil<40?'waste — increase batch size':smUtil<70?'acceptable, room to improve':'well utilised'}</div></div>
+  <div class="mcard"><div class="mcard-label">memory BW util</div><div class="mcard-val">${bwUtil.toFixed(0)}%</div><div class="mcard-sub">HBM bandwidth saturation</div></div>
+  <div class="mcard"><div class="mcard-label">tensor core util</div><div class="mcard-val">${tcUtil.toFixed(0)}%</div><div class="mcard-sub">matrix multiply efficiency</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> pynvml
+
+pynvml.nvmlInit()
+handle = pynvml.nvmlDeviceGetHandleByIndex(<span class="st">0</span>)
+
+<span class="kw">def</span> gpu_metrics() -> dict:
+    util = pynvml.nvmlDeviceGetUtilizationRates(handle)
+    mem  = pynvml.nvmlDeviceGetMemoryInfo(handle)
+    <span class="kw">return</span> {
+        <span class="st">"sm_util_pct"</span>:   util.gpu,           <span class="cm"># SM utilisation — real signal</span>
+        <span class="st">"mem_bw_pct"</span>:    util.memory,        <span class="cm"># HBM bandwidth saturation</span>
+        <span class="st">"vram_used_gb"</span>:  mem.used / <span class="st">1e9</span>,
+        <span class="st">"vram_free_gb"</span>:  mem.free / <span class="st">1e9</span>,
+    }
+
+<span class="cm"># Deep profiling with DCGM (production Prometheus metrics)</span>
+<span class="cm"># Run alongside your serving stack:</span>
+<span class="cm"># docker run --gpus all --rm nvcr.io/nvidia/k8s/dcgm-exporter:latest</span>
+<span class="cm">#</span>
+<span class="cm"># Key metrics to alert on:</span>
+<span class="cm"># DCGM_FI_DEV_SM_ACTIVE        > 0.70  (SM utilisation)</span>
+<span class="cm"># DCGM_FI_DEV_MEM_BW_UTIL      > 0.50  (bandwidth util)</span>
+<span class="cm"># DCGM_FI_DEV_GPU_TEMP          < 85°C (thermal throttle)</span>
+<span class="cm"># DCGM_FI_DEV_POWER_USAGE       vs TDP (power efficiency)</span>`,
+  insight:"The 'GPU at 100%' alert is almost always a false reassurance. nvidia-smi reports 100% if any kernel ran at any point during its sampling window (default 1s). A model that spends 900ms waiting for CPU preprocessing and runs a 100ms GPU kernel will report 100% GPU utilisation while actually wasting 90% of its GPU time. Use DCGM exporter with Prometheus/Grafana to get SM_ACTIVE, which measures actual streaming multiprocessor occupancy. If SM_ACTIVE is below 40%, your bottleneck is almost certainly CPU-side: data loading, tokenisation, pre/post-processing, or PCIe transfers. Fix those before touching the model.",
+  prompt:"How do I set up DCGM-based GPU monitoring in Kubernetes to get real utilisation metrics for my inference fleet?"
+},
+
+cost:{
+  title:"Cost modelling — tokens per dollar",
+  tagline:"The unit economics of LLM serving are tokens per dollar. Everything else — GPU choice, batch size, quantisation, spot vs on-demand — is in service of this number. A senior architect needs to be able to estimate serving cost before deployment and track it per-request in production. A 4× difference in cost efficiency between a well-tuned and poorly-tuned stack is typical.",
+  tags:['amber','coral','teal'],tn:['cost','capacity planning','architecture'],
+  viz(){
+    const gpuCost=parseFloat(document.getElementById('cost-gpu')?.value??4.50);
+    const toksPerSec=parseInt(document.getElementById('cost-tps')?.value??40);
+    const util=parseFloat(document.getElementById('cost-util')?.value??0.70);
+    const effectiveTPS=toksPerSec*util;
+    const costPerMTok=(gpuCost/(effectiveTPS*3600))*1e6;
+    const H=SH;
+    const tpsVals=ls(5,200,200);
+    const maxCost=(gpuCost/(5*util*3600))*1e6;
+    const pathCost=pth(tpsVals,tpsVals.map(t=>(gpuCost/(t*util*3600))*1e6),5,200,0,maxCost,H);
+    const pathOAI=pth([5,200],[15,15],5,200,0,maxCost,H);
+    return`
+<div class="sr"><span style="width:88px">GPU $/hr</span><input type="range" id="cost-gpu" min="0.5" max="20" step="0.5" value="${gpuCost}" oninput="refresh('cost')"><span class="sv">$${gpuCost.toFixed(2)}/hr</span></div>
+<div class="sr"><span style="width:88px">tok/sec (peak)</span><input type="range" id="cost-tps" min="5" max="200" step="5" value="${toksPerSec}" oninput="refresh('cost')"><span class="sv">${toksPerSec} tok/s</span></div>
+<div class="sr"><span style="width:88px">GPU utilisation</span><input type="range" id="cost-util" min="0.1" max="1.0" step="0.05" value="${util}" oninput="refresh('cost')"><span class="sv">${(util*100).toFixed(0)}%</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(5,200,[25,50,100,150,200],H,v=>v+' t/s')}
+  <path d="${pathCost}" fill="none" stroke="#7F77DD" stroke-width="2"/>
+  <path d="${pathOAI}" fill="none" stroke="#E24B4A" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <circle cx="${lx(toksPerSec,5,200).toFixed(1)}" cy="${ly(costPerMTok,0,maxCost,H).toFixed(1)}" r="5" fill="#7F77DD"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#7F77DD">self-hosted: $${costPerMTok.toFixed(2)}/M tok at ${toksPerSec} tok/s, ${(util*100).toFixed(0)}% util</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="#E24B4A">GPT-4o API reference: ~$15/M tok</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">cost per M tokens</div><div class="mcard-val" style="color:${costPerMTok>15?'var(--color-text-danger)':costPerMTok>5?'var(--color-text-warning)':'var(--color-text-success)'}">$${costPerMTok.toFixed(2)}</div><div class="mcard-sub">at ${(util*100).toFixed(0)}% GPU utilisation</div></div>
+  <div class="mcard"><div class="mcard-label">effective tok/s</div><div class="mcard-val">${effectiveTPS.toFixed(0)}</div><div class="mcard-sub">${toksPerSec} peak × ${(util*100).toFixed(0)}% util</div></div>
+  <div class="mcard"><div class="mcard-label">vs GPT-4o API</div><div class="mcard-val" style="color:${costPerMTok<15?'var(--color-text-success)':'var(--color-text-danger)'}">${costPerMTok<15?(15/costPerMTok).toFixed(1)+'× cheaper':'more expensive'}</div><div class="mcard-sub">self-hosted breakeven point</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> time
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field
+<span class="kw">from</span> collections <span class="kw">import</span> deque
+
+<span class="cm"># Track cost per request in production</span>
+<span class="kw">@dataclass</span>
+<span class="kw">class</span> CostTracker:
+    gpu_cost_per_hr: float = <span class="st">4.50</span>     <span class="cm"># A100 on-demand</span>
+    gpu_count: int = <span class="st">1</span>
+    window: deque = field(default_factory=<span class="kw">lambda</span>: deque(maxlen=<span class="st">1000</span>))
+
+    <span class="kw">def</span> record(self, tokens_generated: int, elapsed_s: float):
+        gpu_cost_per_s = (self.gpu_cost_per_hr * self.gpu_count) / <span class="st">3600</span>
+        cost = gpu_cost_per_s * elapsed_s
+        self.window.append({
+            <span class="st">"tokens"</span>: tokens_generated,
+            <span class="st">"cost_usd"</span>: cost,
+            <span class="st">"cost_per_mtok"</span>: (cost / tokens_generated) * <span class="st">1e6</span>,
+        })
+
+    <span class="kw">def</span> p95_cost_per_mtok(self) -> float:
+        costs = sorted(r[<span class="st">"cost_per_mtok"</span>] <span class="kw">for</span> r <span class="kw">in</span> self.window)
+        <span class="kw">return</span> costs[int(len(costs) * <span class="st">0.95</span>)] <span class="kw">if</span> costs <span class="kw">else</span> <span class="st">0.0</span>
+
+tracker = CostTracker(gpu_cost_per_hr=<span class="st">4.50</span>, gpu_count=<span class="st">1</span>)`,
+  insight:"The biggest cost modelling mistake is using peak throughput numbers to estimate cost, then hitting 20–30% GPU utilisation in production because traffic is bursty. Your cost per token at 30% utilisation is 3× higher than at 90% utilisation on identical hardware. Two levers fix this: (1) autoscaling with a minimum replica floor sized for your baseline traffic, not peak, combined with fast scale-out; (2) batching requests from multiple users together, which is only possible if your P99 latency SLA allows 50–200ms of queuing time. If you are comparing self-hosted cost to API pricing, always use your actual sustained utilisation, not theoretical peak — most teams find real utilisation is 40–60% of what they estimated.",
+  prompt:"How do I instrument my LLM serving stack to track real cost per token in production and set autoscaling thresholds?"
+}
+
+};
+
+let cur='gpus';
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  cur=key;
+  if(!silent){document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+  const c=C[key];
+  const tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  document.getElementById('content').innerHTML=`
+    <div class="ctitle">${c.title}</div>
+    <div style="margin:6px 0 14px">${c.tags.map((t,i)=>`<span class="tag ${tm[t]}">${c.tn[i]}</span>`).join('')}</div>
+    <div class="ctag">${c.tagline}</div>
+    ${c.viz()}
+    <div class="twocol">
+      <div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>${c.code}</pre></div>
+      <div><div class="clabel" style="margin-bottom:8px">Architect insight</div><div class="insight">${c.insight}</div>
+      <button class="ask-btn" onclick="sendPrompt('${c.prompt}')">Ask Claude: ${c.prompt.slice(0,42)}... ↗</button></div>
+    </div>`;
+}
+show('gpus',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

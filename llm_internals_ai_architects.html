@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM Internals | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">LLM Internals</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#E1F5EE;border-color:#1D9E75;color:#04342C}
+@media(prefers-color-scheme:dark){.nb.active{background:#04342C;border-color:#1D9E75;color:#9FE1CB}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#0F6E56}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#534AB7}
+.insight{border-left:3px solid #1D9E75;padding:10px 14px;border-radius:0 8px 8px 0;background:#E1F5EE;font-size:13px;color:#04342C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#04342C;color:#9FE1CB;border-color:#1D9E75}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-teal{background:#E1F5EE;color:#085041}.t-purple{background:#EEEDFE;color:#3C3489}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-teal{background:#04342C;color:#9FE1CB}.t-purple{background:#26215C;color:#CECBF6}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive LLM internals for AI architects — seven topics covering tokenisation, embeddings, generation strategies, context windows, quantisation, mechanistic interpretability, and inference optimisation</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('tokenisation',this)">Tokenisation</button>
+  <button class="nb" onclick="show('embeddings',this)">Embeddings</button>
+  <button class="nb" onclick="show('generation',this)">Generation strategies</button>
+  <button class="nb" onclick="show('context',this)">Context windows</button>
+  <button class="nb" onclick="show('quantisation',this)">Quantisation</button>
+  <button class="nb" onclick="show('mechanistic',this)">Mechanistic interp.</button>
+  <button class="nb" onclick="show('inference',this)">Inference optimisation</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+const SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function lyS(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axX(x0,x1,tks,h){h=h||SH;const b=h-SP;return`<line x1="${SP}" y1="${b}" x2="${SW-SP}" y2="${b}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`+tks.map(t=>`<text x="${lx(t,x0,x1).toFixed(1)}" y="${b+13}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">${t}</text><line x1="${lx(t,x0,x1).toFixed(1)}" y1="${b}" x2="${lx(t,x0,x1).toFixed(1)}" y2="${b+4}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`).join('');}
+function ls(a,b,n){return Array.from({length:n||200},(_,i)=>a+(b-a)*i/((n||200)-1));}
+function softmax(a){const m=Math.max(...a);const e=a.map(x=>Math.exp(x-m));const s=e.reduce((a,b)=>a+b,0);return e.map(x=>x/s);}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function fmt(n){if(n>=1e12)return(n/1e12).toFixed(1)+'T';if(n>=1e9)return(n/1e9).toFixed(1)+'B';if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1e3)return(n/1e3).toFixed(1)+'K';return n.toFixed(0);}
+
+const C={
+
+tokenisation:{
+  title:"Tokenisation — the invisible layer that shapes everything",
+  tagline:"Before a model sees a single word, text is split into subword tokens via Byte Pair Encoding (BPE) or SentencePiece. The tokeniser determines context efficiency, arithmetic ability, multilingual quality, and whether your code or domain-specific text is handled well or terribly.",
+  tags:['teal','teal','purple'],tn:['core','pipeline','gotchas'],
+  viz(){
+    const inputText=document.getElementById('tok-inp')?.value??'Hello world! 127+8=?';
+    const bpeExamples={
+      'Hello world! 127+8=?':[
+        {tok:'Hello',id:9906,col:'#1D9E75'},
+        {tok:' world',id:1917,col:'#0F6E56'},
+        {tok:'!',id:0,col:'#534AB7'},
+        {tok:' ',id:220,col:'#888780'},
+        {tok:'127',id:10366,col:'#D85A30'},
+        {tok:'+',id:10,col:'#BA7517'},
+        {tok:'8',id:23,col:'#D85A30'},
+        {tok:'=',id:28,col:'#BA7517'},
+        {tok:'?',id:30,col:'#534AB7'},
+      ],
+      'transformer':[
+        {tok:'transform',id:4171,col:'#1D9E75'},
+        {tok:'er',id:261,col:'#0F6E56'},
+      ],
+      'unhelpfulness':[
+        {tok:'un',id:383,col:'#1D9E75'},
+        {tok:'help',id:1781,col:'#0F6E56'},
+        {tok:'ful',id:1498,col:'#534AB7'},
+        {tok:'ness',id:2841,col:'#BA7517'},
+      ],
+      'SFBayArea':[
+        {tok:'SF',id:3886,col:'#1D9E75'},
+        {tok:'Bay',id:11598,col:'#0F6E56'},
+        {tok:'Area',id:8900,col:'#534AB7'},
+      ],
+    };
+    const key=Object.keys(bpeExamples).find(k=>inputText.toLowerCase().includes(k.toLowerCase()))||'Hello world! 127+8=?';
+    const tokens=bpeExamples[key];
+    const H=155;
+    const tW=Math.min((SW-2*SP)/tokens.length-6,70);
+    return`
+<div class="sr"><span style="width:40px">text</span>
+<select id="tok-inp" onchange="refresh('tokenisation')" style="flex:1;font-size:13px;padding:4px 8px;border:0.5px solid var(--color-border-secondary);border-radius:6px;background:var(--color-background-primary);color:var(--color-text-primary)">
+  <option value="Hello world! 127+8=?" ${key==='Hello world! 127+8=?'?'selected':''}>Hello world! 127+8=?</option>
+  <option value="transformer" ${key==='transformer'?'selected':''}>transformer</option>
+  <option value="unhelpfulness" ${key==='unhelpfulness'?'selected':''}>unhelpfulness</option>
+  <option value="SFBayArea" ${key==='SFBayArea'?'selected':''}>SFBayArea</option>
+</select></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  <defs><marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  ${tokens.map((t,i)=>{
+    const x=SP+i*(tW+6);
+    return`<rect x="${x}" y="16" width="${tW}" height="30" rx="5" fill="${t.col}" opacity="0.2" stroke="${t.col}" stroke-width="0.8"/>
+    <text x="${x+tW/2}" y="33" text-anchor="middle" font-size="11" font-weight="500" fill="${t.col}">${t.tok.replace(/</g,'&lt;')}</text>
+    <text x="${x+tW/2}" y="62" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">#${t.id}</text>
+    <line x1="${x+tW/2}" y1="46" x2="${x+tW/2}" y2="56" stroke="${t.col}" stroke-width="0.8"/>`;
+  }).join('')}
+  <text x="${SP}" y="82" font-size="11" fill="var(--color-text-secondary)">${tokens.length} token${tokens.length!==1?'s':''} total  —  each consumes one context window slot</text>
+  <rect x="${SP}" y="95" width="${SW-2*SP}" height="20" rx="4" fill="var(--color-background-primary)" stroke="var(--color-border-tertiary)" stroke-width="0.5"/>
+  ${tokens.map((t,i)=>{
+    const segW=(SW-2*SP)/tokens.length;
+    const x=SP+i*segW;
+    return`<rect x="${(x+1).toFixed(1)}" y="96" width="${(segW-2).toFixed(1)}" height="18" rx="3" fill="${t.col}" opacity="0.5"/>`;
+  }).join('')}
+  <text x="${SW/2}" y="131" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">embedding lookup: each token ID → row of embedding matrix</text>
+  <text x="${SW/2}" y="147" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">embedding table: vocab_size × d_model  (e.g. 128k × 4096 = 2.1B params)</text>
+</svg>`;
+  },
+  code:`<span class="kw">from</span> transformers <span class="kw">import</span> AutoTokenizer
+<span class="kw">import</span> tiktoken
+
+<span class="cm"># LLaMA-3 / Mistral tokeniser (SentencePiece BPE, 128k vocab)</span>
+tokenizer = AutoTokenizer.from_pretrained(<span class="st">"meta-llama/Meta-Llama-3-8B"</span>)
+tokens = tokenizer.encode(<span class="st">"Hello world! 127+8=?"</span>)
+print(tokens)          <span class="cm"># [9906, 1917, 0, 220, 127, 10, 23, 28, 30]</span>
+print(len(tokens))     <span class="cm"># 9 tokens for 20 characters</span>
+
+<span class="cm"># Critical gotcha: numbers tokenise badly</span>
+<span class="cm"># "127" → ["1","2","7"] or ["12","7"] depending on tokeniser</span>
+<span class="cm"># → multi-step arithmetic requires the model to carry across tokens</span>
+<span class="cm"># → this is a primary reason LLMs fail basic arithmetic</span>
+for n in [<span class="st">"1"</span>,<span class="st">"12"</span>,<span class="st">"127"</span>,<span class="st">"1275"</span>,<span class="st">"12758"</span>]:
+    print(n, <span class="st">"→"</span>, tokenizer.encode(n))
+
+<span class="cm"># Tokens/second budget: context efficiency matters</span>
+<span class="cm"># English: ~1.3 tokens/word (efficient)</span>
+<span class="cm"># Code: ~2-3 tokens/word (less efficient)</span>
+<span class="cm"># Non-Latin scripts: up to 6-10× less efficient than English</span>
+<span class="cm"># → a 4k context window "feels" much shorter for Chinese/Arabic</span>
+
+<span class="cm"># Count tokens before sending to API (avoid truncation surprises)</span>
+enc = tiktoken.encoding_for_model(<span class="st">"gpt-4"</span>)
+n_tokens = len(enc.encode(your_text))`,
+  insight:"Tokenisation is the most under-appreciated source of model limitations. Numbers tokenise inconsistently across vocabularies — '127' might be one token in one model and three tokens in another — which is a primary reason LLMs fail at arithmetic. Non-Latin scripts like Chinese, Arabic, and Thai tokenise at 3-10× fewer characters per token than English, meaning a model advertised as having 128k context effectively has 15-40k context for those languages. When evaluating a model for a specific domain or language, always measure token efficiency first — it directly bounds quality ceiling.",
+  prompt:"How does tokenisation quality affect LLM performance across languages and domains, and how do I measure it?"
+},
+
+embeddings:{
+  title:"Embeddings — meaning as position in high-dimensional space",
+  tagline:"Every token maps to a dense vector in d_model dimensions. As it passes through transformer layers, the embedding is progressively enriched — from raw token identity to contextual meaning. The final-layer embedding contains everything the model knows about that token in that context.",
+  tags:['teal','teal','blue'],tn:['core','representations','architecture'],
+  viz(){
+    const layer=parseInt(document.getElementById('emb-l')?.value??6);
+    const maxLayer=12;
+    const tokens=['The','bank','by','the','river'];
+    const T=tokens.length;
+    const H=190;
+    const tW=72,gap=12,startX=(SW-T*(tW+gap)+gap)/2;
+    const layerProgress=layer/maxLayer;
+    const bankIdx=1;
+    const meanings=['token ID','subword','syntax','semantics','context','disambiguation','full meaning'];
+    const meaning=meanings[Math.min(Math.floor(layerProgress*meanings.length),meanings.length-1)];
+    const bankColor=layerProgress>0.5?'#1D9E75':'#AFA9EC';
+    const bankLabel=layerProgress>0.6?'riverbank':'bank(ambig)';
+    return`
+<div class="sr"><span style="width:50px">layer</span><input type="range" id="emb-l" min="0" max="${maxLayer}" step="1" value="${layer}" oninput="refresh('embeddings')"><span class="sv">${layer}/${maxLayer}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  <defs><marker id="arr-e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  ${tokens.map((tok,i)=>{
+    const x=startX+i*(tW+gap);
+    const isBank=i===bankIdx;
+    const col=isBank?bankColor:'#1D9E75';
+    const richness=clamp(layerProgress+0.1,0.15,1);
+    const bH=20+richness*50;
+    return`
+    <rect x="${x}" y="${130-bH}" width="${tW}" height="${bH}" rx="4" fill="${col}" opacity="${0.15+richness*0.35}" stroke="${col}" stroke-width="0.6"/>
+    <text x="${x+tW/2}" y="147" text-anchor="middle" font-size="11" font-weight="${isBank?500:400}" fill="${col}">${isBank?bankLabel:tok}</text>
+    <text x="${x+tW/2}" y="161" text-anchor="middle" font-size="9" fill="var(--color-text-tertiary)">d=${Math.round(4+richness*760)}</text>`;
+  }).join('')}
+  <text x="${SW/2}" y="20" text-anchor="middle" font-size="12" font-weight="500" fill="#1D9E75">layer ${layer}: embeddings encode "${meaning}"</text>
+  <text x="${SW/2}" y="36" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">${layerProgress>0.5?'"bank" resolved to riverbank context by attending to "river"':'"bank" still ambiguous — financial or river?'}</text>
+  <text x="${SP}" y="${H-4}" font-size="10" fill="var(--color-text-tertiary)">bar height = richness of contextual information at this layer</text>
+</svg>
+<div class="grid2">
+  <div class="mcard"><div class="mcard-label">embedding table size</div><div class="mcard-val">128k × 4096 = 2.1B params</div><div class="mcard-sub">~25% of LLaMA-3 8B total params — often tied with output head</div></div>
+  <div class="mcard"><div class="mcard-label">early vs late layers</div><div class="mcard-val">syntax → semantics</div><div class="mcard-sub">Early: POS, morphology. Mid: syntax. Late: world knowledge, reasoning.</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> torch
+<span class="kw">from</span> transformers <span class="kw">import</span> AutoModel, AutoTokenizer
+
+<span class="cm"># Extract embeddings at different layers</span>
+model = AutoModel.from_pretrained(<span class="st">"bert-base-uncased"</span>,
+    output_hidden_states=<span class="st">True</span>)
+tokenizer = AutoTokenizer.from_pretrained(<span class="st">"bert-base-uncased"</span>)
+
+text = <span class="st">"The bank by the river"</span>
+inputs = tokenizer(text, return_tensors=<span class="st">"pt"</span>)
+<span class="kw">with</span> torch.no_grad():
+    outputs = model(**inputs)
+
+<span class="cm"># outputs.hidden_states: tuple of (n_layers+1) × (B, T, d_model)</span>
+layer_0  = outputs.hidden_states[0]   <span class="cm"># raw embeddings (token ID only)</span>
+layer_6  = outputs.hidden_states[6]   <span class="cm"># mid-network (syntactic)</span>
+layer_12 = outputs.hidden_states[12]  <span class="cm"># final (full context)</span>
+
+<span class="cm"># "bank" token embedding at layer 12 encodes river context</span>
+bank_idx = inputs.input_ids[0].tolist().index(tokenizer.convert_tokens_to_ids(<span class="st">"bank"</span>))
+bank_emb = layer_12[0, bank_idx]  <span class="cm"># (768,) — now means "riverbank"</span>
+
+<span class="cm"># For RAG / semantic search: use mean-pooled last hidden state</span>
+sentence_emb = outputs.last_hidden_state.mean(dim=1)  <span class="cm"># (B, 768)</span>`,
+  insight:"The fact that the embedding table is tied with the output head (same matrix, transposed) in most LLMs is an architectural insight with a real consequence: improving token representations improves both input understanding and output quality simultaneously. When fine-tuning, unfreezing the embedding layer often gives disproportionate gains on domain-specific vocabulary. For domain adaptation where your text contains tokens that are rare in general pretraining (medical terms, legal jargon, code identifiers), targeted embedding fine-tuning on domain text — even without full model fine-tuning — can recover significant quality.",
+  prompt:"How does embedding table tying between input and output layers work, and when should I fine-tune embeddings separately?"
+},
+
+generation:{
+  title:"Generation strategies — controlling how the model samples",
+  tagline:"After the forward pass produces logits over the vocabulary, a decoding strategy converts them to the actual next token. The choice of temperature, top-k, top-p, and beam search determines the quality, diversity, and reliability of outputs.",
+  tags:['teal','teal','amber'],tn:['inference','production','quality'],
+  viz(){
+    const temp=parseFloat(document.getElementById('gen-t')?.value??1.0);
+    const topk=parseInt(document.getElementById('gen-k')?.value??50);
+    const topp=parseFloat(document.getElementById('gen-p')?.value??0.9);
+    const rawLogits=[3.2,2.8,2.1,1.5,1.2,0.8,0.5,0.3,0.2,0.1,-0.5,-1.2];
+    const labels=['the','a','an','this','that','one','some','any','each','every','no','never'];
+    const scaledLogits=rawLogits.map(l=>l/temp);
+    const probs=softmax(scaledLogits);
+    const sortedIdxByProb=[...probs.keys()].sort((a,b)=>probs[b]-probs[a]);
+    let cumSum=0;
+    const topPMask=new Array(probs.length).fill(false);
+    for(const idx of sortedIdxByProb){
+      topPMask[idx]=true;
+      cumSum+=probs[idx];
+      if(cumSum>=topp)break;
+    }
+    const topKMask=sortedIdxByProb.slice(0,topk).reduce((m,i)=>{m[i]=true;return m;},{});
+    const bW=Math.min((SW-2*SP)/probs.length-3,38);
+    const H=SH;
+    const maxP=Math.max(...probs);
+    return`
+<div class="sr"><span style="width:80px">temperature</span><input type="range" id="gen-t" min="0.05" max="2.5" step="0.05" value="${temp}" oninput="refresh('generation')"><span class="sv">${temp.toFixed(2)}</span></div>
+<div class="sr"><span style="width:80px">top-k</span><input type="range" id="gen-k" min="1" max="12" step="1" value="${topk}" oninput="refresh('generation')"><span class="sv">k=${Math.min(topk,probs.length)}</span></div>
+<div class="sr"><span style="width:80px">top-p (nucleus)</span><input type="range" id="gen-p" min="0.5" max="1.0" step="0.01" value="${topp}" oninput="refresh('generation')"><span class="sv">p=${topp.toFixed(2)}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${axX(0,probs.length,[0,3,6,9,11],H)}
+  ${probs.map((p,i)=>{
+    const x=SP+i*(bW+3);
+    const inTopK=topKMask[i];
+    const inTopP=topPMask[i];
+    const active=inTopK&&inTopP;
+    const bh=(H-2*SP)*p/maxP;
+    const col=active?'#1D9E75':inTopK?'#BA7517':inTopP?'#534AB7':'#B4B2A9';
+    return`<rect x="${x.toFixed(1)}" y="${(H-SP-bh).toFixed(1)}" width="${bW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${col}" opacity="${active?0.8:0.35}"/>
+    <text x="${(x+bW/2).toFixed(1)}" y="${H-SP+12}" text-anchor="middle" font-size="9" fill="var(--color-text-tertiary)">${labels[i]}</text>
+    <text x="${(x+bW/2).toFixed(1)}" y="${(H-SP-bh-4).toFixed(1)}" text-anchor="middle" font-size="9" fill="${col}">${(p*100).toFixed(0)}%</text>`;
+  }).join('')}
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="10" fill="#1D9E75">in top-k AND top-p (sampled from)</text>
+  <text x="${SW-SP}" y="31" text-anchor="end" font-size="10" fill="#BA7517">in top-k only (excluded by top-p)</text>
+  <text x="${SW-SP}" y="44" text-anchor="end" font-size="10" fill="#534AB7">in top-p only (excluded by top-k)</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> torch
+<span class="kw">import</span> torch.nn.functional <span class="kw">as</span> F
+
+<span class="kw">def</span> sample_next_token(logits, temperature=1.0, top_k=50, top_p=0.9):
+    <span class="cm"># Step 1: temperature scaling</span>
+    logits = logits / temperature
+
+    <span class="cm"># Step 2: top-k filtering (keep only k highest logits)</span>
+    <span class="kw">if</span> top_k > 0:
+        top_k_vals = torch.topk(logits, top_k).values
+        logits[logits < top_k_vals[..., -1, <span class="st">None</span>]] = float(<span class="st">'-inf'</span>)
+
+    <span class="cm"># Step 3: top-p (nucleus) filtering</span>
+    <span class="kw">if</span> top_p < 1.0:
+        probs = F.softmax(logits, dim=-1)
+        sorted_probs, sorted_idx = torch.sort(probs, descending=<span class="st">True</span>)
+        cumulative = torch.cumsum(sorted_probs, dim=-1)
+        remove = cumulative - sorted_probs > top_p
+        sorted_probs[remove] = 0
+        probs = torch.zeros_like(probs).scatter_(0, sorted_idx, sorted_probs)
+        probs = probs / probs.sum()
+    <span class="kw">else</span>:
+        probs = F.softmax(logits, dim=-1)
+
+    <span class="cm"># Step 4: sample (or argmax for greedy/temperature=0)</span>
+    <span class="kw">return</span> torch.multinomial(probs, 1)
+
+<span class="cm"># Production defaults by use case:</span>
+<span class="cm"># Factual Q&A:     temp=0.1, top_p=0.9  (low diversity, high reliability)</span>
+<span class="cm"># Chat assistant:  temp=0.7, top_p=0.9  (balanced)</span>
+<span class="cm"># Creative writing: temp=1.2, top_p=0.95 (high diversity)</span>
+<span class="cm"># Code generation: temp=0.2, top_p=0.95 (mostly deterministic)</span>`,
+  insight:"The interaction between temperature and top-p is non-obvious and frequently misconfigured. Temperature rescales the entire logit distribution before top-p is applied. At temperature=0.1 (near-greedy), the top-1 token absorbs nearly all probability mass, making top-p irrelevant — the nucleus always has one token. At temperature=1.5, the distribution flattens and top-p does the heavy lifting, excluding the long tail of incoherent completions. The correct mental model: temperature controls the shape of the distribution, top-p controls how many tokens you sample from. For production systems, log the per-request entropy of sampled tokens — spikes in entropy are a reliable early warning of degraded generation quality.",
+  prompt:"How should I tune temperature and top-p jointly for different use cases, and what entropy thresholds indicate generation quality problems?"
+},
+
+context:{
+  title:"Context windows — what the model can see and remember",
+  tagline:"The context window is the model's entire working memory for a single inference call. Everything — system prompt, conversation history, retrieved documents, tool outputs — competes for the same finite budget. How you allocate it is an architectural decision.",
+  tags:['teal','purple','amber'],tn:['architecture','production','design'],
+  viz(){
+    const ctxLen=parseInt(document.getElementById('ctx-l')?.value??8192);
+    const sysPct=parseInt(document.getElementById('ctx-s')?.value??10);
+    const histPct=parseInt(document.getElementById('ctx-h')?.value??40);
+    const ragPct=parseInt(document.getElementById('ctx-r')?.value??30);
+    const remaining=Math.max(0,100-sysPct-histPct-ragPct);
+    const segments=[
+      {label:'System prompt',pct:sysPct,col:'#534AB7'},
+      {label:'Conv. history',pct:histPct,col:'#1D9E75'},
+      {label:'RAG / tools',pct:ragPct,col:'#BA7517'},
+      {label:'Response budget',pct:remaining,col:remaining<10?'#E24B4A':'#378ADD'},
+    ];
+    const H=140;const barH=38;const barY=32;
+    let xCursor=SP;
+    const barW=SW-2*SP;
+    const bars=segments.map(s=>{
+      const w=s.pct/100*barW;
+      const x=xCursor;
+      xCursor+=w;
+      return{...s,x,w};
+    });
+    const lostInMiddle=histPct>50;
+    return`
+<div class="sr"><span style="width:70px">context (tok)</span><input type="range" id="ctx-l" min="1024" max="128000" step="1024" value="${ctxLen}" oninput="refresh('context')"><span class="sv">${fmt(ctxLen)}</span></div>
+<div class="sr"><span style="width:70px">system %</span><input type="range" id="ctx-s" min="0" max="30" step="1" value="${sysPct}" oninput="refresh('context')"><span class="sv">${sysPct}%</span></div>
+<div class="sr"><span style="width:70px">history %</span><input type="range" id="ctx-h" min="0" max="70" step="1" value="${histPct}" oninput="refresh('context')"><span class="sv">${histPct}%</span></div>
+<div class="sr"><span style="width:70px">RAG/tools %</span><input type="range" id="ctx-r" min="0" max="60" step="1" value="${ragPct}" oninput="refresh('context')"><span class="sv">${ragPct}%</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${bars.map(s=>`<rect x="${s.x.toFixed(1)}" y="${barY}" width="${Math.max(s.w-1,0).toFixed(1)}" height="${barH}" rx="0" fill="${s.col}" opacity="0.7"/>
+  <text x="${(s.x+s.w/2).toFixed(1)}" y="${barY+barH/2+4}" text-anchor="middle" font-size="${s.w>60?10:9}" fill="white" font-weight="500">${s.w>40?s.label:''}</text>`).join('')}
+  ${bars.map(s=>`<text x="${(s.x+s.w/2).toFixed(1)}" y="${barY+barH+16}" text-anchor="middle" font-size="10" fill="${s.col}">${s.pct>5?fmt(Math.round(s.pct/100*ctxLen)):''}</text>`).join('')}
+  <text x="${SP}" y="${H-6}" font-size="11" fill="${remaining<10?'var(--color-text-danger)':remaining<20?'var(--color-text-warning)':'var(--color-text-secondary)'}">response budget: ${remaining}% = ${fmt(Math.round(remaining/100*ctxLen))} tokens  ${remaining<10?'— CRITICAL: almost no room for output':''}</text>
+  ${lostInMiddle?`<text x="${SW/2}" y="20" text-anchor="middle" font-size="10" fill="#BA7517">warning: long history → lost-in-the-middle degradation risk</text>`:''}
+</svg>`;
+  },
+  code:`<span class="kw">from</span> transformers <span class="kw">import</span> AutoTokenizer
+
+<span class="cm"># Context budget management — measure before sending</span>
+tokenizer = AutoTokenizer.from_pretrained(<span class="st">"meta-llama/Meta-Llama-3-8B-Instruct"</span>)
+ctx_limit = 8192
+
+system_tokens  = len(tokenizer.encode(system_prompt))
+history_tokens = sum(len(tokenizer.encode(m[<span class="st">"content"</span>])) <span class="kw">for</span> m <span class="kw">in</span> history)
+rag_tokens     = len(tokenizer.encode(retrieved_docs))
+reserved_out   = 512  <span class="cm"># minimum response budget</span>
+
+available = ctx_limit - system_tokens - rag_tokens - reserved_out
+
+<span class="cm"># Truncate history from oldest end if needed</span>
+<span class="kw">while</span> history_tokens > available <span class="kw">and</span> history:
+    removed = history.pop(0)
+    history_tokens -= len(tokenizer.encode(removed[<span class="st">"content"</span>]))
+
+<span class="cm"># Lost-in-the-middle: performance degrades for items in the middle</span>
+<span class="cm"># of a long context. Put most important content at START or END.</span>
+<span class="cm"># Rule: critical instructions → start. Retrieved docs → end (just before query).</span>
+
+<span class="cm"># Context cache (Anthropic, Google): precompute KV for system prompt</span>
+<span class="cm"># Saves compute and cost when system prompt is large and reused</span>
+<span class="cm"># Reduction: up to 90% cost for requests with large static prefixes</span>`,
+  insight:"The lost-in-the-middle phenomenon is one of the most practically important LLM findings of the last few years. Models attend strongly to the beginning and end of their context but systematically under-attend to the middle — performance on retrieval tasks degrades roughly in a U-shape as relevant information moves from the edges to the centre. The architectural implication: when you have multiple retrieved documents in your RAG system, always place the most critical document either first or last in the context, never in the middle. For system prompts, the most important instructions should be at the very top, not buried after lengthy background.",
+  prompt:"What is the lost-in-the-middle problem and how should I structure context for RAG and multi-document tasks?"
+},
+
+quantisation:{
+  title:"Quantisation — fitting large models into small budgets",
+  tagline:"Quantisation maps fp32/bf16 weights to lower-bit integers. INT8 halves memory vs fp16. INT4 halves it again. The challenge is doing this without meaningfully degrading output quality — and the techniques that work are non-obvious.",
+  tags:['teal','green','amber'],tn:['inference','deployment','memory'],
+  viz(){
+    const bits=parseInt(document.getElementById('q-bits')?.value??8);
+    const levels=Math.pow(2,bits);
+    const xs=ls(-1,1,200);
+    const fp16Y=xs;
+    const step=2/levels;
+    const quantY=xs.map(x=>Math.round(x/step)*step);
+    const H=SH;
+    const pF=pthS(xs,fp16Y,-1,1,H);
+    const pQ=pthS(xs,quantY,-1,1,H);
+    const models=[
+      {name:'Llama-3 8B',params:8e9},
+      {name:'Llama-3 70B',params:70e9},
+      {name:'Llama-3 405B',params:405e9},
+    ];
+    return`
+<div class="sr"><span style="width:40px">bits</span><input type="range" id="q-bits" min="2" max="16" step="1" value="${bits}" oninput="refresh('quantisation')"><span class="sv">INT${bits} (${levels} levels)</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(-1,1,[-1,-0.5,0,0.5,1],H)}
+  <line x1="${SP}" y1="${lyS(0,-1,1,H).toFixed(1)}" x2="${SW-SP}" y2="${lyS(0,-1,1,H).toFixed(1)}" stroke="var(--color-border-tertiary)" stroke-width="0.5" stroke-dasharray="3 3"/>
+  <path d="${pF}" fill="none" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="5 3"/>
+  <path d="${pQ}" fill="none" stroke="#1D9E75" stroke-width="2"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#1D9E75">INT${bits}: ${levels} discrete levels, max error=${(step/2).toFixed(4)}</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="var(--color-text-tertiary)">dashed = fp16 identity</text>
+</svg>
+<div class="grid3" style="margin-top:10px">
+  ${models.map(m=>{
+    const fp16GB=m.params*2/1e9;
+    const intGB=m.params*bits/8/1e9;
+    return`<div class="mcard"><div class="mcard-label">${m.name}</div>
+    <div class="mcard-val">INT${bits}: ${intGB.toFixed(1)} GB</div>
+    <div class="mcard-sub">fp16: ${fp16GB.toFixed(0)} GB → ${((1-intGB/fp16GB)*100).toFixed(0)}% reduction</div></div>`;
+  }).join('')}
+</div>`;
+  },
+  code:`<span class="kw">from</span> transformers <span class="kw">import</span> AutoModelForCausalLM, BitsAndBytesConfig
+<span class="kw">import</span> torch
+
+<span class="cm"># INT8 via bitsandbytes — minimal quality loss, 2× memory reduction</span>
+model_8bit = AutoModelForCausalLM.from_pretrained(
+    <span class="st">"meta-llama/Meta-Llama-3-70B-Instruct"</span>,
+    load_in_8bit=<span class="st">True</span>, device_map=<span class="st">"auto"</span>)
+<span class="cm"># 70B fp16=140GB → INT8=70GB: fits 2×A100 instead of 4</span>
+
+<span class="cm"># INT4 with NF4 — best quality at 4-bit (QLoRA)</span>
+bnb_config = BitsAndBytesConfig(
+    load_in_4bit=<span class="st">True</span>,
+    bnb_4bit_quant_type=<span class="st">"nf4"</span>,        <span class="cm"># NF4 = normal float 4, matches weight distribution</span>
+    bnb_4bit_compute_dtype=torch.bfloat16,
+    bnb_4bit_use_double_quant=<span class="st">True</span>)   <span class="cm"># quantise the quant constants too</span>
+model_4bit = AutoModelForCausalLM.from_pretrained(
+    <span class="st">"meta-llama/Meta-Llama-3-70B-Instruct"</span>,
+    quantization_config=bnb_config, device_map=<span class="st">"auto"</span>)
+<span class="cm"># 70B INT4=35GB: fits on 2×A100 or even 1×H100 80GB</span>
+
+<span class="cm"># GGUF / llama.cpp: mixed precision quantisation for CPU/edge</span>
+<span class="cm"># Q4_K_M: INT4 with k-quant grouping — best quality/size on CPU</span>
+<span class="cm"># Q8_0: INT8 — near-lossless, 2× the size of Q4</span>`,
+  insight:"NF4 (Normal Float 4) is a significant insight: regular INT4 quantises weights uniformly across [-range, +range], but neural network weights follow a roughly normal distribution centred at zero. NF4 places quantisation levels non-uniformly — more levels near zero where weights are dense, fewer at the extremes. This gives the same number of bits as INT4 but much lower quantisation error for the typical weight distribution, recovering roughly 0.5-1 perplexity points compared to naive INT4. Understanding this lets you reason about why GPTQ and AWQ (which account for activation magnitude when choosing quantisation levels per-layer) outperform naive post-training quantisation.",
+  prompt:"How do GPTQ and AWQ differ from naive INT4 quantisation, and how do I choose between them for deployment?"
+},
+
+mechanistic:{
+  title:"Mechanistic interpretability — what's actually happening inside",
+  tagline:"Mechanistic interpretability reverse-engineers the algorithms LLMs implement. It finds that specific circuits handle specific tasks — induction heads for in-context learning, copy heads for token repetition, factual recall in mid-layers. This is not just research curiosity: it informs debugging, safety evaluation, and targeted editing.",
+  tags:['teal','purple','coral'],tn:['deep knowledge','safety','debugging'],
+  viz(){
+    const layer=parseInt(document.getElementById('mech-l')?.value??8);
+    const head=parseInt(document.getElementById('mech-h')?.value??5);
+    const maxL=12,maxH=12;
+    const headRoles=[
+      [['prev token','prev token','duplicate','syntax','syntax','syntax','pos','pos','pos','dup','dup','dup'],
+       ['prev token','syntax','syntax','syntax','dup','induction','induction','pos','dup','copy','copy','copy']],
+      [['syntax','syntax','dup','dup','induction','induction','fact','fact','fact','copy','copy','copy'],
+       ['dup','induction','induction','induction','fact','fact','fact','fact','entity','entity','entity','copy']],
+    ];
+    const roleColors={'prev token':'#534AB7','syntax':'#1D9E75','duplicate':'#BA7517','dup':'#BA7517','induction':'#D85A30','fact':'#185FA5','pos':'#639922','copy':'#993556','entity':'#0F6E56'};
+    const allRoles=['prev token','syntax','dup/duplicate','induction','fact retrieval','positional','copy','entity tracking'];
+    const nL=8,nH=12;
+    const cW=Math.floor((SW-2*SP)/nH)-2,cH=20;
+    const selectedLayer=Math.floor(layer/(maxL/nL));
+    const selectedHead=Math.min(head,nH-1);
+    const getRoleColor=(l,h)=>{
+      const roles=['prev token','syntax','dup','dup','induction','induction','fact','fact','entity','entity','copy','copy'];
+      const layerRoles=['prev token','syntax','syntax','dup','induction','induction','fact','fact','entity','entity','copy','copy'];
+      const role=(l<3)?roles[h%roles.length]:(l<6)?layerRoles[h%layerRoles.length]:layerRoles[(h+2)%layerRoles.length];
+      return{role,col:roleColors[role]||'#888780'};
+    };
+    return`
+<div class="sr"><span style="width:50px">layer</span><input type="range" id="mech-l" min="0" max="${maxL-1}" step="1" value="${layer}" oninput="refresh('mechanistic')"><span class="sv">L${layer}</span></div>
+<div class="sr"><span style="width:50px">head</span><input type="range" id="mech-h" min="0" max="${maxH-1}" step="1" value="${head}" oninput="refresh('mechanistic')"><span class="sv">H${head}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${nL*(cH+3)+60}">
+  ${Array.from({length:nL},(_,l)=>Array.from({length:nH},(_,h)=>{
+    const x=SP+h*(cW+2),y=20+l*(cH+3);
+    const{role,col}=getRoleColor(l,h);
+    const isSel=l===selectedLayer&&h===selectedHead;
+    return`<rect x="${x}" y="${y}" width="${cW}" height="${cH}" rx="3" fill="${col}" opacity="${isSel?0.85:0.3}" stroke="${isSel?col:'none'}" stroke-width="${isSel?1.5:0}"/>
+    <text x="${x+cW/2}" y="${y+cH/2+4}" text-anchor="middle" font-size="8" fill="${isSel?'white':col}">${isSel?role:role.slice(0,4)}</text>`;
+  }).join('')).join('')}
+  <text x="${SP}" y="12" font-size="10" fill="var(--color-text-tertiary)">layer (top=0) → head (left=0)  |  selected: L${layer}/H${head} = ${getRoleColor(selectedLayer,selectedHead).role}</text>
+  ${Object.entries(roleColors).slice(0,6).map(([r,c],i)=>`<rect x="${SP+i*88}" y="${nL*(cH+3)+34}" width="12" height="12" rx="2" fill="${c}" opacity="0.7"/><text x="${SP+i*88+16}" y="${nL*(cH+3)+44}" font-size="10" fill="${c}">${r}</text>`).join('')}
+</svg>`;
+  },
+  code:`<span class="kw">import</span> torch
+<span class="kw">from</span> transformer_lens <span class="kw">import</span> HookedTransformer
+
+<span class="cm"># TransformerLens: the standard tool for mechanistic interpretability</span>
+model = HookedTransformer.from_pretrained(<span class="st">"gpt2"</span>)
+
+<span class="cm"># Activation patching: find which components matter for a behaviour</span>
+clean_tokens  = model.to_tokens(<span class="st">"The Eiffel Tower is in"</span>)
+corrupt_tokens = model.to_tokens(<span class="st">"The Louvre Museum is in"</span>)
+
+clean_logits, clean_cache = model.run_with_cache(clean_tokens)
+
+<span class="kw">def</span> patch_head(value, hook, layer, head):
+    value[:, :, head, :] = clean_cache[f<span class="st">"blocks.{layer}.attn.hook_z"</span>][:, :, head, :]
+    <span class="kw">return</span> value
+
+<span class="cm"># Find which heads are responsible for predicting "Paris"</span>
+<span class="kw">for</span> l <span class="kw">in</span> range(model.cfg.n_layers):
+    <span class="kw">for</span> h <span class="kw">in</span> range(model.cfg.n_heads):
+        patched = model.run_with_hooks(corrupt_tokens,
+            fwd_hooks=[(f<span class="st">"blocks.{l}.attn.hook_z"</span>,
+                        lambda v,hook: patch_head(v,hook,l,h))])
+        <span class="cm"># High Paris logit → this head carries the factual info</span>
+
+<span class="cm"># Logit lens: what is the model "predicting" at each layer?</span>
+<span class="kw">for</span> layer_idx <span class="kw">in</span> range(model.cfg.n_layers):
+    resid = clean_cache[f<span class="st">"blocks.{layer_idx}.hook_resid_post"</span>]
+    logits = model.unembed(model.ln_final(resid))
+    top_tok = logits[0, -1].argmax()
+    print(f<span class="st">f"Layer {layer_idx}: {model.to_string(top_tok)}"</span>)`,
+  insight:"The induction head is one of the most important discovered circuits and it has direct production implications. Induction heads are two-head circuits that implement a simple algorithm: if the sequence contains [...A B ... A], predict B. This is the mechanism behind few-shot in-context learning — the model literally pattern-matches the examples you provide in the prompt. The architectural insight: this circuit forms in early training (within the first few billion tokens) and is robust across model sizes. Understanding it tells you why careful example ordering in your few-shot prompt matters enormously — the model is running a matching algorithm, not reasoning about your examples.",
+  prompt:"How do induction heads implement few-shot in-context learning, and how should I structure my few-shot examples based on this?"
+},
+
+inference:{
+  title:"Inference optimisation — making LLMs fast enough for production",
+  tagline:"Raw transformer inference is too slow and too expensive to serve at scale. A stack of complementary optimisations — batching, Flash Attention, speculative decoding, continuous batching, tensor parallelism — compounds to give 10-100× improvement over a naive implementation.",
+  tags:['teal','green','blue'],tn:['production','systems','performance'],
+  viz(){
+    const batchSize=parseInt(document.getElementById('inf-b')?.value??8);
+    const seqLen=parseInt(document.getElementById('inf-s')?.value??1024);
+    const nGPU=parseInt(document.getElementById('inf-g')?.value??1);
+    const baseLatency=seqLen*0.05;
+    const batchedLatency=baseLatency*(1+Math.log2(batchSize)*0.15);
+    const throughput=batchSize/batchedLatency*1000;
+    const kvGB=seqLen*32*8*128*2/1e9*batchSize;
+    const techniques=[
+      {name:'Flash Attention 2',gain:'2-4×',what:'tiles Q,K,V in SRAM — never materialise T×T',col:'#1D9E75'},
+      {name:'Continuous batching',gain:'2-5×',what:'new requests join mid-batch (vLLM)',col:'#0F6E56'},
+      {name:'Speculative decoding',gain:'2-3×',what:'draft small model, verify with large',col:'#185FA5'},
+      {name:'PagedAttention',gain:'3× requests',what:'virtual memory for KV cache',col:'#534AB7'},
+      {name:'Tensor parallelism',gain:'~N× throughput',what:'split layers across N GPUs',col:'#BA7517'},
+      {name:'INT8/INT4 weights',gain:'2-4× memory',what:'fits larger model, more concurrency',col:'#D85A30'},
+    ];
+    const H=techniques.length*32+60;
+    return`
+<div class="sr"><span style="width:70px">batch size</span><input type="range" id="inf-b" min="1" max="32" step="1" value="${batchSize}" oninput="refresh('inference')"><span class="sv">${batchSize}</span></div>
+<div class="sr"><span style="width:70px">seq length</span><input type="range" id="inf-s" min="128" max="8192" step="128" value="${seqLen}" oninput="refresh('inference')"><span class="sv">${seqLen}</span></div>
+<div class="sr"><span style="width:70px">GPUs (TP)</span><input type="range" id="inf-g" min="1" max="8" step="1" value="${nGPU}" oninput="refresh('inference')"><span class="sv">${nGPU}</span></div>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">throughput (est.)</div><div class="mcard-val">${(throughput*nGPU).toFixed(0)} tok/s</div><div class="mcard-sub">batch=${batchSize}, TP=${nGPU}</div></div>
+  <div class="mcard"><div class="mcard-label">KV cache (batch)</div><div class="mcard-val" style="color:${kvGB>60?'var(--color-text-danger)':kvGB>30?'var(--color-text-warning)':'var(--color-text-primary)'}">${kvGB.toFixed(1)} GB</div><div class="mcard-sub">at T=${seqLen}, batch=${batchSize}</div></div>
+  <div class="mcard"><div class="mcard-label">latency (TTFT est.)</div><div class="mcard-val">${batchedLatency.toFixed(0)} ms</div><div class="mcard-sub">time-to-first-token</div></div>
+</div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${techniques.map((t,i)=>{const y=i*32+10;return`
+  <rect x="${SP}" y="${y}" width="${SW-2*SP}" height="26" rx="4" fill="${t.col}" opacity="0.1" stroke="${t.col}" stroke-width="0.5"/>
+  <text x="${SP+8}" y="${y+11}" font-size="11" font-weight="500" fill="${t.col}">${t.name}</text>
+  <text x="${SP+8}" y="${y+22}" font-size="10" fill="var(--color-text-secondary)">${t.gain}  —  ${t.what}</text>`;}).join('')}
+</svg>`;
+  },
+  code:`<span class="kw">from</span> vllm <span class="kw">import</span> LLM, SamplingParams
+<span class="kw">import</span> torch
+
+<span class="cm"># vLLM: production-grade inference with PagedAttention + continuous batching</span>
+llm = LLM(
+    model=<span class="st">"meta-llama/Meta-Llama-3-8B-Instruct"</span>,
+    tensor_parallel_size=2,           <span class="cm"># split across 2 GPUs</span>
+    gpu_memory_utilization=0.85,      <span class="cm"># leave 15% headroom</span>
+    max_model_len=8192,
+    quantization=<span class="st">"awq"</span>,             <span class="cm"># INT4 AWQ — 2× memory, ~same quality</span>
+)
+params = SamplingParams(temperature=0.7, top_p=0.9, max_tokens=512)
+outputs = llm.generate(prompts, params)  <span class="cm"># continuous batching automatic</span>
+
+<span class="cm"># Speculative decoding: 2-3× speedup for long generations</span>
+<span class="cm"># Draft model generates k tokens, target model verifies all at once</span>
+<span class="cm"># Accepted tokens are free — rejected tokens cost one target forward pass</span>
+llm_spec = LLM(
+    model=<span class="st">"meta-llama/Meta-Llama-3-70B-Instruct"</span>,
+    speculative_model=<span class="st">"meta-llama/Meta-Llama-3-8B-Instruct"</span>,
+    num_speculative_tokens=5,         <span class="cm"># draft 5 tokens per step</span>
+)
+
+<span class="cm"># TTFT vs TPOT: two latency metrics that matter differently</span>
+<span class="cm"># TTFT (time to first token): affected by prefill — long prompts slow this</span>
+<span class="cm"># TPOT (time per output token): affected by decode — batch size and KV cache</span>
+<span class="cm"># For chat: optimise TTFT. For batch jobs: optimise TPOT/throughput.</span>`,
+  insight:"Speculative decoding is the most surprising inference optimisation and it's worth fully understanding. A small 'draft' model (e.g. 3B) auto-regressively proposes k tokens. The large 'target' model (e.g. 70B) then verifies all k tokens in a single parallel forward pass — because verification is parallel while generation is sequential. If all k draft tokens are accepted, you've generated k tokens for the cost of one large-model step. Typical acceptance rates of 70-85% give 2-3× speedup at zero quality degradation (rejected tokens fall back to the target model's distribution). The draft model just needs to predict the same distribution as the target model, not the same exact tokens.",
+  prompt:"How does speculative decoding guarantee output quality matches the target model even when draft tokens are rejected?"
+}
+};
+
+function pthS(xs,ys,x0,x1,h){h=h||SH;const yMin=-1,yMax=1;return'M'+xs.map((x,i)=>lx(x,x0,x1).toFixed(1)+' '+lyS(ys[i],yMin,yMax,h).toFixed(1)).join('L');}
+function lyS(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+let cur='tokenisation';
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  cur=key;
+  if(!silent){document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+  const c=C[key];
+  const tm={teal:'t-teal',purple:'t-purple',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  document.getElementById('content').innerHTML=`
+    <div class="ctitle">${c.title}</div>
+    <div style="margin:6px 0 14px">${c.tags.map((t,i)=>`<span class="tag ${tm[t]}">${c.tn[i]}</span>`).join('')}</div>
+    <div class="ctag">${c.tagline}</div>
+    ${c.viz()}
+    <div class="twocol">
+      <div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>${c.code}</pre></div>
+      <div><div class="clabel" style="margin-bottom:8px">Architect insight</div><div class="insight">${c.insight}</div>
+      <button class="ask-btn" onclick="sendPrompt('${c.prompt}')">Ask Claude: ${c.prompt.slice(0,42)}... ↗</button></div>
+    </div>`;
+}
+show('tokenisation',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

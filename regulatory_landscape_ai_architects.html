@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regulatory Landscape | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Regulatory Landscape</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive regulatory landscape reference for AI architects covering EU AI Act, GDPR for AI, US executive orders, sector regulations, risk classification, compliance architecture, and documentation requirements</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('euaiact',this)">EU AI Act</button>
+  <button class="nb" onclick="show('gdpr',this)">GDPR for AI</button>
+  <button class="nb" onclick="show('usreg',this)">US regulation</button>
+  <button class="nb" onclick="show('sector',this)">Sector regulations</button>
+  <button class="nb" onclick="show('riskclass',this)">Risk classification</button>
+  <button class="nb" onclick="show('comparch',this)">Compliance architecture</button>
+  <button class="nb" onclick="show('docs',this)">Documentation</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+var SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axisX(x0,x1,tks,h,fmt){
+  h=h||SH;var b=h-SP;
+  var s='<line x1="'+SP+'" y1="'+b+'" x2="'+(SW-SP)+'" y2="'+b+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  tks.forEach(function(t){
+    var px=lx(t,x0,x1).toFixed(1);
+    s+='<text x="'+px+'" y="'+(b+13)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">'+(fmt?fmt(t):t)+'</text>';
+    s+='<line x1="'+px+'" y1="'+b+'" x2="'+px+'" y2="'+(b+4)+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  });
+  return s;
+}
+function ls(a,b,n){return Array.from({length:n||200},function(_,i){return a+(b-a)*i/((n||200)-1);});}
+function makePath(xs,ys,x0,x1,yMin,yMax,h){
+  h=h||SH;
+  return 'M'+xs.map(function(x,i){return lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMin,yMax,h).toFixed(1);}).join('L');
+}
+function rng(seed,n){
+  var s=seed;
+  return Array.from({length:n},function(){s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;});
+}
+function fmtN(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'K':n.toFixed(0);}
+function card(label,val,sub,col){
+  return '<div class="mcard"><div class="mcard-label">'+label+'</div><div class="mcard-val"'+(col?' style="color:'+col+'"':'')+'>'+val+'</div><div class="mcard-sub">'+sub+'</div></div>';
+}
+
+var C={
+
+euaiact:{
+  title:'EU AI Act -- the world\'s first comprehensive AI law',
+  tagline:'The EU AI Act classifies AI systems into four risk tiers: unacceptable risk (banned), high risk (strict obligations), limited risk (transparency requirements), and minimal risk (largely unregulated). It applies to any AI system deployed in the EU or affecting EU residents, regardless of where the developer is based. For architects, the critical question is: which risk tier does this system fall into, and what technical obligations does that create? The answer determines your logging, documentation, human oversight, and accuracy requirements.',
+  tags:['blue','purple','coral'],tn:['EU AI Act','regulation','compliance'],
+  viz:function(){
+    var H=SH+30;
+    var systemType=document.getElementById('eu-st')?document.getElementById('eu-st').value:'credit_scoring';
+    var systems={
+      credit_scoring:{name:'Credit scoring',tier:'high',obligation:0.90,deadline:'Aug 2026'},
+      hr_screening:{name:'HR / recruitment screening',tier:'high',obligation:0.90,deadline:'Aug 2026'},
+      chatbot:{name:'General chatbot',tier:'limited',obligation:0.35,deadline:'Aug 2025'},
+      medical:{name:'Medical diagnosis aid',tier:'high',obligation:0.95,deadline:'Aug 2026'},
+      recommendation:{name:'Content recommendation',tier:'minimal',obligation:0.10,deadline:'n/a'},
+      biometric:{name:'Real-time biometrics',tier:'unacceptable',obligation:1.0,deadline:'Feb 2025'},
+      emotion:{name:'Emotion recognition (workplace)',tier:'high',obligation:0.92,deadline:'Aug 2026'},
+    };
+    var sys=systems[systemType]||systems.credit_scoring;
+    var tiers=[
+      {name:'Unacceptable',col:'#E24B4A',examples:'social scoring, real-time biometrics (most)'},
+      {name:'High risk',col:'#D85A30',examples:'credit, HR, medical, education, law enforcement'},
+      {name:'Limited risk',col:'#EF9F27',examples:'chatbots, deepfakes, emotion recognition'},
+      {name:'Minimal risk',col:'#1D9E75',examples:'spam filters, video games, most AI tools'},
+    ];
+    var tierOrder={unacceptable:0,high:1,limited:2,minimal:3};
+    var tierIdx=tierOrder[sys.tier]||1;
+    var nodeW=(SW-2*SP)/tiers.length-6;
+    var y=18;var barH=30;
+    var obligations={unacceptable:['prohibited -- cannot deploy'],high:['conformity assessment','human oversight mandatory','accuracy + robustness requirements','extensive logging','post-market monitoring','transparency to users'],limited:['disclose AI nature to users','label AI-generated content'],minimal:['no specific obligations']};
+    var obls=obligations[sys.tier]||[];
+    return '<div class="sr"><span style="width:72px">system type</span>'+
+    '<select id="eu-st" onchange="refresh(\'euaiact\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    Object.keys(systems).map(function(k){return '<option value="'+k+'"'+(k===systemType?' selected':'')+'>'+systems[k].name+'</option>';}).join('')+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+(H+20)+'">'+
+    tiers.map(function(t,i){
+      var x=SP+i*(nodeW+6);
+      var isSel=i===tierIdx;
+      return '<rect x="'+x+'" y="'+y+'" width="'+nodeW+'" height="'+barH+'" rx="6" fill="'+t.col+'" opacity="'+(isSel?0.9:0.25)+'"/>'+
+      '<text x="'+(x+nodeW/2)+'" y="'+(y+barH/2+4)+'" text-anchor="middle" font-size="9" fill="'+(isSel?'#fff':'var(--color-text-tertiary)')+'" font-weight="'+(isSel?500:400)+'">'+t.name+'</text>';
+    }).join('')+
+    '<rect x="'+SP+'" y="'+(y+barH+12)+'" width="'+(SW-2*SP)+'" height="50" rx="6" fill="var(--color-background-primary)" stroke="'+tiers[tierIdx].col+'" stroke-width="1"/>'+
+    '<text x="'+(SP+8)+'" y="'+(y+barH+26)+'" font-size="10" fill="'+tiers[tierIdx].col+'" font-weight="500">'+sys.name+': '+sys.tier.toUpperCase()+' RISK | compliance deadline: '+sys.deadline+'</text>'+
+    obls.slice(0,3).map(function(o,i){return '<text x="'+(SP+8)+'" y="'+(y+barH+40+i*13)+'" font-size="8.5" fill="var(--color-text-secondary)">- '+o+'</text>';}).join('')+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('risk tier',sys.tier.toUpperCase(),'determines obligation level',sys.tier==='unacceptable'?'var(--color-text-danger)':sys.tier==='high'?'var(--color-text-warning)':'var(--color-text-success)')+''+
+    card('obligation burden',(sys.obligation*100).toFixed(0)+'%','compliance effort relative to unacceptable',sys.obligation>0.7?'var(--color-text-danger)':sys.obligation>0.3?'var(--color-text-warning)':'var(--color-text-success)')+''+
+    card('deadline',sys.deadline,'enforcement begins',sys.deadline==='Feb 2025'?'var(--color-text-danger)':sys.deadline==='Aug 2025'?'var(--color-text-warning)':'')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n<span class="kw">from</span> enum <span class="kw">import</span> Enum\n\n<span class="kw">class</span> EUAIRiskTier(Enum):\n    UNACCEPTABLE = <span class="st">"unacceptable"</span>  <span class="cm"># prohibited</span>\n    HIGH         = <span class="st">"high"</span>          <span class="cm"># extensive obligations</span>\n    LIMITED      = <span class="st">"limited"</span>       <span class="cm"># transparency requirements</span>\n    MINIMAL      = <span class="st">"minimal"</span>       <span class="cm"># largely unregulated</span>\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> AISystemRiskAssessment:\n    system_name: str\n    use_case: str\n    affected_rights: list    <span class="cm"># fundamental rights at stake</span>\n    human_oversight: bool\n    automated_decisions: bool\n\n    <span class="kw">def</span> classify_tier(self) -> EUAIRiskTier:\n        HIGH_RISK_USES = [\n            <span class="st">"credit"</span>, <span class="st">"employment"</span>, <span class="st">"education"</span>,\n            <span class="st">"medical"</span>, <span class="st">"law enforcement"</span>, <span class="st">"border control"</span>,\n        ]\n        <span class="kw">if</span> any(u <span class="kw">in</span> self.use_case.lower() <span class="kw">for</span> u <span class="kw">in</span> HIGH_RISK_USES):\n            <span class="kw">return</span> EUAIRiskTier.HIGH\n        <span class="kw">if</span> self.automated_decisions <span class="kw">and</span> self.affected_rights:\n            <span class="kw">return</span> EUAIRiskTier.HIGH\n        <span class="kw">if</span> <span class="st">"chatbot"</span> <span class="kw">in</span> self.use_case.lower():\n            <span class="kw">return</span> EUAIRiskTier.LIMITED\n        <span class="kw">return</span> EUAIRiskTier.MINIMAL\n\n    <span class="kw">def</span> required_controls(self) -> list:\n        tier = self.classify_tier()\n        <span class="kw">if</span> tier == EUAIRiskTier.HIGH:\n            <span class="kw">return</span> [<span class="st">"conformity_assessment"</span>, <span class="st">"human_oversight"</span>,\n                    <span class="st">"accuracy_logging"</span>, <span class="st">"post_market_monitoring"</span>]\n        <span class="kw">if</span> tier == EUAIRiskTier.LIMITED:\n            <span class="kw">return</span> [<span class="st">"disclose_ai_nature"</span>]\n        <span class="kw">return</span> []',
+  insight:'The EU AI Act architectural obligation most commonly missed by teams doing high-risk classification is human oversight that is technically meaningful rather than ceremonially present. The Act does not require that a human could theoretically review decisions -- it requires that the human oversight mechanism is implemented in a way that genuinely enables the responsible person to understand, monitor, and when necessary, override the AI system output. A compliance review that produces a click-through confirmation is not adequate. The architect must design oversight interfaces that show the relevant AI output, the confidence score, the key inputs, and a clear override mechanism with low friction. Systems that make this override technically difficult will fail regulatory scrutiny.',
+  prompt:'How do I design a human oversight interface for a high-risk EU AI Act system that satisfies the technical meaningfulness requirement and will withstand regulatory review?'
+},
+
+gdpr:{
+  title:'GDPR for AI -- data protection obligations in model development',
+  tagline:'GDPR was written before large language models existed, but its principles apply directly to AI systems: lawful basis for processing personal data, purpose limitation, data minimisation, storage limitation, and the right to explanation for automated decisions. The right to explanation under Article 22 is most architecturally significant -- any solely automated decision with legal or significant effect requires a meaningful explanation. This creates a direct tension with black-box models that many architects have not resolved.',
+  tags:['purple','teal','blue'],tn:['GDPR','data protection','rights'],
+  viz:function(){
+    var H=SH+20;
+    var principles=[
+      {name:'lawful basis',satisfied:true,archImpact:0.70,desc:'need consent or legitimate interest for training data',col:'#1D9E75'},
+      {name:'purpose limitation',satisfied:true,archImpact:0.65,desc:'data collected for one purpose cannot train unrelated model',col:'#7F77DD'},
+      {name:'data minimisation',satisfied:false,archImpact:0.60,desc:'collect only what the task requires -- not maximise',col:'#EF9F27'},
+      {name:'storage limitation',satisfied:false,archImpact:0.75,desc:'delete personal data after purpose is served',col:'#D85A30'},
+      {name:'right to explanation',satisfied:false,archImpact:0.90,desc:'automated decisions need human-readable explanations',col:'#E24B4A'},
+      {name:'right to erasure',satisfied:false,archImpact:0.85,desc:'delete individual from training data + retrain or unlearn',col:'#885FA5'},
+    ];
+    var implemented=parseInt(document.getElementById('gdpr-impl')?document.getElementById('gdpr-impl').value:3);
+    var updated=principles.map(function(p,i){return Object.assign({},p,{satisfied:i<implemented});});
+    var barH=20,gap=7,startY=12;
+    var bw=SW-2*SP-180;
+    var coverage=updated.reduce(function(a,p){return a+(p.satisfied?p.archImpact:0);},0)/principles.reduce(function(a,p){return a+p.archImpact;},0);
+    return '<div class="sr"><span style="width:88px">principles met</span><input type="range" id="gdpr-impl" min="0" max="6" step="1" value="'+implemented+'" oninput="refresh(\'gdpr\')"><span class="sv">'+implemented+' of 6</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    updated.map(function(p,i){
+      var y=startY+i*(barH+gap);
+      var fw=(bw*p.archImpact).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+14)+'" font-size="10" fill="'+(p.satisfied?'var(--color-text-secondary)':'#E24B4A')+'" font-weight="'+(p.satisfied?400:500)+'">'+(p.satisfied?'met  ':'MISS ')+p.name+'</text>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+fw+'" height="'+barH+'" rx="3" fill="'+(p.satisfied?p.col:'#E24B4A')+'" opacity="'+(p.satisfied?0.7:0.85)+'"/>'+
+      '<text x="'+(SP+184+parseFloat(fw))+'" y="'+(y+14)+'" font-size="8" fill="'+(p.satisfied?p.col:'#E24B4A')+'">'+p.desc.slice(0,50)+'</text>';
+    }).join('')+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('compliance coverage',(coverage*100).toFixed(0)+'%','weighted by architectural impact',coverage>0.85?'var(--color-text-success)':coverage>0.6?'var(--color-text-warning)':'var(--color-text-danger)')+''+
+    card('hardest to implement','right to erasure','machine unlearning is an open research problem','var(--color-text-danger)')+''+
+    card('max fine','4% global revenue','or EUR 20M -- whichever is higher','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n<span class="kw">import</span> hashlib, datetime\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> GDPRDataRecord:\n    subject_id: str\n    data: dict\n    lawful_basis: str        <span class="cm"># consent | legitimate_interest | contract</span>\n    purpose: str\n    collected_at: datetime.datetime\n    retention_days: int\n\n    <span class="kw">def</span> is_expired(self) -> bool:\n        age = (datetime.datetime.utcnow() - self.collected_at).days\n        <span class="kw">return</span> age > self.retention_days\n\n<span class="cm"># Right to explanation: log key factors for automated decisions</span>\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> AutomatedDecisionLog:\n    decision_id: str\n    subject_id: str\n    decision: str             <span class="cm"># approved / rejected / scored</span>\n    score: float\n    top_factors: list         <span class="cm"># [(feature_name, direction, importance)]</span>\n    model_version: str\n    timestamp: datetime.datetime\n\n    <span class="kw">def</span> human_explanation(self) -> str:\n        factors_text = <span class="st">"; "</span>.join(\n            <span class="st">f"{f[0]} ({f[1]})"</span> <span class="kw">for</span> f <span class="kw">in</span> self.top_factors[:<span class="st">3</span>]\n        )\n        <span class="kw">return</span> (\n            <span class="st">f"Decision: {self.decision} (score {self.score:.2f}). "</span>\n            <span class="st">f"Main factors: {factors_text}."</span>\n        )\n\n<span class="cm"># Right to erasure: track which training examples each model used</span>\n<span class="kw">def</span> build_erasure_index(training_set: list) -> dict:\n    <span class="kw">return</span> {\n        hashlib.sha256(str(ex[<span class="st">"subject_id"</span>]).encode()).hexdigest(): ex[<span class="st">"id"</span>]\n        <span class="kw">for</span> ex <span class="kw">in</span> training_set\n    }',
+  insight:'The GDPR obligation that creates the hardest architectural problem for AI is the right to erasure combined with the fact that models learn from data. When an individual exercises their right to erasure, you must delete their personal data from your systems -- but if their data was used to train a model, the model has learned from it and removing the raw data does not remove the model knowledge. Machine unlearning (selectively removing the influence of specific training examples from a deployed model) is an active research area with no production-ready solution for large models. The practical compliance architecture is: maintain a complete index mapping individuals to training examples, flag erasure requests, retrain the model without those examples on the next training cycle, and maintain documented evidence of the erasure process for regulators.',
+  prompt:'How do I design a GDPR-compliant training data architecture that enables right-to-erasure requests to be satisfied within 30 days including model retraining or unlearning?'
+},
+
+usreg:{
+  title:'US regulation -- a patchwork of sectoral rules and executive orders',
+  tagline:'The United States has no comprehensive federal AI law equivalent to the EU AI Act. Instead, AI is regulated through a combination of sector-specific rules (HIPAA for healthcare data, FCRA for credit decisions, EEOC guidance for hiring), executive orders that direct agency action, state laws (California, Colorado, Illinois), and FTC enforcement of unfair or deceptive practices. For architects, this means compliance depends heavily on the use case and sector, and the landscape is evolving rapidly.',
+  tags:['amber','blue','purple'],tn:['US regulation','federal','sector'],
+  viz:function(){
+    var H=SH+20;
+    var sector=document.getElementById('us-sec')?document.getElementById('us-sec').value:'healthcare';
+    var sectors={
+      healthcare:{name:'Healthcare',laws:['HIPAA','FDA guidance','ONC rules'],strength:0.82,pending:'AI in medical devices bill'},
+      finance:{name:'Finance',laws:['FCRA','ECOA/Reg B','CFPB guidance'],strength:0.78,pending:'AI in lending guidance'},
+      employment:{name:'Employment',laws:['EEOC guidance','NLRB','NYC Bias Audit Law'],strength:0.60,pending:'Federal AI hiring bill'},
+      consumer:{name:'Consumer tech',laws:['FTC Act Section 5','COPPA','state laws'],strength:0.55,pending:'American Privacy Rights Act'},
+      government:{name:'Federal agencies',laws:['EO 14110','OMB Memo M-24-10','NIST RMF'],strength:0.72,pending:'NIST AI RMF v2'},
+    };
+    var sec=sectors[sector]||sectors.healthcare;
+    var enfMonths=ls(1,24,24);
+    var seed=42;var rv=rng(seed,24);
+    var enforcementTrend=enfMonths.map(function(m,i){return Math.min(0.95,0.30+m*0.025+rv[i]*0.04-0.02);});
+    var pathEnf=makePath(enfMonths,enforcementTrend,1,24,0,1.0,H);
+    return '<div class="sr"><span style="width:72px">sector</span>'+
+    '<select id="us-sec" onchange="refresh(\'usreg\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    Object.keys(sectors).map(function(k){return '<option value="'+k+'"'+(k===sector?' selected':'')+'>'+sectors[k].name+'</option>';}).join('')+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(1,24,[1,6,12,18,24],H,function(v){return 'mo'+v;})+
+    '<path d="'+pathEnf+'" fill="none" stroke="#7F77DD" stroke-width="2"/>'+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="#7F77DD">AI enforcement activity trend (rising)</text>'+
+    '<text x="'+(SW-SP)+'" y="32" text-anchor="end" font-size="11" fill="var(--color-text-secondary)">applicable laws: '+sec.laws.join(', ')+'</text>'+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="10" fill="var(--color-text-tertiary)">pending: '+sec.pending+' | regulatory strength growing across all sectors</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('regulatory strength',(sec.strength*100).toFixed(0)+'%','current enforcement intensity for '+sec.name,sec.strength>0.75?'var(--color-text-danger)':sec.strength>0.55?'var(--color-text-warning)':'')+''+
+    card('primary laws',sec.laws[0]+' + '+(sec.laws.length-1)+' more','key applicable frameworks','')+''+
+    card('approach','sector-specific','US uses existing laws + guidance vs EU Act','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> USComplianceRequirement:\n    law: str\n    sector: str\n    key_obligation: str\n    architectural_impact: str\n    enforcement_body: str\n\nUS_REQUIREMENTS = [\n    USComplianceRequirement(\n        <span class="st">"HIPAA"</span>, <span class="st">"healthcare"</span>,\n        <span class="st">"PHI cannot leave HIPAA-compliant infrastructure"</span>,\n        <span class="st">"no cloud LLM APIs for patient data -- must use HIPAA BAA"</span>,\n        <span class="st">"HHS OCR"</span>\n    ),\n    USComplianceRequirement(\n        <span class="st">"FCRA + ECOA"</span>, <span class="st">"finance"</span>,\n        <span class="st">"adverse action notices with specific reasons"</span>,\n        <span class="st">"model must output top factors for every decline decision"</span>,\n        <span class="st">"CFPB + FTC"</span>\n    ),\n    USComplianceRequirement(\n        <span class="st">"EEOC guidance"</span>, <span class="st">"employment"</span>,\n        <span class="st">"AI hiring tools must not create disparate impact"</span>,\n        <span class="st">"mandatory bias audits, adverse impact analysis per group"</span>,\n        <span class="st">"EEOC"</span>\n    ),\n    USComplianceRequirement(\n        <span class="st">"FTC Act S.5"</span>, <span class="st">"consumer"</span>,\n        <span class="st">"unfair or deceptive AI outputs are actionable"</span>,\n        <span class="st">"output accuracy monitoring, clear AI disclosure"</span>,\n        <span class="st">"FTC"</span>\n    ),\n]',
+  insight:'The US regulatory risk that architects most consistently underestimate is the FCRA and ECOA adverse action notice requirement for any AI system used in credit or lending decisions. If your model declines a loan application, FCRA requires you to send a notice with specific reasons for the decline -- not "the model said no" but the top factors that drove the decision in terms the applicant can understand and act on. This is not a soft requirement -- it is a federal law with significant penalties. It means your model must be able to produce an explanation for every adverse decision, which eliminates any architecture where the decision model is a black box. The architectural implication is unavoidable: interpretability is not optional in regulated lending, it is legally required.',
+  prompt:'How do I architect a credit decision system that satisfies FCRA adverse action notice requirements with specific human-readable factors for every decline, while still using a complex ML model?'
+},
+
+sector:{
+  title:'Sector regulations -- industry-specific AI obligations',
+  tagline:'Beyond general AI laws, sector-specific regulations create obligations that apply to AI systems in particular industries. Healthcare AI faces FDA oversight and HIPAA constraints. Financial AI faces FCRA, ECOA, and prudential regulator guidance. Educational AI faces FERPA and COPPA. These sector rules often predate AI but apply through their general principles. The architectural implication is that the same AI capability may require fundamentally different architecture depending on the sector it is deployed in.',
+  tags:['teal','amber','coral'],tn:['sector','healthcare','finance'],
+  viz:function(){
+    var H=SH+20;
+    var selected=document.getElementById('sec-sel')?document.getElementById('sec-sel').value:'healthcare';
+    var sectors2={
+      healthcare:{name:'Healthcare',regBody:'FDA + HHS',keyLaws:'HIPAA, FDA SaMD guidance',explainReq:0.90,dataReq:0.95,auditReq:0.85,penaltyMax:'$1.9M/yr',col:'#E24B4A',
+        obligations:['HIPAA BAA required for any cloud LLM processing PHI','FDA clearance for clinical decision support software','audit trail for all AI-assisted clinical decisions','patient right to human review of AI recommendations']},
+      finance:{name:'Finance',regBody:'CFPB + OCC + FRB',keyLaws:'FCRA, ECOA, BSA',explainReq:0.88,dataReq:0.82,auditReq:0.90,penaltyMax:'$1M/day',col:'#D85A30',
+        obligations:['adverse action notices with specific reasons for all declines','disparate impact testing on protected classes','model risk management documentation (SR 11-7)','explainability for all credit decisions']},
+      education:{name:'Education',regBody:'Dept of Education',keyLaws:'FERPA, COPPA, PPRA',explainReq:0.65,dataReq:0.88,auditReq:0.60,penaltyMax:'loss of federal funding',col:'#7F77DD',
+        obligations:['parental consent for data collection on minors under 13','education records cannot be shared without consent','AI tutoring data subject to FERPA protections','no biometric data collection without explicit consent']},
+      legal:{name:'Legal / justice',regBody:'Courts + bar associations',keyLaws:'state bar rules, court orders',explainReq:0.95,dataReq:0.75,auditReq:0.92,penaltyMax:'sanctions + disbarment',col:'#EF9F27',
+        obligations:['attorney responsibility for AI-generated legal work product','duty to supervise AI tools used in practice','confidentiality obligations apply to AI processing of client data','no delegation of professional judgment to AI']},
+    };
+    var sec=sectors2[selected]||sectors2.healthcare;
+    var metrics=[
+      {name:'explainability required',val:sec.explainReq,col:'#7F77DD'},
+      {name:'data protection required',val:sec.dataReq,col:'#1D9E75'},
+      {name:'audit trail required',val:sec.auditReq,col:'#EF9F27'},
+    ];
+    var barH=24,gap=9,startY=12;
+    var bw=SW-2*SP-200;
+    return '<div class="sr"><span style="width:72px">sector</span>'+
+    '<select id="sec-sel" onchange="refresh(\'sector\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    Object.keys(sectors2).map(function(k){return '<option value="'+k+'"'+(k===selected?' selected':'')+'>'+sectors2[k].name+'</option>';}).join('')+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    metrics.map(function(m,i){
+      var y=startY+i*(barH+gap);
+      var fw=(bw*m.val).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+16)+'" font-size="11" fill="var(--color-text-secondary)">'+m.name+'</text>'+
+      '<rect x="'+(SP+200)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="4" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+200)+'" y="'+y+'" width="'+fw+'" height="'+barH+'" rx="4" fill="'+m.col+'" opacity="0.75"/>'+
+      '<text x="'+(SP+204+parseFloat(fw))+'" y="'+(y+16)+'" font-size="9" fill="'+m.col+'">'+(m.val*100).toFixed(0)+'%</text>';
+    }).join('')+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="9" fill="var(--color-text-tertiary)">key: '+sec.keyLaws+' | regulator: '+sec.regBody+'</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('primary regulator',sec.regBody,'enforcement authority','')+''+
+    card('max penalty',sec.penaltyMax,'severe penalties for non-compliance','var(--color-text-danger)')+''+
+    card('top obligation',sec.obligations[0].slice(0,40)+'...','critical architectural requirement','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> SectorComplianceGate:\n    sector: str\n    checks: list\n\n    <span class="kw">def</span> evaluate(self, system_design: dict) -> dict:\n        results = {}\n        <span class="kw">for</span> check <span class="kw">in</span> self.checks:\n            results[check[<span class="st">"name"</span>]] = check[<span class="st">"fn"</span>](system_design)\n        failures = [k <span class="kw">for</span> k,v <span class="kw">in</span> results.items() <span class="kw">if not</span> v]\n        <span class="kw">return</span> {<span class="st">"passed"</span>: len(failures)==<span class="st">0</span>, <span class="st">"failures"</span>: failures}\n\nHEALTHCARE_GATE = SectorComplianceGate(<span class="st">"healthcare"</span>, [\n    {<span class="st">"name"</span>: <span class="st">"hipaa_baa"</span>,\n     <span class="st">"fn"</span>: <span class="kw">lambda</span> d: d.get(<span class="st">"cloud_provider_has_baa"</span>, <span class="st">False</span>)},\n    {<span class="st">"name"</span>: <span class="st">"phi_stays_in_region"</span>,\n     <span class="st">"fn"</span>: <span class="kw">lambda</span> d: d.get(<span class="st">"data_region"</span>) <span class="kw">in</span> [<span class="st">"us-east"</span>, <span class="st">"us-west"</span>]},\n    {<span class="st">"name"</span>: <span class="st">"audit_trail_enabled"</span>,\n     <span class="st">"fn"</span>: <span class="kw">lambda</span> d: d.get(<span class="st">"audit_logging"</span>, <span class="st">False</span>)},\n    {<span class="st">"name"</span>: <span class="st">"human_review_available"</span>,\n     <span class="st">"fn"</span>: <span class="kw">lambda</span> d: d.get(<span class="st">"human_override_ui"</span>, <span class="st">False</span>)},\n])',
+  insight:'The sector compliance trap that destroys AI projects months into development is discovering that the chosen architecture is incompatible with the sector\'s data handling requirements. A team building a healthcare AI tool that chooses a cloud LLM API for convenience will discover that HIPAA requires a Business Associate Agreement with the provider, that the chosen API does not offer one, and that switching to a HIPAA-compliant alternative requires an architecture rebuild. The correct process is to identify sector-specific constraints in week one of scoping -- before any architecture decisions are made -- and treat them as hard requirements, not implementation details. The question is not "can we use this API?" but "does this API satisfy the regulatory requirements of our sector?" asked before committing to the architecture.',
+  prompt:'How do I build a sector compliance checklist that is evaluated before any architecture decisions are made, and what are the most common architecture choices that violate sector-specific regulations?'
+},
+
+riskclass:{
+  title:'Risk classification -- determining your compliance obligations',
+  tagline:'Before building, you must classify. The classification determines everything: documentation requirements, human oversight design, testing obligations, and deployment timeline. Both the EU AI Act risk tier and any sector-specific classification must be assessed. A system can be EU minimal risk but HIPAA-regulated, or EU high risk but not subject to US sector rules. Both assessments must be completed and the higher obligation applies. Classification done after architecture is expensive to remediate.',
+  tags:['purple','amber','teal'],tn:['risk classification','compliance','scoping'],
+  viz:function(){
+    var H=SH+30;
+    var affectsFundamental=document.getElementById('rc-af')?document.getElementById('rc-af').value==='true':false;
+    var automatesDecision=document.getElementById('rc-ad')?document.getElementById('rc-ad').value==='true':true;
+    var highRiskSector=document.getElementById('rc-hs')?document.getElementById('rc-hs').value==='true':false;
+    var usesPersonalData=document.getElementById('rc-pd')?document.getElementById('rc-pd').value==='true':true;
+    var euTier=affectsFundamental||highRiskSector?'high':automatesDecision&&usesPersonalData?'limited':'minimal';
+    var complianceBurden={high:0.88,limited:0.40,minimal:0.10}[euTier]||0.40;
+    var factors=[
+      {name:'affects fundamental rights',val:affectsFundamental,key:'rc-af',impact:0.95},
+      {name:'automates significant decisions',val:automatesDecision,key:'rc-ad',impact:0.75},
+      {name:'high-risk sector (credit/health/HR)',val:highRiskSector,key:'rc-hs',impact:0.90},
+      {name:'processes personal data',val:usesPersonalData,key:'rc-pd',impact:0.60},
+    ];
+    var barH=26,gap=9,startY=12;
+    var bw=SW-2*SP-240;
+    var tierCol={high:'#E24B4A',limited:'#EF9F27',minimal:'#1D9E75'}[euTier]||'#EF9F27';
+    return factors.map(function(f){
+      return '<div class="sr"><span style="width:200px">'+f.name+'</span>'+
+      '<select id="'+f.key+'" onchange="refresh(\'riskclass\')" style="flex:1;font-size:12px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+      '<option value="false"'+(!f.val?' selected':'')+'>no</option>'+
+      '<option value="true"'+(f.val?' selected':'')+'>yes</option>'+
+      '</select></div>';
+    }).join('')+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+(H-40)+'">'+
+    factors.map(function(f,i){
+      var y=startY+i*(barH+gap);
+      var fw=(bw*(f.val?f.impact:f.impact*0.15)).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+17)+'" font-size="10" fill="'+(f.val?tierCol:'var(--color-text-tertiary)')+'" font-weight="'+(f.val?500:400)+'">'+f.name+'</text>'+
+      '<rect x="'+(SP+240)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="4" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+240)+'" y="'+y+'" width="'+fw+'" height="'+barH+'" rx="4" fill="'+(f.val?tierCol:'#888780')+'" opacity="'+(f.val?0.75:0.3)+'"/>'+
+      '<text x="'+(SP+244+parseFloat(fw))+'" y="'+(y+17)+'" font-size="9" fill="'+(f.val?tierCol:'var(--color-text-tertiary)')+'">impact '+(f.impact*100).toFixed(0)+'% '+(f.val?'-- APPLIES':'-- not triggered')+'</text>';
+    }).join('')+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('EU AI Act tier',euTier.toUpperCase()+' RISK','based on selected factors',tierCol)+''+
+    card('compliance burden',(complianceBurden*100).toFixed(0)+'%','relative obligation level at this tier',complianceBurden>0.6?'var(--color-text-danger)':complianceBurden>0.3?'var(--color-text-warning)':'var(--color-text-success)')+''+
+    card('classify before building','always','classification determines architecture','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> RiskClassification:\n    system_name: str\n    affects_fundamental_rights: bool\n    automates_significant_decisions: bool\n    high_risk_sector: bool\n    processes_personal_data: bool\n    eu_users: bool\n\n    HIGH_RISK_SECTORS = [<span class="st">"credit"</span>, <span class="st">"employment"</span>, <span class="st">"healthcare"</span>, <span class="st">"education"</span>,\n                         <span class="st">"law_enforcement"</span>, <span class="st">"border_control"</span>]\n\n    <span class="kw">def</span> eu_tier(self) -> str:\n        <span class="kw">if</span> <span class="kw">not</span> self.eu_users: <span class="kw">return</span> <span class="st">"not_applicable"</span>\n        <span class="kw">if</span> self.affects_fundamental_rights <span class="kw">or</span> self.high_risk_sector:\n            <span class="kw">return</span> <span class="st">"high"</span>\n        <span class="kw">if</span> self.automates_significant_decisions <span class="kw">and</span> self.processes_personal_data:\n            <span class="kw">return</span> <span class="st">"limited"</span>\n        <span class="kw">return</span> <span class="st">"minimal"</span>\n\n    <span class="kw">def</span> required_docs(self) -> list:\n        tier = self.eu_tier()\n        base = [<span class="st">"system_description"</span>, <span class="st">"use_case_scope"</span>]\n        <span class="kw">if</span> tier == <span class="st">"high"</span>:\n            base += [<span class="st">"technical_documentation"</span>, <span class="st">"conformity_assessment"</span>,\n                     <span class="st">"risk_management_system"</span>, <span class="st">"data_governance_plan"</span>,\n                     <span class="st">"human_oversight_design"</span>, <span class="st">"accuracy_robustness_testing"</span>]\n        <span class="kw">elif</span> tier == <span class="st">"limited"</span>:\n            base += [<span class="st">"transparency_notice"</span>]\n        <span class="kw">return</span> base',
+  insight:'Risk classification done after architecture is the most expensive mistake in regulated AI projects. A team that builds a credit decision model as a black-box neural network and then discovers it is FCRA-regulated must rebuild the entire model with interpretability requirements. A team that builds a healthcare AI on a general-purpose cloud LLM API and then discovers HIPAA requires a BAA must migrate to a compliant infrastructure. Both rebuilds cost months. The correct process: complete the risk classification in week one, identify all applicable regulations, produce a list of non-negotiable architectural requirements from those regulations, and treat those requirements as constraints that the architecture must satisfy before any other design choices are made.',
+  prompt:'How do I run a systematic risk classification session for a new AI project that produces a complete list of architectural constraints from all applicable regulations before any design work begins?'
+},
+
+comparch:{
+  title:'Compliance architecture -- building regulatory requirements into technical design',
+  tagline:'Compliance is not a layer added on top of architecture -- it is a set of constraints that must be incorporated into the foundation. The components that satisfy regulatory requirements are: audit logging with immutable records, explainability infrastructure for automated decisions, human override mechanisms with low friction, data lineage tracking, retention and deletion pipelines, and access controls with documented authorisation. Each of these has architectural implications that cannot be retrofitted cheaply.',
+  tags:['green','blue','purple'],tn:['architecture','compliance','design'],
+  viz:function(){
+    var H=SH+20;
+    var components=[
+      {name:'immutable audit log',regReq:'EU AI Act high risk, HIPAA, SOX',implemented:true,effort:2,col:'#7F77DD'},
+      {name:'explainability layer',regReq:'FCRA, ECOA, EU AI Act Article 22',implemented:false,effort:4,col:'#E24B4A'},
+      {name:'human override UI',regReq:'EU AI Act high risk, clinical AI',implemented:true,effort:3,col:'#1D9E75'},
+      {name:'data lineage tracking',regReq:'GDPR, EU AI Act, HIPAA',implemented:false,effort:3,col:'#EF9F27'},
+      {name:'automated deletion pipeline',regReq:'GDPR right to erasure',implemented:false,effort:5,col:'#D85A30'},
+      {name:'access control + authorisation log',regReq:'HIPAA, SOC 2, ISO 27001',implemented:true,effort:2,col:'#378ADD'},
+    ];
+    var implemented=parseInt(document.getElementById('ca-impl')?document.getElementById('ca-impl').value:3);
+    var updated=components.map(function(c,i){return Object.assign({},c,{implemented:i<implemented});});
+    var coverage=updated.filter(function(c){return c.implemented;}).length/components.length;
+    var barH=20,gap=7,startY=12;
+    var bw=SW-2*SP-200;
+    return '<div class="sr"><span style="width:88px">components built</span><input type="range" id="ca-impl" min="0" max="6" step="1" value="'+implemented+'" oninput="refresh(\'comparch\')"><span class="sv">'+implemented+' of 6</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    updated.map(function(c,i){
+      var y=startY+i*(barH+gap);
+      var fw=(bw*(1-c.effort/7)).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+14)+'" font-size="10" fill="'+(c.implemented?'var(--color-text-secondary)':'#E24B4A')+'" font-weight="'+(c.implemented?400:500)+'">'+(c.implemented?'built ':'TODO  ')+c.name+'</text>'+
+      '<rect x="'+(SP+200)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+200)+'" y="'+y+'" width="'+fw+'" height="'+barH+'" rx="3" fill="'+(c.implemented?c.col:'#888780')+'" opacity="'+(c.implemented?0.75:0.3)+'"/>'+
+      '<text x="'+(SP+204+parseFloat(fw))+'" y="'+(y+14)+'" font-size="8" fill="'+(c.implemented?c.col:'var(--color-text-tertiary)')+'">'+c.effort+'-week effort | '+c.regReq.split(',')[0]+'</text>';
+    }).join('')+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('components built',implemented+' of '+components.length,'compliance architecture completeness',coverage>0.8?'var(--color-text-success)':coverage>0.5?'var(--color-text-warning)':'var(--color-text-danger)')+''+
+    card('hardest to retrofit','explainability layer','5-10x harder to add post-launch','var(--color-text-danger)')+''+
+    card('total effort',components.reduce(function(a,c){return a+c.effort;},0)+' weeks','to build full compliance architecture','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> json, datetime, hashlib\n\n<span class="kw">class</span> ImmutableAuditLog:\n    <span class="st">"Append-only log -- every entry is chained to the previous"</span>\n    <span class="kw">def</span> __init__(self, storage_backend):\n        self.storage = storage_backend\n        self._prev_hash = <span class="st">"genesis"</span>\n\n    <span class="kw">def</span> record(self, event_type: str, subject_id: str,\n                decision: str, factors: list, model_version: str):\n        entry = {\n            <span class="st">"timestamp"</span>: datetime.datetime.utcnow().isoformat(),\n            <span class="st">"event_type"</span>: event_type,\n            <span class="st">"subject_id"</span>: subject_id,\n            <span class="st">"decision"</span>: decision,\n            <span class="st">"factors"</span>: factors,\n            <span class="st">"model_version"</span>: model_version,\n            <span class="st">"prev_hash"</span>: self._prev_hash,\n        }\n        entry_json = json.dumps(entry, sort_keys=<span class="st">True</span>)\n        entry_hash = hashlib.sha256(entry_json.encode()).hexdigest()\n        entry[<span class="st">"hash"</span>] = entry_hash\n        self.storage.append(entry)  <span class="cm"># write-once storage</span>\n        self._prev_hash = entry_hash\n        <span class="kw">return</span> entry_hash\n\n    <span class="kw">def</span> verify_chain(self) -> bool:\n        entries = self.storage.read_all()\n        prev = <span class="st">"genesis"</span>\n        <span class="kw">for</span> e <span class="kw">in</span> entries:\n            <span class="kw">if</span> e[<span class="st">"prev_hash"</span>] != prev: <span class="kw">return</span> <span class="st">False</span>\n            prev = e[<span class="st">"hash"</span>]\n        <span class="kw">return</span> <span class="st">True</span>',
+  insight:'The compliance component with the highest retrofit cost is the explainability layer. Teams that build neural network models without planning for explanation generation discover, when the legal team asks "why did the model decline this application?", that the architecture has no mechanism to answer that question. Retrofitting explanation capability to a deployed model requires either switching to an inherently interpretable model (which means retraining from scratch) or adding post-hoc explanation generation (which adds latency, cost, and a new failure mode). The correct sequence is: identify that explainability is required in the risk classification phase, choose a model architecture that natively supports explanation generation, and build the explanation formatting into the response schema from day one.',
+  prompt:'How do I design an explainability layer for a gradient boosting credit model that generates FCRA-compliant adverse action notices with the top three factors in plain language?'
+},
+
+docs:{
+  title:'Documentation requirements -- what regulators expect you to have written down',
+  tagline:'Regulation requires documentation not just of what a system does but how it was built, tested, and validated. High-risk AI systems under the EU AI Act require technical documentation covering the system description, design choices, training data, performance metrics, and risk management procedures. HIPAA requires documentation of security measures. FCRA requires documentation of model validation. The documentation obligation is not bureaucracy -- it is the audit trail that proves the system was built responsibly and enables investigation when things go wrong.',
+  tags:['amber','purple','teal'],tn:['documentation','compliance','audit trail'],
+  viz:function(){
+    var H=SH+20;
+    var docTypes=[
+      {name:'system description + intended use',required_by:'EU AI Act, HIPAA, all',effort:1,col:'#7F77DD'},
+      {name:'data governance plan',required_by:'EU AI Act, GDPR, HIPAA',effort:2,col:'#1D9E75'},
+      {name:'model card / algorithm description',required_by:'EU AI Act, NIST RMF',effort:2,col:'#EF9F27'},
+      {name:'bias and fairness testing report',required_by:'EU AI Act, EEOC, CFPB',effort:3,col:'#D85A30'},
+      {name:'accuracy and performance validation',required_by:'EU AI Act, FDA, FCRA',effort:3,col:'#E24B4A'},
+      {name:'human oversight procedure',required_by:'EU AI Act high risk',effort:2,col:'#885FA5'},
+      {name:'incident response plan',required_by:'HIPAA, EU AI Act, SOC 2',effort:2,col:'#378ADD'},
+    ];
+    var completed=parseInt(document.getElementById('doc-comp')?document.getElementById('doc-comp').value:4);
+    var updatedDocs=docTypes.map(function(d,i){return Object.assign({},d,{done:i<completed});});
+    var barH=18,gap=6,startY=12;
+    var bw=SW-2*SP-240;
+    return '<div class="sr"><span style="width:88px">docs completed</span><input type="range" id="doc-comp" min="0" max="7" step="1" value="'+completed+'" oninput="refresh(\'docs\')"><span class="sv">'+completed+' of 7</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    updatedDocs.map(function(d,i){
+      var y=startY+i*(barH+gap);
+      var fw=(bw*(1-d.effort/5)).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+13)+'" font-size="9.5" fill="'+(d.done?'var(--color-text-secondary)':'#E24B4A')+'" font-weight="'+(d.done?400:500)+'">'+(d.done?'done  ':'TODO  ')+d.name+'</text>'+
+      '<rect x="'+(SP+240)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="2" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+240)+'" y="'+y+'" width="'+fw+'" height="'+barH+'" rx="2" fill="'+(d.done?d.col:'#888780')+'" opacity="'+(d.done?0.75:0.3)+'"/>'+
+      '<text x="'+(SP+244+parseFloat(fw))+'" y="'+(y+13)+'" font-size="7.5" fill="'+(d.done?d.col:'var(--color-text-tertiary)')+'">'+d.effort+'wk | '+d.required_by.split(',')[0]+'</text>';
+    }).join('')+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('docs complete',completed+' of 7','required documentation coverage',completed>=6?'var(--color-text-success)':completed>=4?'var(--color-text-warning)':'var(--color-text-danger)')+''+
+    card('total doc effort',docTypes.reduce(function(a,d){return a+d.effort;},0)+' weeks','to produce all required documentation','')+''+
+    card('most neglected','bias testing report','least likely to be written before launch','var(--color-text-warning)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field\n<span class="kw">import</span> datetime\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> ModelCard:\n    <span class="st">"Structured documentation for a production AI model"</span>\n    model_name: str\n    version: str\n    intended_use: str\n    out_of_scope_uses: list\n    training_data_description: str\n    evaluation_datasets: list\n    performance_metrics: dict      <span class="cm"># {metric: {overall, per_group}}</span>\n    known_limitations: list\n    bias_analysis: dict\n    human_oversight_required: bool\n    human_oversight_description: str\n    update_cadence: str\n    contact: str\n    created_at: str = field(default_factory=<span class="kw">lambda</span>: datetime.datetime.utcnow().isoformat())\n\n    <span class="kw">def</span> to_markdown(self) -> str:\n        <span class="kw">return</span> (\n            <span class="st">f"# Model Card: {self.model_name} v{self.version}\\n\\n"</span>\n            <span class="st">f"## Intended use\\n{self.intended_use}\\n\\n"</span>\n            <span class="st">f"## Out of scope\\n"</span> +\n            <span class="st">"\\n"</span>.join(<span class="st">f"- {u}"</span> <span class="kw">for</span> u <span class="kw">in</span> self.out_of_scope_uses) +\n            <span class="st">f"\\n\\n## Known limitations\\n"</span> +\n            <span class="st">"\\n"</span>.join(<span class="st">f"- {l}"</span> <span class="kw">for</span> l <span class="kw">in</span> self.known_limitations)\n        )',
+  insight:'The documentation that is most consistently absent at launch and most frequently demanded by regulators is the bias and fairness testing report. Teams produce accuracy metrics, latency benchmarks, and system descriptions. They rarely produce a structured document showing: what protected groups were tested, what fairness metrics were measured, what disparities were found, what mitigations were applied, and what residual disparities remain. This document is required by the EU AI Act for high-risk systems, expected by CFPB for credit models, and demanded by EEOC guidance for employment systems. Write it before launch, not in response to a regulatory inquiry. A bias report written under regulatory pressure reads differently from one written as standard practice, and regulators can tell the difference.',
+  prompt:'How do I write a bias and fairness testing report that satisfies EU AI Act Article 9 requirements and will withstand scrutiny from financial or employment regulators?'
+}
+
+};
+
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  if(!silent){
+    document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active');});
+    if(btn) btn.classList.add('active');
+  }
+  var c=C[key];
+  var tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  var tagsHtml=c.tags.map(function(t,i){return '<span class="tag '+tm[t]+'">'+c.tn[i]+'</span>';}).join('');
+  document.getElementById('content').innerHTML=
+    '<div class="ctitle">'+c.title+'</div>'+
+    '<div style="margin:6px 0 14px">'+tagsHtml+'</div>'+
+    '<div class="ctag">'+c.tagline+'</div>'+
+    c.viz()+
+    '<div class="twocol">'+
+      '<div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>'+c.code+'</pre></div>'+
+      '<div>'+
+        '<div class="clabel" style="margin-bottom:8px">Architect insight</div>'+
+        '<div class="insight">'+c.insight+'</div>'+
+        '<button class="ask-btn" onclick="sendPrompt(\''+c.prompt.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')">Ask Claude: '+c.prompt.slice(0,42)+'... &#8599;</button>'+
+      '</div>'+
+    '</div>';
+}
+show('euaiact',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Architect Learning Path</title>
+  <meta name="description" content="37 interactive modules covering everything from mathematical foundations to production safety. Master the full AI architect skill set.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #ffffff;
+      --bg2:     #f8fafc;
+      --bg3:     #f1f5f9;
+      --border:  #e2e8f0;
+      --border2: #cbd5e1;
+      --text:    #0f172a;
+      --text2:   #475569;
+      --text3:   #94a3b8;
+      --radius:  12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:      #080d1a;
+        --bg2:     #0f172a;
+        --bg3:     #1e293b;
+        --border:  #1e293b;
+        --border2: #334155;
+        --text:    #f1f5f9;
+        --text2:   #94a3b8;
+        --text3:   #475569;
+      }
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ── */
+    .header {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      background: rgba(255,255,255,0.9);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .header { background: rgba(8,13,26,0.9); }
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-gem {
+      width: 22px;
+      height: 22px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .header-pill {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: var(--bg3);
+      color: var(--text3);
+      border: 1px solid var(--border);
+      letter-spacing: 0.02em;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 80px 24px 64px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #6366f1;
+      margin-bottom: 20px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .eyebrow { color: #818cf8; }
+    }
+
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .hero h1 {
+      font-size: clamp(36px, 5vw, 60px);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      color: var(--text);
+      margin-bottom: 22px;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--text2);
+      line-height: 1.65;
+      max-width: 520px;
+      margin-bottom: 40px;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .stat { display: flex; flex-direction: column; gap: 2px; }
+
+    .stat-num {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* ── Section ── */
+    .section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px 40px;
+    }
+
+    .section-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 14px;
+    }
+
+    /* ── Pillar Grid ── */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 780px) { .pillars-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .pillars-grid { grid-template-columns: 1fr; } }
+
+    .pillar-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      cursor: pointer;
+      background: var(--bg);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .pillar-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--c);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.25s ease;
+    }
+
+    .pillar-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.07);
+      border-color: var(--border2);
+    }
+
+    .pillar-card.active {
+      background: var(--bg2);
+      border-color: var(--border2);
+    }
+
+    .pillar-card.active::after { transform: scaleX(1); }
+
+    @media (prefers-color-scheme: dark) {
+      .pillar-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+    }
+
+    .pillar-icon {
+      font-size: 20px;
+      margin-bottom: 12px;
+      display: block;
+      line-height: 1;
+    }
+
+    .pillar-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .pillar-sub {
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.5;
+    }
+
+    .pillar-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .pillar-count {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text3);
+    }
+
+    .pillar-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--c);
+      opacity: 0.6;
+    }
+
+    /* ── Topic Panel ── */
+    .topic-section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px 96px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .panel-left { display: flex; flex-direction: column; gap: 3px; }
+
+    .panel-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .panel-sub {
+      font-size: 13px;
+      color: var(--text2);
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text2);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-core { background: #dcfce7; color: #14532d; }
+    .badge-deep { background: #ede9fe; color: #4c1d95; }
+    .badge-edge { background: #fef3c7; color: #78350f; }
+
+    @media (prefers-color-scheme: dark) {
+      .badge-core { background: #052e16; color: #86efac; }
+      .badge-deep { background: #1e1b4b; color: #c4b5fd; }
+      .badge-edge { background: #1c1008; color: #fcd34d; }
+    }
+
+    /* ── Topics Grid ── */
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 780px) { .topics-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .topics-grid { grid-template-columns: 1fr; } }
+
+    .topic-card {
+      display: block;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      background: var(--bg);
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .topic-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--tc, var(--border2));
+      background: var(--bg2);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .topic-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+    }
+
+    .topic-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .topic-desc {
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.55;
+    }
+
+    .topic-arrow {
+      margin-left: auto;
+      color: var(--text3);
+      font-size: 12px;
+      flex-shrink: 0;
+      transition: transform 0.15s, color 0.15s;
+    }
+
+    .topic-card:hover .topic-arrow {
+      transform: translateX(2px);
+      color: var(--tc, var(--text2));
+    }
+
+    /* ── Divider ── */
+    .divider {
+      max-width: 1100px;
+      margin: 0 auto 40px;
+      padding: 0 24px;
+    }
+
+    .divider hr {
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg2);
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-text {
+      font-size: 13px;
+      color: var(--text3);
+    }
+
+    .footer-badge {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text3);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header class="header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-gem"></span>
+      AI Architect
+    </a>
+    <span class="header-pill">37 modules · 6 pillars</span>
+  </div>
+</header>
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <p class="eyebrow"><span class="eyebrow-dot"></span>Learning Path</p>
+  <h1>Master the art of<br><em>AI Architecture</em></h1>
+  <p class="hero-desc">37 interactive modules from mathematical foundations to production safety. Click any pillar to explore the topics.</p>
+  <div class="stats-row">
+    <div class="stat">
+      <span class="stat-num">37</span>
+      <span class="stat-label">Modules</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">6</span>
+      <span class="stat-label">Pillars</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">3</span>
+      <span class="stat-label">Depth levels</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── Pillars ── -->
+<section class="section">
+  <p class="section-eyebrow">Choose a pillar</p>
+  <div class="pillars-grid" id="pillars-grid"></div>
+</section>
+
+<!-- ── Topic Panel ── -->
+<section class="topic-section" id="topic-section">
+  <div class="panel-head">
+    <div class="panel-left">
+      <h2 class="panel-title" id="panel-title">Foundations</h2>
+      <p class="panel-sub" id="panel-sub">Math, stats &amp; core ML theory</p>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><span class="badge badge-core">core</span> start here</div>
+      <div class="legend-item"><span class="badge badge-deep">deep</span> go deeper</div>
+      <div class="legend-item"><span class="badge badge-edge">edge</span> cutting edge</div>
+    </div>
+  </div>
+  <div class="topics-grid" id="topics-grid"></div>
+</section>
+
+<!-- ── Footer ── -->
+<footer>
+  <div class="footer-inner">
+    <span class="footer-text">AI Architect Learning Path &mdash; 37 interactive modules</span>
+    <span class="footer-badge">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      Open source
+    </span>
+  </div>
+</footer>
+
+<script>
+const PILLARS = [
+  {
+    key: 'foundations',
+    icon: '⬡',
+    title: 'Foundations',
+    sub: 'Math, stats & core ML theory',
+    color: '#6366f1',
+    topics: [
+      { name: 'Linear Algebra',          desc: 'Vectors, matrices, eigenvalues — the language of tensors',      depth: 'core', file: 'linear_algebra_for_ai_architects.html' },
+      { name: 'Probability & Stats',     desc: 'Distributions, Bayes, MLE — reasoning under uncertainty',      depth: 'core', file: 'probability_stats_for_ai_architects.html' },
+      { name: 'Calculus & Optimisation', desc: 'Gradients, chain rule, gradient descent intuition',             depth: 'core', file: 'calculus_optimisation_for_ai_architects.html' },
+      { name: 'Information Theory',      desc: 'Entropy, KL divergence, cross-entropy loss',                    depth: 'deep', file: 'information_theory_ai_architects.html' },
+      { name: 'Numerical Computing',     desc: 'Floating point, stability, vectorised ops (NumPy)',             depth: 'core', file: 'numerical_computing_ai_architects.html' },
+      { name: 'Complexity Theory',       desc: 'Big-O, NP-hardness, approximation algorithms',                  depth: 'deep', file: 'complexity_theory_ai_architects.html' },
+    ]
+  },
+  {
+    key: 'ml',
+    icon: '◈',
+    title: 'Model Knowledge',
+    sub: 'Architectures, training, fine-tuning',
+    color: '#10b981',
+    topics: [
+      { name: 'Neural Network Basics',   desc: 'Backprop, activations, regularisation, CNNs/RNNs',             depth: 'core', file: 'neural_network_basics_ai_architects.html' },
+      { name: 'Transformers & Attention',desc: 'Self-attention, positional encoding, BERT/GPT family',          depth: 'core', file: 'transformers_attention_ai_architects.html' },
+      { name: 'LLM Internals',           desc: 'Tokenisation, context windows, KV cache, quantisation',        depth: 'deep', file: 'llm_internals_ai_architects.html' },
+      { name: 'Fine-tuning & RLHF',      desc: 'LoRA, instruction tuning, PPO, DPO',                           depth: 'deep', file: 'finetuning_rlhf_ai_architects.html' },
+      { name: 'Multimodal Models',       desc: 'Vision-language, embeddings, diffusion models',                depth: 'deep', file: 'multimodal_models_ai_architects.html' },
+      { name: 'Emerging Architectures',  desc: 'SSMs, mixture-of-experts, test-time compute',                  depth: 'edge', file: 'emerging_architectures_ai_architects.html' },
+    ]
+  },
+  {
+    key: 'systems',
+    icon: '◫',
+    title: 'Systems Design',
+    sub: 'Infra, deployment, scale',
+    color: '#3b82f6',
+    topics: [
+      { name: 'ML Serving & Inference',  desc: 'Batching, latency/throughput tradeoffs, vLLM, TGI',            depth: 'core', file: 'ml_serving_inference_ai_architects.html' },
+      { name: 'Cloud & GPU Infra',       desc: 'AWS/GCP/Azure AI services, spot instances, CUDA basics',       depth: 'core', file: 'cloud_gpu_infra_ai_architects.html' },
+      { name: 'MLOps & CI/CD',           desc: 'Experiment tracking, model registry, retraining pipelines',    depth: 'core', file: 'mlops_cicd_ai_architects.html' },
+      { name: 'Distributed Training',    desc: 'Data/model parallelism, FSDP, DeepSpeed',                      depth: 'deep', file: 'distributed_training_ai_architects.html' },
+      { name: 'RAG & Vector Search',     desc: 'Embeddings, FAISS/pgvector, chunking strategies',              depth: 'deep', file: 'rag_vector_search_ai_architects.html' },
+      { name: 'Agents & Orchestration',  desc: 'Tool use, planning loops, LangGraph, multi-agent',             depth: 'edge', file: 'agents_orchestration_ai_architects.html' },
+    ]
+  },
+  {
+    key: 'data',
+    icon: '◎',
+    title: 'Data Engineering',
+    sub: 'Pipelines, quality, storage',
+    color: '#f59e0b',
+    topics: [
+      { name: 'Data Pipelines',          desc: 'ETL/ELT, Airflow/Prefect, batch vs stream',                    depth: 'core', file: 'data_pipelines_ai_architects.html' },
+      { name: 'Feature Engineering',     desc: 'Feature stores, transformations, leakage prevention',          depth: 'core', file: 'feature_engineering_ai_architects.html' },
+      { name: 'Data Quality',            desc: 'Schema validation, drift detection, labelling workflows',       depth: 'core', file: 'data_quality_ai_architects.html' },
+      { name: 'Storage & Formats',       desc: 'Parquet, Arrow, lakehouses (Delta, Iceberg)',                  depth: 'deep', file: 'storage_formats_ai_architects.html' },
+      { name: 'Synthetic Data',          desc: 'Generation strategies, augmentation, red-teaming data',        depth: 'edge', file: 'synthetic_data_ai_architects.html' },
+      { name: 'Evaluation Datasets',     desc: 'Benchmark design, contamination, held-out evals',              depth: 'deep', file: 'evaluation_datasets_ai_architects.html' },
+    ]
+  },
+  {
+    key: 'product',
+    icon: '◉',
+    title: 'Product & Strategy',
+    sub: 'Use cases, evals, ROI',
+    color: '#f43f5e',
+    topics: [
+      { name: 'Use-case Scoping',        desc: 'Feasibility, build vs buy, ROI framing',                       depth: 'core', file: 'use_case_scoping_ai_architects.html' },
+      { name: 'Prompt Engineering',      desc: 'CoT, few-shot, structured output, system prompts',             depth: 'core', file: 'prompt_engineering_ai_architects.html' },
+      { name: 'Evals & Metrics',         desc: 'LLM-as-judge, human evals, regression suites',                 depth: 'core', file: 'evals_metrics_ai_architects.html' },
+      { name: 'Cost Optimisation',       desc: 'Token budgets, caching, model tiering strategies',             depth: 'deep', file: 'cost_optimisation_ai_architects.html' },
+      { name: 'Stakeholder Comms',       desc: 'Translating model limits to execs & PMs',                      depth: 'core', file: 'stakeholder_comms_ai_architects.html' },
+      { name: 'AI Roadmapping',          desc: 'Platform thinking, capability gaps, vendor strategy',          depth: 'deep', file: 'ai_roadmapping_ai_architects.html' },
+    ]
+  },
+  {
+    key: 'ethics',
+    icon: '◌',
+    title: 'Safety & Ethics',
+    sub: 'Governance, alignment, risk',
+    color: '#ef4444',
+    topics: [
+      { name: 'Bias & Fairness',         desc: 'Measurement frameworks, disparate impact, mitigations',        depth: 'core', file: 'bias_fairness_ai_architects.html' },
+      { name: 'Privacy & Security',      desc: 'PII handling, prompt injection, data governance',              depth: 'core', file: 'privacy_security_ai_architects.html' },
+      { name: 'AI Alignment',            desc: 'RLHF, constitutional AI, reward hacking',                      depth: 'deep', file: 'ai_alignment_ai_architects.html' },
+      { name: 'Regulatory Landscape',    desc: 'EU AI Act, NIST RMF, sector-specific rules',                   depth: 'core', file: 'regulatory_landscape_ai_architects.html' },
+      { name: 'Model Auditing',          desc: 'Red-teaming, interpretability, audit trails',                  depth: 'deep', file: 'model_auditing_ai_architects.html' },
+      { name: 'Long-horizon Risks',      desc: 'Misuse, systemic risk, agentic safety research',               depth: 'edge', file: 'long_horizon_risks_ai_architects.html' },
+    ]
+  }
+];
+
+let activeKey = null;
+
+function renderPillars() {
+  document.getElementById('pillars-grid').innerHTML = PILLARS.map(p => `
+    <div class="pillar-card" id="pc-${p.key}" style="--c:${p.color}" onclick="selectPillar('${p.key}')">
+      <span class="pillar-icon">${p.icon}</span>
+      <div class="pillar-title">${p.title}</div>
+      <div class="pillar-sub">${p.sub}</div>
+      <div class="pillar-meta">
+        <span class="pillar-dot"></span>
+        <span class="pillar-count">${p.topics.length} topics</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectPillar(key) {
+  if (activeKey === key) return;
+  activeKey = key;
+
+  document.querySelectorAll('.pillar-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('pc-' + key).classList.add('active');
+
+  const p = PILLARS.find(x => x.key === key);
+
+  document.getElementById('panel-title').textContent = p.title;
+  document.getElementById('panel-sub').textContent = p.sub;
+
+  document.getElementById('topics-grid').innerHTML = p.topics.map(t => `
+    <a class="topic-card" href="${t.file}" style="--tc:${p.color}">
+      <div class="topic-name">
+        ${t.name}
+        <span class="badge badge-${t.depth}">${t.depth}</span>
+        <span class="topic-arrow">→</span>
+      </div>
+      <div class="topic-desc">${t.desc}</div>
+    </a>
+  `).join('');
+
+  if (activeKey !== 'foundations') {
+    document.getElementById('topic-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+renderPillars();
+selectPillar('foundations');
+</script>
+
+</body>
+</html>

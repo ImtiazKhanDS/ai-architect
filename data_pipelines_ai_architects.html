@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Pipelines | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Data Pipelines</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive data pipelines reference for AI architects — seven topics covering batch vs streaming, data quality, feature engineering, storage formats, orchestration, schema evolution, and lineage</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('archetypes',this)">Batch vs streaming</button>
+  <button class="nb" onclick="show('quality',this)">Data quality</button>
+  <button class="nb" onclick="show('features',this)">Feature engineering</button>
+  <button class="nb" onclick="show('storage',this)">Storage formats</button>
+  <button class="nb" onclick="show('orchestration',this)">Orchestration</button>
+  <button class="nb" onclick="show('schema',this)">Schema evolution</button>
+  <button class="nb" onclick="show('lineage',this)">Lineage & observability</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+const SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axX(x0,x1,tks,h,fmt){h=h||SH;const b=h-SP;return`<line x1="${SP}" y1="${b}" x2="${SW-SP}" y2="${b}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`+tks.map(t=>`<text x="${lx(t,x0,x1).toFixed(1)}" y="${b+13}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">${fmt?fmt(t):t}</text><line x1="${lx(t,x0,x1).toFixed(1)}" y1="${b}" x2="${lx(t,x0,x1).toFixed(1)}" y2="${b+4}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`).join('');}
+function ls(a,b,n){return Array.from({length:n||200},(_,i)=>a+(b-a)*i/((n||200)-1));}
+function pth(xs,ys,x0,x1,yMin,yMax,h){h=h||SH;return'M'+xs.map((x,i)=>lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMin,yMax,h).toFixed(1)).join('L');}
+function rng(seed,n){let s=seed;return Array.from({length:n},()=>{s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;});}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+const C={
+
+archetypes:{
+  title:"Batch vs streaming — choosing the right pipeline archetype",
+  tagline:"Three archetypes cover almost every ML data pipeline need. Batch processes large historical datasets on a schedule — minutes to hours latency, ideal for training data and offline features. Streaming processes events as they arrive — milliseconds latency, ideal for real-time features and anomaly detection. Lambda combines both: streaming for low-latency serving, batch for accuracy correction. The choice is driven by your latency requirement and how stale features can be before model quality degrades.",
+  tags:['blue','purple','amber'],tn:['architecture','pipelines','latency'],
+  viz(){
+    const latReq=parseInt(document.getElementById('arc-lat')?.value??3600);
+    const dataVol=parseInt(document.getElementById('arc-vol')?.value??50);
+    const H=SH+20;
+    const archetypes=[
+      {name:'batch',minLat:60,maxVol:1000,cost:0.3,complexity:0.2,col:'#7F77DD'},
+      {name:'micro-batch',minLat:10,maxVol:500,cost:0.5,complexity:0.45,col:'#1D9E75'},
+      {name:'streaming',minLat:0.1,maxVol:200,cost:0.7,complexity:0.7,col:'#EF9F27'},
+      {name:'lambda',minLat:0.1,maxVol:800,cost:0.9,complexity:0.9,col:'#D85A30'},
+    ];
+    const suitable=(a)=>latReq>=a.minLat&&dataVol<=a.maxVol;
+    const barH=22,gap=8,startY=12;
+    const bw=SW-2*SP-130;
+    const metrics=['cost','complexity','max volume fit'];
+    return`
+<div class="sr"><span style="width:88px">latency req (s)</span><input type="range" id="arc-lat" min="1" max="86400" step="60" value="${latReq}" oninput="refresh('archetypes')"><span class="sv">${latReq>=3600?(latReq/3600).toFixed(1)+'h':latReq+'s'}</span></div>
+<div class="sr"><span style="width:88px">data vol (GB/hr)</span><input type="range" id="arc-vol" min="1" max="1000" step="10" value="${dataVol}" oninput="refresh('archetypes')"><span class="sv">${dataVol} GB/hr</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${archetypes.map((a,i)=>{
+    const y=startY+i*(barH+gap);
+    const ok=suitable(a);
+    const costW=(bw/3-4)*a.cost;
+    const compW=(bw/3-4)*a.complexity;
+    const volW=(bw/3-4)*Math.min(1,dataVol/a.maxVol);
+    return`<text x="${SP}" y="${y+15}" font-size="11" fill="${ok?a.col:'var(--color-text-tertiary)'}" font-weight="${ok?500:400}">${ok?'✓ ':' ✗ '}${a.name}</text>
+    <rect x="${SP+130}" y="${y}" width="${(bw/3-4).toFixed(1)}" height="${barH}" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>
+    <rect x="${SP+130}" y="${y}" width="${costW.toFixed(1)}" height="${barH}" rx="3" fill="${a.col}" opacity="${ok?0.7:0.25}"/>
+    <rect x="${SP+130+bw/3}" y="${y}" width="${(bw/3-4).toFixed(1)}" height="${barH}" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>
+    <rect x="${SP+130+bw/3}" y="${y}" width="${compW.toFixed(1)}" height="${barH}" rx="3" fill="${a.col}" opacity="${ok?0.6:0.2}"/>
+    <rect x="${SP+130+2*bw/3}" y="${y}" width="${(bw/3-4).toFixed(1)}" height="${barH}" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>
+    <rect x="${SP+130+2*bw/3}" y="${y}" width="${volW.toFixed(1)}" height="${barH}" rx="3" fill="${dataVol>a.maxVol?'#E24B4A':a.col}" opacity="${ok?0.6:0.2}"/>`;
+  }).join('')}
+  <text x="${SP+130+bw/6}" y="${H-8}" text-anchor="middle" font-size="9" fill="var(--color-text-tertiary)">cost</text>
+  <text x="${SP+130+bw/2}" y="${H-8}" text-anchor="middle" font-size="9" fill="var(--color-text-tertiary)">complexity</text>
+  <text x="${SP+130+5*bw/6}" y="${H-8}" text-anchor="middle" font-size="9" fill="var(--color-text-tertiary)">vol fit</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">suitable archetypes</div><div class="mcard-val" style="color:var(--color-text-success)">${archetypes.filter(suitable).map(a=>a.name).join(', ')||'none'}</div><div class="mcard-sub">meets latency + volume constraints</div></div>
+  <div class="mcard"><div class="mcard-label">recommended</div><div class="mcard-val" style="font-size:12px">${archetypes.filter(suitable).sort((a,b)=>a.complexity-b.complexity)[0]?.name||'relax constraints'}</div><div class="mcard-sub">lowest complexity viable option</div></div>
+  <div class="mcard"><div class="mcard-label">latency requirement</div><div class="mcard-val">${latReq>=3600?(latReq/3600).toFixed(1)+'h':latReq+'s'}</div><div class="mcard-sub">${latReq<10?'streaming only':'batch viable'}</div></div>
+</div>`;
+  },
+  code:`<span class="cm"># Batch pipeline with Prefect — scheduled, idempotent, resumable</span>
+<span class="kw">from</span> prefect <span class="kw">import</span> flow, task
+<span class="kw">from</span> prefect.tasks <span class="kw">import</span> task_input_hash
+<span class="kw">from</span> datetime <span class="kw">import</span> timedelta
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="kw">@task</span>(cache_key_fn=task_input_hash, cache_expiration=timedelta(hours=<span class="st">6</span>))
+<span class="kw">def</span> extract(date: str) -> pd.DataFrame:
+    <span class="kw">return</span> pd.read_parquet(<span class="st">f"s3://data-lake/raw/{date}.parquet"</span>)
+
+<span class="kw">@task</span>
+<span class="kw">def</span> transform(df: pd.DataFrame) -> pd.DataFrame:
+    df = df.dropna(subset=[<span class="st">"text"</span>, <span class="st">"label"</span>])
+    df[<span class="st">"text"</span>] = df[<span class="st">"text"</span>].str.strip().str.lower()
+    df = df[df[<span class="st">"text"</span>].str.len() > <span class="st">10</span>]
+    <span class="kw">return</span> df
+
+<span class="kw">@flow</span>(name=<span class="st">"daily-training-data"</span>)
+<span class="kw">def</span> pipeline(date: str):
+    raw = extract(date)
+    clean = transform(raw)
+    load(clean, <span class="st">f"s3://data-lake/processed/{date}.parquet"</span>)
+
+<span class="cm"># Streaming pipeline with Kafka + Faust</span>
+<span class="kw">import</span> faust
+app = faust.App(<span class="st">"feature-pipeline"</span>, broker=<span class="st">"kafka://localhost"</span>)
+events = app.topic(<span class="st">"user-events"</span>)
+
+<span class="kw">@app.agent</span>(events)
+<span class="kw">async def</span> process(stream):
+    <span class="kw">async for</span> event <span class="kw">in</span> stream:
+        features = compute_features(event)
+        <span class="kw">await</span> feature_store.set(event.user_id, features)`,
+  insight:"The most expensive pipeline mistake is choosing streaming when batch would suffice. Streaming infrastructure (Kafka, Flink, Spark Streaming) is 3–5× more complex to operate than batch, requires 24/7 uptime, and has subtler failure modes — out-of-order events, watermark misconfiguration, consumer lag buildup. Before choosing streaming, ask: what is the actual business cost of N-minute stale features? For most ML use cases the answer is 'negligible' — a recommendation model refreshed every hour performs identically to one refreshed every second. Reserve streaming for use cases where staleness genuinely costs money: fraud detection, real-time pricing, live anomaly alerts.",
+  prompt:"How do I measure the actual business impact of feature staleness for my use case to decide whether streaming infrastructure is justified?"
+},
+
+quality:{
+  title:"Data quality — validating pipelines before models see the data",
+  tagline:"Bad data produces bad models with no error signal — the training loss converges, metrics look reasonable, and the model ships. Production quality degradation traces back to a data issue weeks later. Data quality checks must run as pipeline gates: schema validation (correct types and columns), statistical checks (distributions match expectations), completeness checks (no unexpected nulls), and freshness checks (data arrived on time). Great Expectations and Pandera are the two dominant Python frameworks.",
+  tags:['teal','purple','coral'],tn:['data quality','validation','reliability'],
+  viz(){
+    const nullRate=parseFloat(document.getElementById('dq-null')?.value??0.03);
+    const driftPct=parseFloat(document.getElementById('dq-drift')?.value??0.08);
+    const rowCount=parseInt(document.getElementById('dq-rows')?.value??95);
+    const H=SH+10;
+    const checks=[
+      {name:'null rate',val:nullRate,threshold:0.05,dir:'below',col:'#7F77DD'},
+      {name:'dist drift (PSI)',val:driftPct,threshold:0.10,dir:'below',col:'#EF9F27'},
+      {name:'row completeness',val:rowCount/100,threshold:0.90,dir:'above',col:'#1D9E75'},
+      {name:'schema match',val:0.99,threshold:1.0,dir:'above',col:'#378ADD'},
+      {name:'freshness (hrs)',val:0.7,threshold:0.8,dir:'above',col:'#D85A30'},
+    ];
+    const pass=(c)=>c.dir==='below'?c.val<=c.threshold:c.val>=c.threshold;
+    const barH=22,gap=7,startY=12;
+    const bw=SW-2*SP-160;
+    return`
+<div class="sr"><span style="width:80px">null rate</span><input type="range" id="dq-null" min="0" max="0.20" step="0.005" value="${nullRate}" oninput="refresh('quality')"><span class="sv">${(nullRate*100).toFixed(1)}%</span></div>
+<div class="sr"><span style="width:80px">dist drift (PSI)</span><input type="range" id="dq-drift" min="0" max="0.40" step="0.01" value="${driftPct}" oninput="refresh('quality')"><span class="sv">${driftPct.toFixed(2)}</span></div>
+<div class="sr"><span style="width:80px">row completeness</span><input type="range" id="dq-rows" min="60" max="100" step="1" value="${rowCount}" oninput="refresh('quality')"><span class="sv">${rowCount}%</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${checks.map((c,i)=>{
+    const y=startY+i*(barH+gap);
+    const ok=pass(c);
+    const fillW=(bw*c.val).toFixed(1);
+    const thrW=(bw*c.threshold).toFixed(1);
+    return`<text x="${SP}" y="${y+15}" font-size="11" fill="${ok?'var(--color-text-secondary)':'var(--color-text-danger)'}" font-weight="${ok?400:500}">${ok?'✓':'✗'} ${c.name}</text>
+    <rect x="${SP+160}" y="${y}" width="${bw}" height="${barH}" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>
+    <rect x="${SP+160}" y="${y}" width="${fillW}" height="${barH}" rx="4" fill="${ok?c.col:'#E24B4A'}" opacity="${ok?0.7:0.85}"/>
+    <line x1="${(SP+160+parseFloat(thrW)).toFixed(1)}" y1="${y-2}" x2="${(SP+160+parseFloat(thrW)).toFixed(1)}" y2="${y+barH+2}" stroke="var(--color-text-tertiary)" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <text x="${SP+164+parseFloat(fillW)}" y="${y+15}" font-size="9" fill="${ok?c.col:'#E24B4A'}">${c.dir==='below'?(c.val*100).toFixed(1)+'%':(c.val*100).toFixed(0)+'%'} (thr: ${(c.threshold*100).toFixed(0)}%)</text>`;
+  }).join('')}
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">checks passing</div><div class="mcard-val" style="color:${checks.filter(pass).length===checks.length?'var(--color-text-success)':'var(--color-text-danger)'}">${checks.filter(pass).length} / ${checks.length}</div><div class="mcard-sub">${checks.filter(pass).length===checks.length?'pipeline gate passes':'block pipeline — fix data first'}</div></div>
+  <div class="mcard"><div class="mcard-label">failing checks</div><div class="mcard-val" style="color:var(--color-text-danger)">${checks.filter(c=>!pass(c)).map(c=>c.name).join(', ')||'none'}</div><div class="mcard-sub">each failure blocks model training</div></div>
+  <div class="mcard"><div class="mcard-label">gate decision</div><div class="mcard-val" style="font-size:13px;color:${checks.every(pass)?'var(--color-text-success)':'var(--color-text-danger)'}">${checks.every(pass)?'PASS — proceed':'BLOCK — alert on-call'}</div><div class="mcard-sub">automated, no human needed on pass</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> pandera <span class="kw">as</span> pa
+<span class="kw">from</span> pandera <span class="kw">import</span> Column, DataFrameSchema, Check
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="cm"># Schema + statistical validation in one place</span>
+schema = DataFrameSchema({
+    <span class="st">"text"</span>: Column(str,
+        checks=[
+            Check(lambda s: s.str.len() > <span class="st">5</span>, error=<span class="st">"text too short"</span>),
+            Check(lambda s: s.notna(), error=<span class="st">"nulls in text"</span>),
+        ]
+    ),
+    <span class="st">"label"</span>: Column(int, checks=Check.isin([<span class="st">0</span>,<span class="st">1</span>])),
+    <span class="st">"score"</span>: Column(float, checks=Check.in_range(<span class="st">0.0</span>, <span class="st">1.0</span>)),
+})
+
+<span class="cm"># Statistical drift check — PSI on numeric columns</span>
+<span class="kw">def</span> psi(expected: pd.Series, actual: pd.Series, bins=<span class="st">10</span>) -> float:
+    <span class="kw">import</span> numpy <span class="kw">as</span> np
+    breakpoints = np.percentile(expected, np.linspace(<span class="st">0</span>,<span class="st">100</span>,bins+<span class="st">1</span>))
+    e = np.histogram(expected, breakpoints)[<span class="st">0</span>] / len(expected) + <span class="st">1e-6</span>
+    a = np.histogram(actual,   breakpoints)[<span class="st">0</span>] / len(actual)   + <span class="st">1e-6</span>
+    <span class="kw">return</span> float(np.sum((a - e) * np.log(a / e)))
+
+<span class="kw">def</span> quality_gate(df: pd.DataFrame, reference: pd.DataFrame) -> bool:
+    schema.validate(df)                           <span class="cm"># raises on schema failure</span>
+    <span class="kw">for</span> col <span class="kw">in</span> df.select_dtypes(<span class="st">"number"</span>):
+        score = psi(reference[col], df[col])
+        <span class="kw">assert</span> score < <span class="st">0.25</span>, <span class="st">f"PSI drift {score:.3f} in {col}"</span>
+    <span class="kw">return</span> <span class="st">True</span>`,
+  insight:"The data quality check that teams skip most often is freshness validation — verifying that data arrived within the expected time window, not just that it has valid values. A pipeline that processed yesterday's data on time but silently skipped today's will pass every schema and statistical check while producing a training dataset with a 24-hour hole. Add a freshness check as a first-class gate: assert that the maximum timestamp in your dataset is within N hours of the current time. The second gap is validating the join keys in feature pipelines — a left join that silently drops 30% of rows because of a key mismatch passes all row-level checks while corrupting your feature-label alignment.",
+  prompt:"How do I design a comprehensive data quality gate that catches freshness failures, join key mismatches, and silent row drops in a feature pipeline?"
+},
+
+features:{
+  title:"Feature engineering — transforming raw data into model inputs",
+  tagline:"Feature engineering is the translation layer between raw events and model-ready tensors. The discipline has two equally important halves: computing the right features (domain knowledge, transformations, aggregations) and ensuring those features are identical between training and serving. Training-serving skew — where the feature pipeline differs slightly between offline training and online inference — is one of the most common and hardest-to-diagnose causes of production model degradation.",
+  tags:['amber','teal','purple'],tn:['features','ML','pipelines'],
+  viz(){
+    const windowH=parseInt(document.getElementById('feat-w')?.value??24);
+    const nFeats=parseInt(document.getElementById('feat-n')?.value??8);
+    const H=SH+10;
+    const seed=17;
+    const rv=rng(seed,nFeats*3);
+    const feats=Array.from({length:nFeats},(_,i)=>({
+      name:['count_events','avg_score','std_score','last_value','rolling_max','nunique_cat','time_since','rate_per_hr'][i%8],
+      skewRisk:rv[i]*0.6+rv[i+nFeats]*0.3,
+      importance:rv[i+2*nFeats]*0.4+0.4+i*0.03,
+      col:['#7F77DD','#1D9E75','#EF9F27','#378ADD','#D85A30','#885FA5','#0F6E56','#534AB7'][i%8],
+    }));
+    const barH=18,gap=5,startY=12;
+    const bw=SW-2*SP-150;
+    return`
+<div class="sr"><span style="width:80px">window (hrs)</span><input type="range" id="feat-w" min="1" max="168" step="1" value="${windowH}" oninput="refresh('features')"><span class="sv">${windowH}h window</span></div>
+<div class="sr"><span style="width:80px">feature count</span><input type="range" id="feat-n" min="3" max="8" step="1" value="${nFeats}" oninput="refresh('features')"><span class="sv">${nFeats} features</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${feats.map((f,i)=>{
+    const y=startY+i*(barH+gap);
+    const skewFlag=f.skewRisk>0.5;
+    const impW=(bw*0.55*f.importance).toFixed(1);
+    const skewW=(bw*0.45*f.skewRisk).toFixed(1);
+    return`<text x="${SP}" y="${y+13}" font-size="10" fill="${skewFlag?'#E24B4A':'var(--color-text-secondary)'}" font-family="var(--font-mono)">${skewFlag?'⚠ ':' '}${f.name}</text>
+    <rect x="${SP+152}" y="${y}" width="${(bw*0.55).toFixed(1)}" height="${barH}" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>
+    <rect x="${SP+152}" y="${y}" width="${impW}" height="${barH}" rx="3" fill="${f.col}" opacity="0.7"/>
+    <rect x="${SP+152+bw*0.57}" y="${y}" width="${(bw*0.43).toFixed(1)}" height="${barH}" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>
+    <rect x="${SP+152+bw*0.57}" y="${y}" width="${skewW}" height="${barH}" rx="3" fill="${skewFlag?'#E24B4A':'#888780'}" opacity="${skewFlag?0.75:0.35}"/>`;
+  }).join('')}
+  <text x="${SP+152+bw*0.55/2}" y="${H-2}" text-anchor="middle" font-size="9" fill="var(--color-text-tertiary)">importance</text>
+  <text x="${SP+152+bw*0.78}" y="${H-2}" text-anchor="middle" font-size="9" fill="var(--color-text-tertiary)">skew risk ⚠ = high</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">high skew risk features</div><div class="mcard-val" style="color:${feats.filter(f=>f.skewRisk>0.5).length>0?'var(--color-text-danger)':'var(--color-text-success)'}">${feats.filter(f=>f.skewRisk>0.5).length} / ${nFeats}</div><div class="mcard-sub">window aggregations are most prone</div></div>
+  <div class="mcard"><div class="mcard-label">window size</div><div class="mcard-val">${windowH}h</div><div class="mcard-sub">${windowH>24?'must match exactly in serving':'low leakage risk'}</div></div>
+  <div class="mcard"><div class="mcard-label">skew prevention</div><div class="mcard-val">feature store</div><div class="mcard-sub">single definition used for train + serve</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">from</span> feast <span class="kw">import</span> FeatureStore
+
+<span class="cm"># Training-serving skew example — the silent killer</span>
+<span class="cm"># WRONG: different logic in training vs serving</span>
+<span class="kw">def</span> train_features(df):
+    <span class="kw">return</span> df.groupby(<span class="st">"user_id"</span>).agg(
+        avg_score=(<span class="st">"score"</span>, <span class="st">"mean"</span>)  <span class="cm"># mean includes NaN rows</span>
+    )
+
+<span class="kw">def</span> serve_features(user_id: str):
+    scores = redis.lrange(<span class="st">f"scores:{user_id}"</span>, <span class="st">0</span>, -<span class="st">1</span>)
+    <span class="kw">return</span> sum(map(float, scores)) / len(scores)  <span class="cm"># crashes if empty, ignores NaN</span>
+
+<span class="cm"># RIGHT: single feature definition via Feast feature store</span>
+store = FeatureStore(repo_path=<span class="st">"."</span>)
+
+<span class="cm"># Training: historical features — same code, different time travel</span>
+train_df = store.get_historical_features(
+    entity_df=entity_df,
+    features=[<span class="st">"user_stats:avg_score"</span>, <span class="st">"user_stats:count_events"</span>],
+).to_df()
+
+<span class="cm"># Serving: online features — identical logic, different storage backend</span>
+<span class="kw">def</span> get_online_features(user_id: str) -> dict:
+    <span class="kw">return</span> store.get_online_features(
+        features=[<span class="st">"user_stats:avg_score"</span>, <span class="st">"user_stats:count_events"</span>],
+        entity_rows=[{<span class="st">"user_id"</span>: user_id}],
+    ).to_dict()`,
+  insight:"Training-serving skew is insidious because it produces a model that appears to work in offline evaluation but degrades in production. The cause is almost always different code paths: the training pipeline uses pandas groupby with a 24-hour window computed at pipeline run time; the serving code retrieves the last N events from Redis and computes the window differently. The solution architecture is a feature store with a single feature definition that computes features identically for both historical training data and real-time serving. Feast, Tecton, and Hopsworks all enforce this contract. If you cannot adopt a feature store, at minimum write a single function that computes each feature, and import it in both the training and serving code paths — never duplicate the logic.",
+  prompt:"How do I audit my existing feature pipeline for training-serving skew and systematically eliminate the divergences I find?"
+},
+
+storage:{
+  title:"Storage formats — Parquet, Arrow, Delta, and lakehouses",
+  tagline:"Storage format choice determines query speed, storage cost, and whether your data pipeline can support time travel and ACID transactions. Parquet is the columnar default for ML datasets — efficient compression, predicate pushdown, and broad ecosystem support. Apache Arrow is the in-memory columnar format — zero-copy between systems. Delta Lake and Iceberg add ACID transactions and time travel on top of Parquet files, enabling safe concurrent writes and the ability to reproduce any historical dataset version.",
+  tags:['blue','amber','teal'],tn:['storage','performance','data'],
+  viz(){
+    const rowsM=parseInt(document.getElementById('stor-r')?.value??10);
+    const cols=parseInt(document.getElementById('stor-c')?.value??50);
+    const H=SH+20;
+    const formats=[
+      {name:'CSV',readSpeedR:1.0,writeSpeedR:1.0,compressR:1.0,features:0.1,col:'#888780'},
+      {name:'JSON lines',readSpeedR:0.6,writeSpeedR:0.9,compressR:0.8,features:0.15,col:'#B4B2A9'},
+      {name:'Parquet',readSpeedR:8.0,writeSpeedR:3.0,compressR:0.15,features:0.5,col:'#7F77DD'},
+      {name:'Arrow',readSpeedR:15.0,writeSpeedR:6.0,compressR:0.35,features:0.4,col:'#1D9E75'},
+      {name:'Delta Lake',readSpeedR:8.0,writeSpeedR:2.5,compressR:0.15,features:1.0,col:'#EF9F27'},
+      {name:'Iceberg',readSpeedR:7.5,writeSpeedR:2.5,compressR:0.15,features:0.95,col:'#D85A30'},
+    ];
+    const csvSizeGB=(rowsM*1e6*cols*8)/1e9;
+    const maxRead=16;
+    const barW=(SW-2*SP)/formats.length-8;
+    const H2=H-60;
+    return`
+<div class="sr"><span style="width:72px">rows (M)</span><input type="range" id="stor-r" min="1" max="1000" step="10" value="${rowsM}" oninput="refresh('storage')"><span class="sv">${rowsM}M rows</span></div>
+<div class="sr"><span style="width:72px">columns</span><input type="range" id="stor-c" min="5" max="500" step="5" value="${cols}" oninput="refresh('storage')"><span class="sv">${cols} cols</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${formats.map((f,i)=>{
+    const x=SP+i*(barW+8);
+    const readH=H2*(f.readSpeedR/maxRead);
+    const featH=H2*f.features*0.4;
+    const sizeGB=(csvSizeGB*f.compressR).toFixed(1);
+    return`<rect x="${x}" y="${H2+20-readH}" width="${barW/2-2}" height="${readH}" rx="3" fill="${f.col}" opacity="0.75"/>
+    <rect x="${x+barW/2+2}" y="${H2+20-featH}" width="${barW/2-2}" height="${featH}" rx="3" fill="${f.col}" opacity="0.45"/>
+    <text x="${x+barW/2}" y="${H2+34}" text-anchor="middle" font-size="9" fill="${f.col}" font-weight="500">${f.name}</text>
+    <text x="${x+barW/2}" y="${H2+46}" text-anchor="middle" font-size="8" fill="var(--color-text-tertiary)">${sizeGB} GB</text>`;
+  }).join('')}
+  <text x="${SP}" y="${H-8}" font-size="10" fill="var(--color-text-tertiary)">left bar = read speed (relative)  |  right bar = lakehouse features  |  label = compressed size</text>
+  <text x="${SP}" y="${H2+10}" font-size="9" fill="var(--color-text-tertiary)">CSV baseline: ${csvSizeGB.toFixed(0)} GB uncompressed</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">recommended for ML</div><div class="mcard-val">Delta Lake</div><div class="mcard-sub">Parquet speed + ACID + time travel</div></div>
+  <div class="mcard"><div class="mcard-label">in-memory transfer</div><div class="mcard-val">Apache Arrow</div><div class="mcard-sub">zero-copy between pandas/Spark/model</div></div>
+  <div class="mcard"><div class="mcard-label">CSV size vs Parquet</div><div class="mcard-val" style="color:var(--color-text-success)">${(1/0.15).toFixed(0)}× larger</div><div class="mcard-sub">stop using CSV for anything >1M rows</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> pyarrow <span class="kw">as</span> pa
+<span class="kw">import</span> pyarrow.parquet <span class="kw">as</span> pq
+<span class="kw">from</span> deltalake <span class="kw">import</span> DeltaTable, write_deltalake
+
+<span class="cm"># Parquet: columnar, compressed, fast predicate pushdown</span>
+df = pd.read_parquet(
+    <span class="st">"s3://bucket/data/"</span>,
+    columns=[<span class="st">"text"</span>, <span class="st">"label"</span>],          <span class="cm"># only read needed columns</span>
+    filters=[(<span class="st">"date"</span>, <span class="st">">"</span>, <span class="st">"2024-01-01"</span>)],  <span class="cm"># pushed down to storage</span>
+)
+
+<span class="cm"># Delta Lake: ACID transactions + time travel for ML reproducibility</span>
+write_deltalake(<span class="st">"s3://bucket/training-data"</span>, df, mode=<span class="st">"append"</span>)
+
+dt = DeltaTable(<span class="st">"s3://bucket/training-data"</span>)
+<span class="cm"># Time travel — reproduce the exact dataset used for any training run</span>
+df_at_version = dt.load_as_version(<span class="st">42</span>).to_pandas()
+df_at_timestamp = dt.load_with_datetime(<span class="st">"2024-06-01T00:00:00"</span>).to_pandas()
+
+<span class="cm"># Arrow: zero-copy in-memory format — fastest path to model</span>
+table = pa.Table.from_pandas(df)
+<span class="cm"># Pass Arrow table directly to PyTorch dataset — no copy</span>
+<span class="kw">class</span> ArrowDataset(torch.utils.data.Dataset):
+    <span class="kw">def</span> __init__(self, table: pa.Table):
+        self.table = table
+    <span class="kw">def</span> __len__(self): <span class="kw">return</span> len(self.table)
+    <span class="kw">def</span> __getitem__(self, i): <span class="kw">return</span> dict(self.table.slice(i, <span class="st">1</span>).to_pydict())`,
+  insight:"Delta Lake and Apache Iceberg solve a problem that Parquet alone cannot: concurrent writes and dataset reproducibility. With plain Parquet on S3, two pipeline runs writing simultaneously produce corrupted or inconsistent data — there is no atomic commit. Delta Lake wraps Parquet files with a transaction log that makes writes atomic, enables rollback, and lets you query the dataset as it existed at any past point in time. For ML, time travel is the killer feature: you can reproduce the exact training dataset for any run by querying at the timestamp when training started. This is the storage-layer complement to DVC for code — together they give you complete reproducibility of any training run.",
+  prompt:"How do I implement Delta Lake time travel to guarantee that I can reproduce the exact training dataset for any historical model version?"
+},
+
+orchestration:{
+  title:"Orchestration — Airflow, Prefect, and pipeline scheduling",
+  tagline:"Pipeline orchestration manages the scheduling, dependency resolution, retry logic, and monitoring of data pipeline tasks. Airflow is the industry standard — DAG-based, mature, but verbose. Prefect is the modern Pythonic alternative — tasks are decorated functions, flows are Python, infrastructure is abstracted. Dagster adds asset-centric thinking: instead of tasks that run, you define data assets that get materialised. The right choice depends on team familiarity and whether your pipelines are task-centric or asset-centric.",
+  tags:['purple','teal','blue'],tn:['orchestration','MLOps','automation'],
+  viz(){
+    const tasks=parseInt(document.getElementById('orch-t')?.value??8);
+    const failRate=parseFloat(document.getElementById('orch-f')?.value??0.06);
+    const retries=parseInt(document.getElementById('orch-r')?.value??2);
+    const H=SH+20;
+    const seed=33;
+    const rv=rng(seed,tasks);
+    const taskFailed=rv.map(v=>v<failRate);
+    const taskRetried=taskFailed.map(f=>f&&retries>0);
+    const dagSuccess=taskFailed.every((f,i)=>!f||taskRetried[i]);
+    const nodeR=16;
+    const cols=['#534AB7','#1D9E75','#EF9F27','#D85A30','#378ADD','#885FA5','#0F6E56','#633806'];
+    const perRow=Math.min(tasks,6);
+    const rows=Math.ceil(tasks/perRow);
+    const nodeW=(SW-2*SP)/(perRow);
+    return`
+<div class="sr"><span style="width:72px">task count</span><input type="range" id="orch-t" min="3" max="12" step="1" value="${tasks}" oninput="refresh('orchestration')"><span class="sv">${tasks} tasks</span></div>
+<div class="sr"><span style="width:72px">fail rate</span><input type="range" id="orch-f" min="0.0" max="0.20" step="0.01" value="${failRate}" oninput="refresh('orchestration')"><span class="sv">${(failRate*100).toFixed(0)}%</span></div>
+<div class="sr"><span style="width:72px">retries</span><input type="range" id="orch-r" min="0" max="3" step="1" value="${retries}" oninput="refresh('orchestration')"><span class="sv">${retries} retries</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${Array.from({length:tasks},(_,i)=>{
+    const row=Math.floor(i/perRow);
+    const col2=i%perRow;
+    const cx=SP+col2*nodeW+nodeW/2;
+    const cy=20+row*55;
+    const failed=taskFailed[i];
+    const retried=taskRetried[i];
+    const fill=failed&&!retried?'#E24B4A':retried?'#EF9F27':cols[i%cols.length];
+    const label=failed&&!retried?'✗':retried?'↺':'✓';
+    return`${i>0&&i%perRow!==0?`<line x1="${(SP+(col2-1)*nodeW+nodeW/2+nodeR).toFixed(1)}" y1="${cy}" x2="${(cx-nodeR).toFixed(1)}" y2="${cy}" stroke="${cols[i%cols.length]}" stroke-width="1.5"/>`:``}
+    ${row>0&&col2===0&&i>0?`<line x1="${(SP+(perRow-1)*nodeW+nodeW/2).toFixed(1)}" y1="${(cy-55+nodeR).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(cy-nodeR).toFixed(1)}" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="3 2"/>`:``}
+    <circle cx="${cx.toFixed(1)}" cy="${cy}" r="${nodeR}" fill="${fill}" opacity="0.8"/>
+    <text x="${cx.toFixed(1)}" y="${(cy+4).toFixed(1)}" text-anchor="middle" font-size="10" fill="#fff">${label}</text>
+    <text x="${cx.toFixed(1)}" y="${(cy+nodeR+12).toFixed(1)}" text-anchor="middle" font-size="8" fill="${failed?'var(--color-text-danger)':'var(--color-text-tertiary)'}">T${i+1}</text>`;
+  }).join('')}
+  <text x="${SW/2}" y="${H-4}" text-anchor="middle" font-size="10" fill="${dagSuccess?'#1D9E75':'#E24B4A'}" font-weight="500">DAG run: ${dagSuccess?'SUCCESS':'FAILED'} — ${taskFailed.filter(Boolean).length} task(s) errored, ${taskRetried.filter(Boolean).length} recovered via retry</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">task failures</div><div class="mcard-val" style="color:${taskFailed.filter(Boolean).length>0?'var(--color-text-warning)':'var(--color-text-success)'}">${taskFailed.filter(Boolean).length} / ${tasks}</div><div class="mcard-sub">${(failRate*100).toFixed(0)}% per-task failure rate</div></div>
+  <div class="mcard"><div class="mcard-label">recovered by retries</div><div class="mcard-val" style="color:var(--color-text-success)">${taskRetried.filter(Boolean).length}</div><div class="mcard-sub">${retries} retries × exponential backoff</div></div>
+  <div class="mcard"><div class="mcard-label">dag outcome</div><div class="mcard-val" style="color:${dagSuccess?'var(--color-text-success)':'var(--color-text-danger)'}">${dagSuccess?'success':'alert fired'}</div><div class="mcard-sub">${dagSuccess?'downstream tasks unblocked':'PagerDuty + Slack notified'}</div></div>
+</div>`;
+  },
+  code:`<span class="cm"># Prefect — Pythonic orchestration with automatic retry and caching</span>
+<span class="kw">from</span> prefect <span class="kw">import</span> flow, task
+<span class="kw">from</span> prefect.tasks <span class="kw">import</span> task_input_hash
+<span class="kw">from</span> prefect.blocks.notifications <span class="kw">import</span> SlackWebhook
+<span class="kw">from</span> datetime <span class="kw">import</span> timedelta
+
+<span class="kw">@task</span>(retries=<span class="st">3</span>, retry_delay_seconds=<span class="st">60</span>,
+      cache_key_fn=task_input_hash, cache_expiration=timedelta(hours=<span class="st">12</span>))
+<span class="kw">def</span> extract(date: str) -> str:
+    <span class="cm"># Idempotent: same date → same output path (cacheable)</span>
+    df = download_from_source(date)
+    path = <span class="st">f"s3://data/raw/{date}.parquet"</span>
+    df.to_parquet(path); <span class="kw">return</span> path
+
+<span class="kw">@task</span>(retries=<span class="st">2</span>, retry_delay_seconds=<span class="st">30</span>)
+<span class="kw">def</span> validate(path: str) -> str:
+    df = pd.read_parquet(path)
+    quality_gate(df)           <span class="cm"># raises on failure — triggers retry</span>
+    <span class="kw">return</span> path
+
+<span class="kw">@flow</span>(on_failure=[<span class="kw">lambda</span> f, r: SlackWebhook.load(<span class="st">"alerts"</span>).notify(<span class="st">f"Pipeline failed: {r}"</span>)])
+<span class="kw">def</span> daily_pipeline(date: str):
+    raw_path   = extract(date)
+    valid_path = validate(raw_path)
+    features   = featurise(valid_path)
+    train_model(features)`,
+  insight:"The orchestration anti-pattern that causes the most production pain is non-idempotent tasks. A task is idempotent if running it twice with the same inputs produces the same result without side effects — writing a parquet file to a deterministic path based on content hash is idempotent; appending to a database table is not. Non-idempotent tasks cannot be safely retried, which means transient failures require manual intervention instead of automatic recovery. Every task in your pipeline should be designed for idempotency from the start: write to content-addressed paths, use upsert instead of insert, check-before-write for external API calls. Retrofitting idempotency into existing pipelines is painful; building it in from the start is cheap.",
+  prompt:"How do I audit and refactor an existing pipeline to make all tasks idempotent so that automatic retries are always safe?"
+},
+
+schema:{
+  title:"Schema evolution — handling upstream data changes safely",
+  tagline:"Upstream data sources change: columns get added, renamed, or dropped; types change from int to float; new enum values appear. A pipeline with no schema evolution strategy will either break loudly (if types are enforced strictly) or silently corrupt downstream models (if new columns are ignored or mismatched types coerce silently). Schema evolution requires explicit strategy: backwards-compatible additions are allowed automatically; breaking changes require a migration plan and version bump.",
+  tags:['coral','amber','purple'],tn:['schema','data quality','reliability'],
+  viz(){
+    const H=SH+20;
+    const changeType=document.getElementById('sch-ct')?.value??'add_col';
+    const changes={
+      add_col:{breaking:false,impact:'low',strategy:'allow with default',riskScore:0.1,col:'#1D9E75'},
+      rename_col:{breaking:true,impact:'high',strategy:'alias + migration',riskScore:0.8,col:'#E24B4A'},
+      drop_col:{breaking:true,impact:'high',strategy:'deprecation period',riskScore:0.9,col:'#E24B4A'},
+      type_change:{breaking:true,impact:'medium',strategy:'validate + coerce',riskScore:0.6,col:'#EF9F27'},
+      new_enum:{breaking:false,impact:'low',strategy:'allow + retrain',riskScore:0.25,col:'#7F77DD'},
+      null_to_required:{breaking:true,impact:'high',strategy:'backfill + migrate',riskScore:0.85,col:'#E24B4A'},
+    };
+    const c=changes[changeType];
+    const allKeys=Object.keys(changes);
+    const barH=20,gap=7,startY=14;
+    const bw=SW-2*SP-200;
+    return`
+<div class="sr"><span style="width:80px">change type</span>
+<select id="sch-ct" onchange="refresh('schema')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">
+${allKeys.map(k=>`<option value="${k}" ${k===changeType?'selected':''}>${k.replace(/_/g,' ')}</option>`).join('')}
+</select></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${allKeys.map((k,i)=>{
+    const ch=changes[k];
+    const y=startY+i*(barH+gap);
+    const isSel=k===changeType;
+    const rw=(bw*ch.riskScore).toFixed(1);
+    return`<text x="${SP}" y="${y+14}" font-size="10" fill="${isSel?ch.col:'var(--color-text-secondary)'}" font-weight="${isSel?500:400}">${ch.breaking?'⚠ ':' ✓ '}${k.replace(/_/g,' ')}</text>
+    <rect x="${SP+200}" y="${y}" width="${bw}" height="${barH}" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>
+    <rect x="${SP+200}" y="${y}" width="${rw}" height="${barH}" rx="3" fill="${ch.col}" opacity="${isSel?0.85:0.35}"/>
+    ${isSel?`<text x="${SP+204+parseFloat(rw)}" y="${y+14}" font-size="9" fill="${ch.col}">→ ${ch.strategy}</text>`:''}`;
+  }).join('')}
+  <text x="${SW/2}" y="${H-4}" text-anchor="middle" font-size="10" fill="${c.col}" font-weight="500">${changeType.replace(/_/g,' ')}: ${c.breaking?'BREAKING — migration required':'backwards-compatible — safe to auto-apply'}</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">breaking change?</div><div class="mcard-val" style="color:${c.breaking?'var(--color-text-danger)':'var(--color-text-success)'}">${c.breaking?'YES — block pipeline':'NO — safe'}</div><div class="mcard-sub">${c.strategy}</div></div>
+  <div class="mcard"><div class="mcard-label">downstream impact</div><div class="mcard-val" style="color:${c.impact==='high'?'var(--color-text-danger)':c.impact==='medium'?'var(--color-text-warning)':'var(--color-text-success)'}">${c.impact}</div><div class="mcard-sub">models trained on old schema may break</div></div>
+  <div class="mcard"><div class="mcard-label">risk score</div><div class="mcard-val" style="color:${c.riskScore>0.7?'var(--color-text-danger)':c.riskScore>0.4?'var(--color-text-warning)':'var(--color-text-success)'}">${(c.riskScore*100).toFixed(0)}%</div><div class="mcard-sub">probability of downstream model failure</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> pandera <span class="kw">as</span> pa
+<span class="kw">from</span> pandera <span class="kw">import</span> DataFrameSchema, Column
+<span class="kw">from</span> enum <span class="kw">import</span> Enum
+
+<span class="cm"># Schema registry — versioned schemas with backwards-compat check</span>
+<span class="kw">class</span> SchemaVersion(Enum):
+    V1 = <span class="st">"v1"</span>
+    V2 = <span class="st">"v2"</span>
+
+SCHEMAS = {
+    SchemaVersion.V1: DataFrameSchema({
+        <span class="st">"user_id"</span>: Column(str),
+        <span class="st">"score"</span>:   Column(float),
+    }),
+    SchemaVersion.V2: DataFrameSchema({
+        <span class="st">"user_id"</span>: Column(str),
+        <span class="st">"score"</span>:   Column(float),
+        <span class="st">"region"</span>:  Column(str, nullable=<span class="st">True</span>),  <span class="cm"># new col — nullable = safe</span>
+    }),
+}
+
+<span class="kw">def</span> detect_schema_version(df) -> SchemaVersion:
+    <span class="kw">try</span>: SCHEMAS[SchemaVersion.V2].validate(df); <span class="kw">return</span> SchemaVersion.V2
+    <span class="kw">except</span>: <span class="kw">return</span> SchemaVersion.V1
+
+<span class="kw">def</span> migrate_to_v2(df):
+    <span class="cm"># Add missing column with safe default — never drop or rename silently</span>
+    <span class="kw">if</span> <span class="st">"region"</span> <span class="kw">not in</span> df.columns:
+        df[<span class="st">"region"</span>] = <span class="st">None</span>
+    <span class="kw">return</span> df`,
+  insight:"Column renames are the most dangerous schema change in ML pipelines because they look backwards-compatible at the data layer but break model serving silently. A model trained with feature 'user_score' continues to load and serve after the column is renamed to 'quality_score' in the pipeline — it just uses stale or missing values. The pattern that prevents this: treat every column rename as a breaking change, add the new column name alongside the old one (keeping both for a migration period), update the feature definition in the feature store, retrain and validate the model, then deprecate the old column name. Never silently rename. Schema evolution documentation is as important as code documentation — every change should have a migration guide committed alongside it.",
+  prompt:"How do I implement a schema registry with automated backwards-compatibility checks that block breaking changes from reaching production pipelines?"
+},
+
+lineage:{
+  title:"Lineage & observability — tracking data from source to model",
+  tagline:"Data lineage is the audit trail that answers: where did this training data come from, what transformations were applied, and which model versions were trained on it? Without lineage, debugging a model quality regression means manually tracing through logs to find the data issue. With lineage, you query the graph: find all model versions trained on datasets that included data from source X after timestamp Y. OpenLineage is the open standard; Marquez and DataHub implement the backend.",
+  tags:['green','blue','purple'],tn:['observability','lineage','governance'],
+  viz(){
+    const days=parseInt(document.getElementById('lin-d')?.value??30);
+    const pipelines=parseInt(document.getElementById('lin-p')?.value??4);
+    const H=SH+20;
+    const seed=77;
+    const rv=rng(seed,days*pipelines);
+    const issues=Array.from({length:days},(_,d)=>
+      Array.from({length:pipelines},(_,p)=>rv[d*pipelines+p]<0.04)
+    );
+    const hasIssue=issues.map(row=>row.some(Boolean));
+    const cellW=Math.min(18,(SW-2*SP-60)/days);
+    const cellH=14;
+    const pipeNames=['raw ingest','transform','features','training'].slice(0,pipelines);
+    return`
+<div class="sr"><span style="width:72px">days</span><input type="range" id="lin-d" min="14" max="60" step="1" value="${days}" oninput="refresh('lineage')"><span class="sv">${days} days</span></div>
+<div class="sr"><span style="width:72px">pipelines</span><input type="range" id="lin-p" min="2" max="4" step="1" value="${pipelines}" oninput="refresh('lineage')"><span class="sv">${pipelines} pipelines</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${pipeNames.map((name,p)=>{
+    const y=14+p*(cellH+4);
+    return`<text x="${SP}" y="${y+11}" font-size="9" fill="var(--color-text-secondary)">${name}</text>
+    ${Array.from({length:days},(_,d)=>{
+      const x=SP+64+d*(cellW+1);
+      const fail=issues[d][p];
+      return`<rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" rx="2" fill="${fail?'#E24B4A':'#1D9E75'}" opacity="${fail?0.85:0.45}"/>`;
+    }).join('')}`;
+  }).join('')}
+  ${Array.from({length:days},(_,d)=>{
+    const x=SP+64+d*(cellW+1);
+    return hasIssue[d]?`<line x1="${(x+cellW/2).toFixed(1)}" y1="${14+pipelines*(cellH+4)+4}" x2="${(x+cellW/2).toFixed(1)}" y2="${14+pipelines*(cellH+4)+14}" stroke="#E24B4A" stroke-width="2"/>`:``
+  }).join('')}
+  <text x="${SP+64}" y="${H-4}" font-size="9" fill="var(--color-text-tertiary)">← ${days} days →  |  red = pipeline failure  |  spike = lineage break detected</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">pipeline failures</div><div class="mcard-val" style="color:${hasIssue.filter(Boolean).length>0?'var(--color-text-danger)':'var(--color-text-success)'}">${hasIssue.filter(Boolean).length} days</div><div class="mcard-sub">at least one pipeline failed</div></div>
+  <div class="mcard"><div class="mcard-label">lineage breaks</div><div class="mcard-val">${issues.flat().filter(Boolean).length}</div><div class="mcard-sub">individual task failures across all pipes</div></div>
+  <div class="mcard"><div class="mcard-label">mean time to detect</div><div class="mcard-val">OpenLineage</div><div class="mcard-sub">emit events on every run — query graph for impact</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> openlineage.client <span class="kw">import</span> OpenLineageClient
+<span class="kw">from</span> openlineage.client.run <span class="kw">import</span> RunEvent, RunState, Run, Job
+<span class="kw">from</span> openlineage.client.facet <span class="kw">import</span> SchemaDatasetFacet
+<span class="kw">import</span> uuid, datetime
+
+client = OpenLineageClient(url=<span class="st">"http://marquez:5000"</span>)
+
+<span class="kw">def</span> emit_lineage(job_name: str, inputs: list, outputs: list, state: RunState):
+    run_id = str(uuid.uuid4())
+    client.emit(RunEvent(
+        eventType=state,
+        eventTime=datetime.datetime.utcnow().isoformat(),
+        run=Run(runId=run_id),
+        job=Job(namespace=<span class="st">"ml-pipelines"</span>, name=job_name),
+        inputs=inputs,   <span class="cm"># Dataset objects with schema facets</span>
+        outputs=outputs,
+    ))
+
+<span class="cm"># Emit at start and end of every pipeline task</span>
+<span class="kw">def</span> transform_task(input_path: str, output_path: str):
+    emit_lineage(<span class="st">"transform"</span>, [Dataset(input_path)], [], RunState.START)
+    <span class="kw">try</span>:
+        df = pd.read_parquet(input_path)
+        df = apply_transforms(df)
+        df.to_parquet(output_path)
+        emit_lineage(<span class="st">"transform"</span>, [Dataset(input_path)],
+                     [Dataset(output_path)], RunState.COMPLETE)
+    <span class="kw">except</span> Exception <span class="kw">as</span> e:
+        emit_lineage(<span class="st">"transform"</span>, [Dataset(input_path)], [], RunState.FAIL)
+        <span class="kw">raise</span>`,
+  insight:"Data lineage is the infrastructure that transforms 'something is wrong with the model' into 'the model degraded because pipeline X produced corrupt features on these 3 days, affecting these 4 model versions'. Without it, that investigation takes days. With it, it takes minutes. The investment is a single OpenLineage client integrated into your pipeline framework — Prefect, Airflow, and dbt all have native OpenLineage emitters. The lineage graph gives you impact analysis in both directions: upstream (what data does this model depend on?) and downstream (if this dataset changes, what models are affected?). That bidirectional query capability is what makes lineage worth the integration cost — it is the difference between proactive impact assessment and reactive debugging.",
+  prompt:"How do I integrate OpenLineage into an existing Prefect pipeline to capture complete upstream and downstream lineage for all datasets and models?"
+}
+
+};
+
+let cur='archetypes';
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  cur=key;
+  if(!silent){document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+  const c=C[key];
+  const tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  document.getElementById('content').innerHTML=`
+    <div class="ctitle">${c.title}</div>
+    <div style="margin:6px 0 14px">${c.tags.map((t,i)=>`<span class="tag ${tm[t]}">${c.tn[i]}</span>`).join('')}</div>
+    <div class="ctag">${c.tagline}</div>
+    ${c.viz()}
+    <div class="twocol">
+      <div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>${c.code}</pre></div>
+      <div><div class="clabel" style="margin-bottom:8px">Architect insight</div><div class="insight">${c.insight}</div>
+      <button class="ask-btn" onclick="sendPrompt('${c.prompt}')">Ask Claude: ${c.prompt.slice(0,42)}... ↗</button></div>
+    </div>`;
+}
+show('archetypes',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

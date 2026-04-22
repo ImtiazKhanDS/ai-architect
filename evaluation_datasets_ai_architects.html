@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluation Datasets | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Evaluation Datasets</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive evaluation datasets reference for AI architects covering golden sets, contamination, LLM-as-judge, split strategies, benchmark design, regression testing, and human evaluation</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('golden',this)">Golden sets</button>
+  <button class="nb" onclick="show('contamination',this)">Contamination</button>
+  <button class="nb" onclick="show('llmjudge',this)">LLM-as-judge</button>
+  <button class="nb" onclick="show('splits',this)">Split strategies</button>
+  <button class="nb" onclick="show('benchmark',this)">Benchmark design</button>
+  <button class="nb" onclick="show('regression',this)">Regression testing</button>
+  <button class="nb" onclick="show('human',this)">Human evaluation</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+var SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axisX(x0,x1,tks,h,fmt){
+  h=h||SH;var b=h-SP;
+  var s='<line x1="'+SP+'" y1="'+b+'" x2="'+(SW-SP)+'" y2="'+b+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  tks.forEach(function(t){
+    var px=lx(t,x0,x1).toFixed(1);
+    s+='<text x="'+px+'" y="'+(b+13)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">'+(fmt?fmt(t):t)+'</text>';
+    s+='<line x1="'+px+'" y1="'+b+'" x2="'+px+'" y2="'+(b+4)+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  });
+  return s;
+}
+function ls(a,b,n){return Array.from({length:n||200},function(_,i){return a+(b-a)*i/((n||200)-1);});}
+function makePath(xs,ys,x0,x1,yMin,yMax,h){
+  h=h||SH;
+  return 'M'+xs.map(function(x,i){return lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMin,yMax,h).toFixed(1);}).join('L');
+}
+function rng(seed,n){
+  var s=seed;
+  return Array.from({length:n},function(){s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;});
+}
+function fmtN(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'K':n.toFixed(0);}
+function card(label,val,sub,col){
+  return '<div class="mcard"><div class="mcard-label">'+label+'</div><div class="mcard-val"'+(col?' style="color:'+col+'"':'')+'>'+val+'</div><div class="mcard-sub">'+sub+'</div></div>';
+}
+
+var C={
+
+golden:{
+  title:'Golden sets -- the evaluation dataset you can trust',
+  tagline:'A golden set is a carefully curated, human-verified collection of examples with known-correct labels. It is the ground truth against which every model version is measured. Unlike training data, golden sets must be immutable -- adding examples is allowed, but removing or changing labels invalidates historical comparisons. The discipline is treating golden sets like production code: version-controlled, code-reviewed, and never contaminated with training data.',
+  tags:['purple','teal','blue'],tn:['evaluation','ground truth','quality'],
+  viz:function(){
+    var H=SH+20;
+    var nExamples=parseInt(document.getElementById('gs-n')?document.getElementById('gs-n').value:500);
+    var categories=parseInt(document.getElementById('gs-c')?document.getElementById('gs-c').value:8);
+    var seed=42;
+    var rv=rng(seed,categories*3);
+    var perCat=Math.floor(nExamples/categories);
+    var catCounts=Array.from({length:categories},function(_,i){return Math.floor(perCat*(0.7+rv[i]*0.6));});
+    var coverageScore=Math.min(0.98,0.5+nExamples*0.0008+categories*0.02);
+    var statPower=1-Math.exp(-nExamples/400);
+    var barW=(SW-2*SP)/categories-6;
+    var maxC=Math.max.apply(null,catCounts)*1.2;
+    var cols=['#7F77DD','#1D9E75','#EF9F27','#D85A30','#378ADD','#885FA5','#0F6E56','#633806'];
+    return '<div class="sr"><span style="width:88px">total examples</span><input type="range" id="gs-n" min="50" max="5000" step="50" value="'+nExamples+'" oninput="refresh(\'golden\')"><span class="sv">'+nExamples+'</span></div>'+
+    '<div class="sr"><span style="width:88px">categories</span><input type="range" id="gs-c" min="2" max="16" step="1" value="'+categories+'" oninput="refresh(\'golden\')"><span class="sv">'+categories+' cats</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    catCounts.map(function(c,i){
+      var x=SP+i*(barW+6);
+      var bh=(H-60)*(c/maxC);
+      var shortfall=c<perCat*0.8;
+      return '<rect x="'+x+'" y="'+(H-45-bh)+'" width="'+barW+'" height="'+bh+'" rx="4" fill="'+(shortfall?'#E24B4A':cols[i%cols.length])+'" opacity="'+(shortfall?0.85:0.7)+'"/>'+
+      '<text x="'+(x+barW/2)+'" y="'+(H-29)+'" text-anchor="middle" font-size="9" fill="'+(shortfall?'#E24B4A':cols[i%cols.length])+'">C'+(i+1)+'</text>'+
+      '<text x="'+(x+barW/2)+'" y="'+(H-17)+'" text-anchor="middle" font-size="8" fill="var(--color-text-tertiary)">'+c+'</text>'+
+      (shortfall?'<text x="'+(x+barW/2)+'" y="'+(H-5)+'" text-anchor="middle" font-size="8" fill="#E24B4A">low</text>':'');
+    }).join('')+
+    '<text x="'+SP+'" y="'+(H-50+(-20))+'" font-size="10" fill="var(--color-text-tertiary)">bars = examples per category | red = under-represented (under 80% of target)</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('coverage score',(coverageScore*100).toFixed(0)+'%','breadth across task categories',coverageScore>0.85?'var(--color-text-success)':'var(--color-text-warning)')+''+
+    card('statistical power',(statPower*100).toFixed(0)+'%','ability to detect 2pp model improvements',statPower>0.8?'var(--color-text-success)':'var(--color-text-warning)')+''+
+    card('under-represented',catCounts.filter(function(c){return c<perCat*0.8;}).length+' categories','need more examples in red categories',catCounts.some(function(c){return c<perCat*0.8;})?'var(--color-text-danger)':'var(--color-text-success)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field\n<span class="kw">from</span> typing <span class="kw">import</span> Optional\n<span class="kw">import</span> json, hashlib\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> GoldenExample:\n    id: str\n    input: str\n    expected_output: str\n    category: str\n    difficulty: str        <span class="cm"># easy | medium | hard</span>\n    annotator: str\n    verified_by: str       <span class="cm"># second annotator -- single-annotated is not golden</span>\n    created_at: str\n    notes: Optional[str] = None\n\n<span class="kw">class</span> GoldenSet:\n    <span class="kw">def</span> __init__(self, path: str):\n        self.path = path\n        self.examples: list[GoldenExample] = []\n        self._content_hash = None\n\n    <span class="kw">def</span> add(self, ex: GoldenExample):\n        <span class="cm"># Adding is allowed; editing or deleting is not</span>\n        <span class="kw">assert</span> ex.id <span class="kw">not in</span> {e.id <span class="kw">for</span> e <span class="kw">in</span> self.examples}, <span class="st">"ID already exists"</span>\n        <span class="kw">assert</span> ex.verified_by, <span class="st">"Must have second annotator"</span>\n        self.examples.append(ex)\n\n    <span class="kw">def</span> content_hash(self) -> str:\n        <span class="cm"># Track in MLflow -- any change invalidates historical comparisons</span>\n        payload = json.dumps([e.__dict__ <span class="kw">for</span> e <span class="kw">in</span> self.examples], sort_keys=<span class="st">True</span>)\n        <span class="kw">return</span> hashlib.sha256(payload.encode()).hexdigest()[:12]\n\n    <span class="kw">def</span> coverage_report(self) -> dict:\n        <span class="kw">from</span> collections <span class="kw">import</span> Counter\n        <span class="kw">return</span> Counter(e.category <span class="kw">for</span> e <span class="kw">in</span> self.examples)',
+  insight:'The golden set discipline that teams skip most often is the two-annotator requirement. A single annotator produces labels that reflect one person\'s interpretation of ambiguous cases -- and in NLP tasks, 15-30% of examples are genuinely ambiguous. When two annotators disagree, you have discovered an ambiguous example that should either be excluded from the golden set or resolved with a written adjudication policy. Examples where annotators disagree but one label is chosen arbitrarily are noise, not signal. Track inter-annotator agreement (Cohen\'s kappa or Krippendorff\'s alpha) per category -- categories with kappa below 0.7 indicate that your label schema is underspecified and needs a clearer definition before those examples can be trusted.',
+  prompt:'How do I build a golden set annotation pipeline with inter-annotator agreement tracking that flags ambiguous cases for adjudication before they enter evaluation?'
+},
+
+contamination:{
+  title:'Contamination -- when training data leaks into evaluation',
+  tagline:'Benchmark contamination is the silent validity killer. A model that has seen evaluation examples during training will score higher on that benchmark without being genuinely better. With LLMs trained on internet-scale data, contamination is not hypothetical -- popular benchmarks like MMLU and HumanEval are widely present in training corpora. The result: published benchmark scores systematically overestimate real-world performance. Architects must detect contamination and build private evaluation sets that cannot be contaminated.',
+  tags:['coral','purple','amber'],tn:['contamination','benchmarks','validity'],
+  viz:function(){
+    var H=SH+20;
+    var contaminationRate=parseFloat(document.getElementById('ct-r')?document.getElementById('ct-r').value:0.15);
+    var benchmarkSize=parseInt(document.getElementById('ct-n')?document.getElementById('ct-n').value:1000);
+    var seed=77;
+    var rv=rng(seed,benchmarkSize>200?200:benchmarkSize);
+    var trueAcc=0.72;
+    var inflatedAcc=trueAcc+(contaminationRate*0.25);
+    var contaminated=Math.floor(benchmarkSize*contaminationRate);
+    var clean=benchmarkSize-contaminated;
+    var nBins=20;
+    var trueScores=rv.map(function(v){return 0.3+v*0.7;});
+    var contScores=rv.map(function(v,i){return i<Math.floor(rv.length*contaminationRate)?Math.min(1,0.5+v*0.5+0.15):0.3+v*0.7;});
+    var mn=0,mx=1;
+    var bw2=(mx-mn)/nBins;
+    var trueCounts=Array(nBins).fill(0);
+    var contCounts=Array(nBins).fill(0);
+    trueScores.forEach(function(v){var b=Math.min(nBins-1,Math.floor((v-mn)/bw2));trueCounts[b]++;});
+    contScores.forEach(function(v){var b=Math.min(nBins-1,Math.floor((v-mn)/bw2));contCounts[b]++;});
+    var maxC=Math.max.apply(null,trueCounts.concat(contCounts))*1.1;
+    var barW=(SW-2*SP)/nBins-2;
+    return '<div class="sr"><span style="width:88px">contamination rate</span><input type="range" id="ct-r" min="0.01" max="0.50" step="0.01" value="'+contaminationRate+'" oninput="refresh(\'contamination\')"><span class="sv">'+(contaminationRate*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:88px">benchmark size</span><input type="range" id="ct-n" min="100" max="10000" step="100" value="'+benchmarkSize+'" oninput="refresh(\'contamination\')"><span class="sv">'+fmtN(benchmarkSize)+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    axisX(0,1,[0,0.25,0.5,0.75,1.0],H,function(v){return v.toFixed(2);})+
+    trueCounts.map(function(c,i){
+      var x=SP+i*(barW+2);
+      var bh=(H-SP-20)*(c/maxC);
+      return '<rect x="'+x+'" y="'+(H-SP-20-bh)+'" width="'+(barW/2)+'" height="'+bh+'" rx="1" fill="#7F77DD" opacity="0.6"/>';
+    }).join('')+
+    contCounts.map(function(c,i){
+      var x=SP+i*(barW+2)+barW/2;
+      var bh=(H-SP-20)*(c/maxC);
+      return '<rect x="'+x+'" y="'+(H-SP-20-bh)+'" width="'+(barW/2)+'" height="'+bh+'" rx="1" fill="#E24B4A" opacity="0.65"/>';
+    }).join('')+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="#7F77DD">clean score dist</text>'+
+    '<text x="'+(SW-SP)+'" y="32" text-anchor="end" font-size="11" fill="#E24B4A">contaminated dist (right-shifted)</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('contaminated examples',contaminated+' of '+fmtN(benchmarkSize),(contaminationRate*100).toFixed(0)+'% of benchmark seen during training',contaminated>0?'var(--color-text-danger)':'var(--color-text-success)')+''+
+    card('score inflation','+'+((inflatedAcc-trueAcc)*100).toFixed(1)+'pp','reported '+( inflatedAcc*100).toFixed(1)+'% vs true '+(trueAcc*100).toFixed(1)+'%','var(--color-text-danger)')+''+
+    card('detection method','n-gram overlap','check training corpus for benchmark strings','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> hashlib\n<span class="kw">from</span> collections <span class="kw">import</span> defaultdict\n\n<span class="cm"># Detect contamination: check if eval examples appear in training data</span>\n<span class="cm"># Method 1: exact n-gram matching</span>\n<span class="kw">def</span> build_ngram_index(corpus_texts: list, n: int = 8) -> set:\n    ngrams = set()\n    <span class="kw">for</span> text <span class="kw">in</span> corpus_texts:\n        tokens = text.lower().split()\n        <span class="kw">for</span> i <span class="kw">in</span> range(len(tokens)-n+1):\n            ngrams.add(tuple(tokens[i:i+n]))\n    <span class="kw">return</span> ngrams\n\n<span class="kw">def</span> contamination_rate(eval_examples: list, train_ngrams: set, n: int = 8) -> float:\n    contaminated = 0\n    <span class="kw">for</span> ex <span class="kw">in</span> eval_examples:\n        tokens = ex[<span class="st">"input"</span>].lower().split()\n        example_ngrams = {tuple(tokens[i:i+n]) <span class="kw">for</span> i <span class="kw">in</span> range(len(tokens)-n+1)}\n        <span class="kw">if</span> example_ngrams & train_ngrams:  <span class="cm"># any overlap</span>\n            contaminated += 1\n    <span class="kw">return</span> contaminated / len(eval_examples)\n\n<span class="cm"># Method 2: perplexity-based detection</span>\n<span class="cm"># Contaminated examples have anomalously low perplexity</span>\n<span class="cm"># because the model has memorised them</span>\n<span class="kw">def</span> detect_memorisation(model, examples: list, threshold_ppl: float = 5.0) -> list:\n    suspicious = []\n    <span class="kw">for</span> ex <span class="kw">in</span> examples:\n        ppl = compute_perplexity(model, ex[<span class="st">"input"</span>] + ex[<span class="st">"output"</span>])\n        <span class="kw">if</span> ppl < threshold_ppl:  <span class="cm"># suspiciously low -- likely memorised</span>\n            suspicious.append({<span class="st">"example"</span>: ex, <span class="st">"perplexity"</span>: ppl})\n    <span class="kw">return</span> suspicious',
+  insight:'The most important contamination defence is not detection -- it is prevention via private evaluation sets. Any benchmark you publish or share will eventually appear in training corpora, either through the model provider training on public data or through data collectors scraping evaluation leaderboards. The architecture that prevents this: maintain a private held-out set that is never published, never used in any public leaderboard, and never shared outside your organisation. Use public benchmarks for rough orientation and comparability with other teams, but base deployment decisions only on your private held-out set. When you suspect contamination, the perplexity-based test is fast and surprisingly accurate: a model that has memorised an example will assign it anomalously low perplexity -- often 10-50x lower than genuinely novel examples of the same type.',
+  prompt:'How do I audit a pre-trained model for benchmark contamination using perplexity analysis, and how do I design a private evaluation set that remains uncontaminated over time?'
+},
+
+llmjudge:{
+  title:'LLM-as-judge -- automated quality scoring at scale',
+  tagline:'Human evaluation is the gold standard but does not scale. LLM-as-judge uses a capable model to score outputs, enabling evaluation of thousands of responses at low cost. The pattern works well for subjective quality dimensions -- helpfulness, coherence, accuracy, tone -- that are hard to capture with string matching metrics. The key disciplines are: prompt engineering the judge carefully, calibrating judge scores against human labels, and measuring judge-human agreement before trusting judge decisions.',
+  tags:['blue','purple','teal'],tn:['LLM judge','evaluation','automation'],
+  viz:function(){
+    var H=SH+20;
+    var judgeQuality=parseFloat(document.getElementById('jdg-q')?document.getElementById('jdg-q').value:0.85);
+    var nEvals=parseInt(document.getElementById('jdg-n')?document.getElementById('jdg-n').value:1000);
+    var seed=33;
+    var rv=rng(seed,nEvals>200?200:nEvals);
+    var humanScores=rv.map(function(v){return Math.round(v*4)+1;});
+    var judgeScores=humanScores.map(function(h,i){
+      var noise=rv[(i+50)%200]-0.5;
+      var judged=h+Math.round(noise*(1-judgeQuality)*3);
+      return Math.max(1,Math.min(5,judged));
+    });
+    var agreement=humanScores.filter(function(h,i){return h===judgeScores[i];}).length/humanScores.length;
+    var within1=humanScores.filter(function(h,i){return Math.abs(h-judgeScores[i])<=1;}).length/humanScores.length;
+    var bins=5;
+    var confMatrix=Array.from({length:bins},function(){return Array(bins).fill(0);});
+    humanScores.forEach(function(h,i){confMatrix[h-1][judgeScores[i]-1]++;});
+    var cellW=(SW-2*SP-60)/bins-2;
+    var cellH=28;
+    var maxCell=Math.max.apply(null,confMatrix.map(function(r){return Math.max.apply(null,r);}));
+    return '<div class="sr"><span style="width:88px">judge quality</span><input type="range" id="jdg-q" min="0.4" max="0.99" step="0.01" value="'+judgeQuality+'" oninput="refresh(\'llmjudge\')"><span class="sv">'+(judgeQuality*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:88px">eval count</span><input type="range" id="jdg-n" min="100" max="5000" step="100" value="'+nEvals+'" oninput="refresh(\'llmjudge\')"><span class="sv">'+fmtN(nEvals)+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    '<text x="'+(SP+30)+'" y="12" font-size="9" fill="var(--color-text-tertiary)" text-anchor="middle">judge score &#8594;</text>'+
+    '<text x="'+SP+'" y="'+(SP+confMatrix.length*(cellH+2)/2+20)+'" font-size="9" fill="var(--color-text-tertiary)">human</text>'+
+    Array.from({length:bins},function(_,j){
+      return '<text x="'+(SP+60+j*(cellW+2)+cellW/2)+'" y="22" text-anchor="middle" font-size="9" fill="var(--color-text-tertiary)">'+(j+1)+'</text>';
+    }).join('')+
+    confMatrix.map(function(row,i){
+      return '<text x="'+(SP+50)+'" y="'+(30+i*(cellH+2)+cellH/2+4)+'" text-anchor="end" font-size="9" fill="var(--color-text-tertiary)">'+(i+1)+'</text>'+
+      row.map(function(v,j){
+        var x=SP+60+j*(cellW+2);
+        var y=28+i*(cellH+2);
+        var isDiag=i===j;
+        var intensity=v/maxCell;
+        var fill=isDiag?'#7F77DD':'#E24B4A';
+        return '<rect x="'+x+'" y="'+y+'" width="'+cellW+'" height="'+cellH+'" rx="3" fill="'+fill+'" opacity="'+(intensity*0.85+0.05).toFixed(2)+'"/>'+
+        (v>0?'<text x="'+(x+cellW/2)+'" y="'+(y+cellH/2+4)+'" text-anchor="middle" font-size="9" fill="#fff">'+v+'</text>':'');
+      }).join('');
+    }).join('')+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="#7F77DD">exact agreement: '+(agreement*100).toFixed(0)+'%</text>'+
+    '<text x="'+(SW-SP)+'" y="32" text-anchor="end" font-size="11" fill="#1D9E75">within-1 agreement: '+(within1*100).toFixed(0)+'%</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('exact agreement',(agreement*100).toFixed(0)+'%','judge matches human score exactly',agreement>0.7?'var(--color-text-success)':agreement>0.5?'var(--color-text-warning)':'var(--color-text-danger)')+''+
+    card('within-1 agreement',(within1*100).toFixed(0)+'%','judge within 1 point of human',within1>0.9?'var(--color-text-success)':'var(--color-text-warning)')+''+
+    card('cost vs human','~100x cheaper','LLM eval at scale vs human annotation','var(--color-text-success)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> anthropic <span class="kw">import</span> Anthropic\n<span class="kw">import</span> json\n\nclient = Anthropic()\n\nJUDGE_SYSTEM = <span class="st">"""You are an expert evaluator. Score responses on a 1-5 scale.\n1=poor, 2=fair, 3=good, 4=very good, 5=excellent.\nReturn ONLY valid JSON: {"score": int, "reasoning": str, "issues": [str]}"""</span>\n\n<span class="kw">def</span> judge_response(\n    question: str, response: str, criteria: str = <span class="st">"helpfulness and accuracy"</span>\n) -> dict:\n    prompt = <span class="st">"Question: "</span>+question+<span class="st">"\\nResponse: "</span>+response+<span class="st">"\\nCriteria: "</span>+criteria\n    resp = client.messages.create(\n        model=<span class="st">"claude-opus-4-5"</span>, max_tokens=<span class="st">256</span>,\n        system=JUDGE_SYSTEM,\n        messages=[{<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:prompt}]\n    )\n    <span class="kw">return</span> json.loads(resp.content[<span class="st">0</span>].text)\n\n<span class="cm"># Calibrate: compare judge scores to human labels before trusting</span>\n<span class="kw">def</span> calibrate_judge(calibration_set: list) -> dict:\n    judge_scores = [judge_response(ex[<span class="st">"q"</span>], ex[<span class="st">"r"</span>])[<span class="st">"score"</span>] <span class="kw">for</span> ex <span class="kw">in</span> calibration_set]\n    human_scores = [ex[<span class="st">"human_score"</span>] <span class="kw">for</span> ex <span class="kw">in</span> calibration_set]\n    exact = sum(j==h <span class="kw">for</span> j,h <span class="kw">in</span> zip(judge_scores, human_scores)) / len(calibration_set)\n    within1 = sum(abs(j-h)<=1 <span class="kw">for</span> j,h <span class="kw">in</span> zip(judge_scores, human_scores)) / len(calibration_set)\n    <span class="kw">return</span> {<span class="st">"exact_agreement"</span>: exact, <span class="st">"within_1"</span>: within1}',
+  insight:'The judge model failure mode that invalidates entire evaluation pipelines is positional bias: when asked to compare two responses side-by-side, LLM judges systematically prefer whichever response appears first. In controlled experiments, the same pair of responses swapped in order produces different winner selections 15-25% of the time. The fix is always presenting both orderings and taking the average, or using a single-response scoring protocol rather than pairwise comparison when possible. A second systematic bias is verbosity preference: LLM judges tend to score longer responses higher, independent of quality. Penalise length explicitly in your judging rubric and test for the bias on your calibration set before trusting any judge-based evaluation pipeline.',
+  prompt:'How do I detect and correct for positional bias and verbosity bias in my LLM-as-judge evaluation pipeline before using judge scores to make model promotion decisions?'
+},
+
+splits:{
+  title:'Split strategies -- train, validation, test, and holdout',
+  tagline:'The split strategy determines whether your evaluation metrics are trustworthy. Random splitting on temporal data causes leakage. Re-using the test set for model selection causes optimistic bias. Not stratifying imbalanced datasets causes unstable metrics. The hierarchy of splits: training (model sees), validation (hyperparameter tuning and early stopping), test (final model selection -- used once), and holdout (locked away, used for final pre-launch evaluation only). Treating test as validation invalidates it.',
+  tags:['amber','teal','purple'],tn:['splits','leakage','evaluation'],
+  viz:function(){
+    var H=SH+30;
+    var trainPct=parseInt(document.getElementById('sp-tr')?document.getElementById('sp-tr').value:70);
+    var valPct=parseInt(document.getElementById('sp-vl')?document.getElementById('sp-vl').value:15);
+    var testPct=100-trainPct-valPct;
+    var holdoutPct=parseInt(document.getElementById('sp-ho')?document.getElementById('sp-ho').value:10);
+    var nTotal=10000;
+    var splits=[
+      {name:'Training',pct:trainPct*(100-holdoutPct)/100/100,col:'#7F77DD',desc:'model sees this'},
+      {name:'Validation',pct:valPct*(100-holdoutPct)/100/100,col:'#1D9E75',desc:'tune hyperparams'},
+      {name:'Test',pct:testPct*(100-holdoutPct)/100/100,col:'#EF9F27',desc:'select final model'},
+      {name:'Holdout',pct:holdoutPct/100,col:'#E24B4A',desc:'locked -- use once'},
+    ];
+    var totalW=SW-2*SP;
+    var curX=SP;
+    var y=30;
+    var barH=36;
+    return '<div class="sr"><span style="width:80px">train %</span><input type="range" id="sp-tr" min="50" max="85" step="5" value="'+trainPct+'" oninput="refresh(\'splits\')"><span class="sv">'+trainPct+'%</span></div>'+
+    '<div class="sr"><span style="width:80px">val %</span><input type="range" id="sp-vl" min="5" max="25" step="5" value="'+valPct+'" oninput="refresh(\'splits\')"><span class="sv">'+valPct+'%</span></div>'+
+    '<div class="sr"><span style="width:80px">holdout %</span><input type="range" id="sp-ho" min="0" max="20" step="2" value="'+holdoutPct+'" oninput="refresh(\'splits\')"><span class="sv">'+holdoutPct+'%</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    splits.map(function(s){
+      var w=Math.max(4,totalW*s.pct);
+      var seg='<rect x="'+curX.toFixed(1)+'" y="'+y+'" width="'+w.toFixed(1)+'" height="'+barH+'" fill="'+s.col+'" opacity="0.75"/>'+
+      '<text x="'+(curX+w/2).toFixed(1)+'" y="'+(y+barH/2+4)+'" text-anchor="middle" font-size="'+(w>80?'10':'8')+'" fill="#fff" font-weight="500">'+s.name+'</text>';
+      curX+=w;
+      return seg;
+    }).join('')+
+    splits.map(function(s,i){
+      var xPos=SP+totalW*(splits.slice(0,i).reduce(function(a,b){return a+b.pct;},0)+s.pct/2);
+      return '<text x="'+xPos.toFixed(1)+'" y="'+(y+barH+18)+'" text-anchor="middle" font-size="9" fill="'+s.col+'">'+Math.round(s.pct*100)+'%</text>'+
+      '<text x="'+xPos.toFixed(1)+'" y="'+(y+barH+30)+'" text-anchor="middle" font-size="8" fill="var(--color-text-tertiary)">'+s.desc+'</text>';
+    }).join('')+
+    '<line x1="'+(SP+totalW*(1-holdoutPct/100)).toFixed(1)+'" y1="'+(y-6)+'" x2="'+(SP+totalW*(1-holdoutPct/100)).toFixed(1)+'" y2="'+(y+barH+6)+'" stroke="#E24B4A" stroke-width="2"/>'+
+    '<text x="'+(SP+totalW*(1-holdoutPct/100)+4).toFixed(1)+'" y="'+(y-2)+'" font-size="9" fill="#E24B4A">lock this</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('training samples',fmtN(Math.round(nTotal*splits[0].pct)),trainPct+'% of non-holdout data','')+''+
+    card('test set size',fmtN(Math.round(nTotal*splits[2].pct)),'use once for final model selection','')+''+
+    card('holdout locked',fmtN(Math.round(nTotal*holdoutPct/100)),holdoutPct+'% -- never touch until launch','var(--color-text-danger)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> pandas <span class="kw">as</span> pd\n<span class="kw">import</span> numpy <span class="kw">as</span> np\n<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> train_test_split, StratifiedKFold\n\n<span class="cm"># Correct split order: holdout first, then train/val/test</span>\ndf = pd.read_parquet(<span class="st">"data.parquet"</span>)\n\n<span class="cm"># Step 1: carve out holdout immediately -- never touch until launch day</span>\nmain, holdout = train_test_split(df, test_size=<span class="st">0.10</span>, stratify=df[<span class="st">"label"</span>], random_state=<span class="st">42</span>)\nholdout.to_parquet(<span class="st">"holdout_locked.parquet"</span>)  <span class="cm"># store separately, restrict access</span>\n\n<span class="cm"># Step 2: split main into train / val / test</span>\ntrain_val, test = train_test_split(main, test_size=<span class="st">0.176</span>, stratify=main[<span class="st">"label"</span>], random_state=<span class="st">42</span>)\ntrain, val = train_test_split(train_val, test_size=<span class="st">0.176</span>, stratify=train_val[<span class="st">"label"</span>], random_state=<span class="st">42</span>)\n\n<span class="cm"># For time series: NEVER random split -- always temporal</span>\ndf = df.sort_values(<span class="st">"timestamp"</span>)\ncutoff_val  = df[<span class="st">"timestamp"</span>].quantile(<span class="st">0.70</span>)\ncutoff_test = df[<span class="st">"timestamp"</span>].quantile(<span class="st">0.85</span>)\ntrain = df[df[<span class="st">"timestamp"</span>] <  cutoff_val]\nval   = df[(df[<span class="st">"timestamp"</span>] >= cutoff_val) & (df[<span class="st">"timestamp"</span>] < cutoff_test)]\ntest  = df[df[<span class="st">"timestamp"</span>] >= cutoff_test]',
+  insight:'The test set becomes invalid the moment you use it to make a model selection decision. If you train ten model variants, evaluate each on the test set, and pick the best, you have effectively used the test set for validation -- the selected model is the one that was lucky on the test set, not the one that is genuinely best. This is the multiple comparisons problem, and it inflates reported test performance by 1-3 points depending on how many variants you evaluate. The holdout set exists precisely to give you one final unbiased estimate after all selection decisions are made. Treat access to the holdout file like access to production credentials -- restricted, logged, and only unlocked for the final pre-launch evaluation.',
+  prompt:'How do I design an evaluation protocol that prevents test set leakage across multiple model selection iterations while maintaining a trustworthy final holdout estimate?'
+},
+
+benchmark:{
+  title:'Benchmark design -- building evaluations that measure what matters',
+  tagline:'A benchmark is only as good as its alignment with the task you actually care about. Public benchmarks measure what they measure, which is often a proxy for the real capability. Building a task-specific benchmark requires: identifying the dimensions of quality that matter for your use case, writing example-level rubrics that annotators can apply consistently, covering the full difficulty distribution including edge cases, and ensuring the benchmark is stable enough that small prompt changes do not wildly shift scores.',
+  tags:['green','purple','amber'],tn:['benchmark','design','evaluation'],
+  viz:function(){
+    var H=SH+20;
+    var diffEasy=parseInt(document.getElementById('bm-e')?document.getElementById('bm-e').value:40);
+    var diffMed=parseInt(document.getElementById('bm-m')?document.getElementById('bm-m').value:40);
+    var diffHard=100-diffEasy-diffMed;
+    var nTotal=parseInt(document.getElementById('bm-n')?document.getElementById('bm-n').value:500);
+    var modelA=0.62;
+    var modelB=0.71;
+    var easyA=0.92,easyB=0.93;
+    var medA=0.71,medB=0.78;
+    var hardA=0.38,hardB=0.55;
+    var overallA=(easyA*diffEasy+medA*diffMed+hardA*diffHard)/100;
+    var overallB=(easyB*diffEasy+medB*diffMed+hardB*diffHard)/100;
+    var difficulties=[
+      {name:'Easy',pct:diffEasy,aA:easyA,aB:easyB,col:'#1D9E75'},
+      {name:'Medium',pct:diffMed,aA:medA,aB:medB,col:'#EF9F27'},
+      {name:'Hard',pct:diffHard,aA:hardA,aB:hardB,col:'#E24B4A'},
+    ];
+    var barW=(SW-2*SP)/3-16;
+    return '<div class="sr"><span style="width:72px">easy %</span><input type="range" id="bm-e" min="10" max="70" step="5" value="'+diffEasy+'" oninput="refresh(\'benchmark\')"><span class="sv">'+diffEasy+'% easy</span></div>'+
+    '<div class="sr"><span style="width:72px">medium %</span><input type="range" id="bm-m" min="10" max="70" step="5" value="'+diffMed+'" oninput="refresh(\'benchmark\')"><span class="sv">'+diffMed+'% med</span></div>'+
+    '<div class="sr"><span style="width:72px">total examples</span><input type="range" id="bm-n" min="100" max="2000" step="50" value="'+nTotal+'" oninput="refresh(\'benchmark\')"><span class="sv">'+nTotal+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    difficulties.map(function(d,i){
+      var x=SP+i*(barW+16);
+      var hA=(H-80)*(d.aA);
+      var hB=(H-80)*(d.aB);
+      return '<rect x="'+x+'" y="'+(H-65-hA)+'" width="'+(barW/2-2)+'" height="'+hA+'" rx="3" fill="'+d.col+'" opacity="0.55"/>'+
+      '<rect x="'+(x+barW/2+2)+'" y="'+(H-65-hB)+'" width="'+(barW/2-2)+'" height="'+hB+'" rx="3" fill="'+d.col+'" opacity="0.85"/>'+
+      '<text x="'+(x+barW/2)+'" y="'+(H-49)+'" text-anchor="middle" font-size="10" fill="'+d.col+'" font-weight="500">'+d.name+'</text>'+
+      '<text x="'+(x+barW/2)+'" y="'+(H-37)+'" text-anchor="middle" font-size="8" fill="var(--color-text-tertiary)">'+d.pct+'% of set</text>'+
+      '<text x="'+(x+barW/4)+'" y="'+(H-24)+'" text-anchor="middle" font-size="8" fill="'+d.col+'">'+(d.aA*100).toFixed(0)+'%</text>'+
+      '<text x="'+(x+3*barW/4)+'" y="'+(H-24)+'" text-anchor="middle" font-size="8" fill="'+d.col+'">'+(d.aB*100).toFixed(0)+'%</text>'+
+      '<text x="'+(x+barW/4)+'" y="'+(H-12)+'" text-anchor="middle" font-size="7" fill="var(--color-text-tertiary)">A</text>'+
+      '<text x="'+(x+3*barW/4)+'" y="'+(H-12)+'" text-anchor="middle" font-size="7" fill="var(--color-text-tertiary)">B</text>';
+    }).join('')+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="#7F77DD">overall A: '+(overallA*100).toFixed(1)+'% | B: '+(overallB*100).toFixed(1)+'%</text>'+
+    '<text x="'+SP+'" y="'+(H-2)+'" font-size="10" fill="var(--color-text-tertiary)">hard examples reveal real capability differences | easy-heavy benchmarks compress the gap</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('hard example gap','+'+((hardB-hardA)*100).toFixed(1)+'pp','B beats A most on hard examples','var(--color-text-success)')+''+
+    card('easy example gap','+'+((easyB-easyA)*100).toFixed(1)+'pp','almost no signal at easy difficulty','')+''+
+    card('difficulty recommendation',diffHard<20?'add more hard examples':'balanced','hard examples provide the most signal',diffHard<20?'var(--color-text-warning)':'var(--color-text-success)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n<span class="kw">from</span> typing <span class="kw">import</span> Literal\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> BenchmarkExample:\n    id: str\n    input: str\n    reference_output: str\n    difficulty: Literal[<span class="st">"easy"</span>, <span class="st">"medium"</span>, <span class="st">"hard"</span>]\n    category: str         <span class="cm"># e.g. "factual", "reasoning", "edge_case"</span>\n    rubric: str           <span class="cm"># explicit scoring criteria for this example</span>\n    min_score_to_pass: int = <span class="st">4</span>  <span class="cm"># out of 5 -- what counts as a pass</span>\n\n<span class="kw">def</span> evaluate_benchmark(model_fn, benchmark: list, judge_fn) -> dict:\n    results = {<span class="st">"easy"</span>:[], <span class="st">"medium"</span>:[], <span class="st">"hard"</span>:[]}\n    <span class="kw">for</span> ex <span class="kw">in</span> benchmark:\n        output = model_fn(ex.input)\n        score = judge_fn(\n            question=ex.input,\n            reference=ex.reference_output,\n            response=output,\n            rubric=ex.rubric,\n        )\n        results[ex.difficulty].append(score >= ex.min_score_to_pass)\n\n    <span class="kw">return</span> {\n        diff: sum(scores)/len(scores) <span class="kw">if</span> scores <span class="kw">else</span> <span class="st">0</span>\n        <span class="kw">for</span> diff, scores <span class="kw">in</span> results.items()\n    }',
+  insight:'Benchmark difficulty distribution is the most overlooked design variable. A benchmark composed of 80% easy examples compresses the performance gap between models -- a weak and strong model might both score 85%, making the benchmark useless for selection decisions. Hard examples are where genuine capability differences emerge: a strong model might score 60% on hard examples while a weak model scores 25%, a 35-point gap that was invisible in the overall score. The design target is roughly 20% easy (sanity check), 50% medium (core capability), and 30% hard (discriminative ceiling). For LLM evaluation specifically, hard examples should include multi-step reasoning, adversarial inputs, and cases that require the model to say it does not know -- these are the inputs that separate genuinely capable models from ones that perform well on the expected distribution.',
+  prompt:'How do I systematically categorise my benchmark examples by difficulty and ensure the hard examples are genuinely hard rather than just long or unusual?'
+},
+
+regression:{
+  title:'Regression testing -- catching quality regressions before deployment',
+  tagline:'A regression test suite is an evaluation set specifically designed to detect quality regressions -- cases where a new model version performs worse than the previous version on known-good behaviour. It grows over time: every production failure becomes a regression test. The CI gate is strict: any regression on a known-good example blocks deployment, regardless of aggregate metric improvements. A model that improves average quality by 2 points while breaking ten previously-working examples is not a better model.',
+  tags:['coral','teal','purple'],tn:['regression','CI/CD','deployment'],
+  viz:function(){
+    var H=SH+20;
+    var nTests=parseInt(document.getElementById('reg-n')?document.getElementById('reg-n').value:200);
+    var regressionRate=parseFloat(document.getElementById('reg-r')?document.getElementById('reg-r').value:0.05);
+    var seed=55;
+    var rv=rng(seed,nTests>200?200:nTests);
+    var nRegress=Math.floor(nTests*regressionRate);
+    var nImprove=Math.floor(nTests*regressionRate*0.6);
+    var nSame=nTests-nRegress-nImprove;
+    var categories=[
+      {name:'passed (no change)',n:nSame,col:'#1D9E75'},
+      {name:'improved',n:nImprove,col:'#7F77DD'},
+      {name:'regressed',n:nRegress,col:'#E24B4A'},
+    ];
+    var deployBlocked=nRegress>0;
+    var barH=28,gap=10,startY=20;
+    var bw=SW-2*SP-160;
+    return '<div class="sr"><span style="width:80px">test count</span><input type="range" id="reg-n" min="20" max="1000" step="20" value="'+nTests+'" oninput="refresh(\'regression\')"><span class="sv">'+nTests+' tests</span></div>'+
+    '<div class="sr"><span style="width:80px">regression rate</span><input type="range" id="reg-r" min="0.0" max="0.20" step="0.005" value="'+regressionRate+'" oninput="refresh(\'regression\')"><span class="sv">'+(regressionRate*100).toFixed(1)+'%</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    categories.map(function(cat,i){
+      var y=startY+i*(barH+gap);
+      var w=(bw*cat.n/nTests).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+19)+'" font-size="11" fill="'+cat.col+'" font-weight="500">'+cat.name+'</text>'+
+      '<rect x="'+(SP+160)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="4" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+160)+'" y="'+y+'" width="'+w+'" height="'+barH+'" rx="4" fill="'+cat.col+'" opacity="0.75"/>'+
+      '<text x="'+(SP+164+parseFloat(w))+'" y="'+(y+19)+'" font-size="10" fill="'+cat.col+'" font-weight="500">'+cat.n+' tests</text>';
+    }).join('')+
+    '<text x="'+(SW/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="11" fill="'+(deployBlocked?'#E24B4A':'#1D9E75')+'" font-weight="500">'+(deployBlocked?'DEPLOY BLOCKED -- '+nRegress+' regression(s) found':'DEPLOY APPROVED -- zero regressions')+'</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('regressions found',nRegress.toString(),nRegress+' of '+nTests+' tests regressed',nRegress>0?'var(--color-text-danger)':'var(--color-text-success)')+''+
+    card('improvements found',nImprove.toString(),nImprove+' tests improved vs baseline','var(--color-text-success)')+''+
+    card('deploy decision',deployBlocked?'BLOCKED':'APPROVED',deployBlocked?'fix regressions before deploying':'all regression tests pass',deployBlocked?'var(--color-text-danger)':'var(--color-text-success)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n<span class="kw">import</span> json\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> RegressionTest:\n    id: str\n    input: str\n    expected_behaviour: str   <span class="cm"># what the model must do</span>\n    min_score: float          <span class="cm"># score below this = regression</span>\n    origin: str               <span class="cm"># e.g. "prod_incident_2024_03_15"</span>\n\n<span class="kw">def</span> run_regression_suite(model_fn, judge_fn, tests: list) -> dict:\n    results = []\n    <span class="kw">for</span> test <span class="kw">in</span> tests:\n        output = model_fn(test.input)\n        score = judge_fn(test.input, output, test.expected_behaviour)\n        passed = score >= test.min_score\n        results.append({<span class="st">"id"</span>: test.id, <span class="st">"passed"</span>: passed, <span class="st">"score"</span>: score})\n\n    failures = [r <span class="kw">for</span> r <span class="kw">in</span> results <span class="kw">if not</span> r[<span class="st">"passed"</span>]]\n    <span class="kw">return</span> {\n        <span class="st">"total"</span>: len(tests),\n        <span class="st">"passed"</span>: len(tests) - len(failures),\n        <span class="st">"failed"</span>: failures,\n        <span class="st">"deploy_approved"</span>: len(failures) == <span class="st">0</span>,  <span class="cm"># zero tolerance</span>\n    }\n\n<span class="cm"># Every production incident becomes a regression test</span>\n<span class="kw">def</span> incident_to_regression(incident: dict) -> RegressionTest:\n    <span class="kw">return</span> RegressionTest(\n        id=<span class="st">"reg_"</span>+incident[<span class="st">"incident_id"</span>],\n        input=incident[<span class="st">"user_input"</span>],\n        expected_behaviour=incident[<span class="st">"correct_behaviour"</span>],\n        min_score=<span class="st">4.0</span>,\n        origin=incident[<span class="st">"incident_id"</span>],\n    )',
+  insight:'The regression suite growth strategy determines whether it becomes a useful guardrail or a noisy check. The two disciplined sources of new regression tests are: production incidents (every time a model fails in production, a regression test is created from that exact input) and pre-deployment red-teaming (before each release, 20-30 new tests are written specifically targeting the changes made in that version). Avoid the trap of generating regression tests automatically from passing examples -- this produces a suite that is trivially easy to pass because it tests the same patterns the model already handles well. The valuable tests are the ones that represent genuine failure modes your system has encountered or could plausibly encounter.',
+  prompt:'How do I build a systematic workflow that converts every production model failure into a regression test that blocks future deployments with the same failure pattern?'
+},
+
+human:{
+  title:'Human evaluation -- when metrics are not enough',
+  tagline:'Human evaluation is the ground truth that all other evaluation methods try to approximate. Automated metrics and LLM judges are proxies -- useful for scale and speed, but not authoritative. Human evaluation is required when: the task quality is subjective, the model is being evaluated on a new capability with no established metric, or a major deployment decision depends on getting the answer right. The cost is 10-100x higher than automated evaluation, so the discipline is designing human studies carefully to extract maximum signal per annotation.',
+  tags:['teal','purple','coral'],tn:['human eval','annotation','ground truth'],
+  viz:function(){
+    var H=SH+20;
+    var nAnnotators=parseInt(document.getElementById('hev-a')?document.getElementById('hev-a').value:3);
+    var nExamples=parseInt(document.getElementById('hev-n')?document.getElementById('hev-n').value:200);
+    var seed=99;
+    var rv=rng(seed,nExamples>200?200:nExamples);
+    var annotatorAgreement=0.62+nAnnotators*0.04;
+    var majority=0.78+nAnnotators*0.025;
+    var confInterval=1.96*Math.sqrt(majority*(1-majority)/nExamples);
+    var costPerH=0.50;
+    var minPerEx=2.5;
+    var totalCost=nExamples*nAnnotators*minPerEx/60*costPerH*12;
+    var methods=[
+      {name:'majority vote',acc:majority,col:'#7F77DD'},
+      {name:'single annotator',acc:0.62,col:'#888780'},
+      {name:'LLM judge (calibrated)',acc:0.72,col:'#1D9E75'},
+      {name:'automated metric',acc:0.55,col:'#EF9F27'},
+    ];
+    var barH=22,gap=8,startY=14;
+    var bw=SW-2*SP-180;
+    return '<div class="sr"><span style="width:88px">annotators/example</span><input type="range" id="hev-a" min="1" max="7" step="1" value="'+nAnnotators+'" oninput="refresh(\'human\')"><span class="sv">'+nAnnotators+' annotators</span></div>'+
+    '<div class="sr"><span style="width:88px">example count</span><input type="range" id="hev-n" min="50" max="2000" step="50" value="'+nExamples+'" oninput="refresh(\'human\')"><span class="sv">'+nExamples+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    methods.map(function(m,i){
+      var y=startY+i*(barH+gap);
+      var w=(bw*m.acc).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+15)+'" font-size="10" fill="var(--color-text-secondary)">'+m.name+'</text>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+w+'" height="'+barH+'" rx="4" fill="'+m.col+'" opacity="0.75"/>'+
+      '<text x="'+(SP+184+parseFloat(w))+'" y="'+(y+15)+'" font-size="9" fill="'+m.col+'">'+(m.acc*100).toFixed(0)+'% agreement with gold labels</text>';
+    }).join('')+
+    '<text x="'+(SW/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">95% CI on majority vote: +'+(confInterval*100).toFixed(1)+'pp | cost: ~$'+totalCost.toFixed(0)+' for '+nAnnotators+'x'+nExamples+' annotations</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('inter-annotator agreement',(annotatorAgreement*100).toFixed(0)+'%','raw agreement at '+nAnnotators+' annotators',annotatorAgreement>0.75?'var(--color-text-success)':'var(--color-text-warning)')+''+
+    card('majority vote accuracy',(majority*100).toFixed(0)+'% +/- '+(confInterval*100).toFixed(1)+'pp','95% confidence interval','')+''+
+    card('estimated cost','~$'+totalCost.toFixed(0),nAnnotators+'x'+nExamples+' at $0.50/annotation','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> statsmodels.stats.inter_rater <span class="kw">import</span> fleiss_kappa\n<span class="kw">import</span> numpy <span class="kw">as</span> np\n\n<span class="cm"># Measure inter-annotator agreement before trusting labels</span>\n<span class="cm"># Format: matrix[example][category] = count of annotators choosing that category</span>\n<span class="kw">def</span> compute_agreement(annotations: list[list[int]], n_categories: int) -> dict:\n    n_examples = len(annotations)\n    n_annotators = len(annotations[<span class="st">0</span>])\n    matrix = np.zeros((n_examples, n_categories))\n    <span class="kw">for</span> i, ann <span class="kw">in</span> enumerate(annotations):\n        <span class="kw">for</span> label <span class="kw">in</span> ann:\n            matrix[i, label] += <span class="st">1</span>\n    kappa = fleiss_kappa(matrix)\n    <span class="cm"># kappa < 0.4: poor | 0.4-0.6: moderate | 0.6-0.8: good | >0.8: excellent</span>\n    <span class="kw">return</span> {<span class="st">"fleiss_kappa"</span>: kappa, <span class="st">"label"</span>: (<span class="st">"poor"</span> <span class="kw">if</span> kappa<<span class="st">0.4</span> <span class="kw">else</span> <span class="st">"moderate"</span> <span class="kw">if</span> kappa<<span class="st">0.6</span> <span class="kw">else</span> <span class="st">"good"</span> <span class="kw">if</span> kappa<<span class="st">0.8</span> <span class="kw">else</span> <span class="st">"excellent"</span>)}\n\n<span class="cm"># Bootstrap confidence intervals on eval metrics</span>\n<span class="kw">def</span> bootstrap_ci(scores: list, n_boot: int = <span class="st">1000</span>, ci: float = <span class="st">0.95</span>) -> tuple:\n    boots = [np.mean(np.random.choice(scores, len(scores), replace=<span class="st">True</span>)) <span class="kw">for</span> _ <span class="kw">in</span> range(n_boot)]\n    lo = np.percentile(boots, (<span class="st">1</span>-ci)/<span class="st">2</span>*<span class="st">100</span>)\n    hi = np.percentile(boots, (<span class="st">1</span>+ci)/<span class="st">2</span>*<span class="st">100</span>)\n    <span class="kw">return</span> lo, hi',
+  insight:'The sample size question in human evaluation is almost always answered with too few examples. The confidence interval on a binary metric (pass/fail) at n=100 is plus or minus 10 points at 95% confidence -- meaning a measured score of 75% could be anywhere from 65% to 85%. You need n=400 to get a plus or minus 5 point interval, and n=1600 for plus or minus 2.5 points. Teams that run 50-example human evaluations and make deployment decisions based on the results are making decisions with confidence intervals so wide they are essentially noise. Use the bootstrap CI calculation to report not just the point estimate but the interval -- it forces honesty about how much statistical power you actually have. The rule of thumb: for a deployment decision, you need enough examples that the confidence interval is narrower than the minimum meaningful performance difference you care about.',
+  prompt:'How do I calculate the minimum sample size for a human evaluation study that can reliably detect a 3-point quality improvement between two model versions?'
+}
+
+};
+
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  if(!silent){
+    document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active');});
+    if(btn) btn.classList.add('active');
+  }
+  var c=C[key];
+  var tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  var tagsHtml=c.tags.map(function(t,i){return '<span class="tag '+tm[t]+'">'+c.tn[i]+'</span>';}).join('');
+  document.getElementById('content').innerHTML=
+    '<div class="ctitle">'+c.title+'</div>'+
+    '<div style="margin:6px 0 14px">'+tagsHtml+'</div>'+
+    '<div class="ctag">'+c.tagline+'</div>'+
+    c.viz()+
+    '<div class="twocol">'+
+      '<div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>'+c.code+'</pre></div>'+
+      '<div>'+
+        '<div class="clabel" style="margin-bottom:8px">Architect insight</div>'+
+        '<div class="insight">'+c.insight+'</div>'+
+        '<button class="ask-btn" onclick="sendPrompt(\''+c.prompt.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')">Ask Claude: '+c.prompt.slice(0,42)+'... &#8599;</button>'+
+      '</div>'+
+    '</div>';
+}
+show('golden',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Use-case Scoping | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Use-case Scoping</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive use-case scoping reference for AI architects covering feasibility, build vs buy, ROI framing, success metrics, data readiness, risk assessment, and stakeholder alignment</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('feasibility',this)">Feasibility</button>
+  <button class="nb" onclick="show('buildbuy',this)">Build vs buy</button>
+  <button class="nb" onclick="show('roi',this)">ROI framing</button>
+  <button class="nb" onclick="show('metrics',this)">Success metrics</button>
+  <button class="nb" onclick="show('data',this)">Data readiness</button>
+  <button class="nb" onclick="show('risk',this)">Risk assessment</button>
+  <button class="nb" onclick="show('stakeholder',this)">Stakeholder alignment</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+var SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axisX(x0,x1,tks,h,fmt){
+  h=h||SH;var b=h-SP;
+  var s='<line x1="'+SP+'" y1="'+b+'" x2="'+(SW-SP)+'" y2="'+b+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  tks.forEach(function(t){
+    var px=lx(t,x0,x1).toFixed(1);
+    s+='<text x="'+px+'" y="'+(b+13)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">'+(fmt?fmt(t):t)+'</text>';
+    s+='<line x1="'+px+'" y1="'+b+'" x2="'+px+'" y2="'+(b+4)+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  });
+  return s;
+}
+function ls(a,b,n){return Array.from({length:n||200},function(_,i){return a+(b-a)*i/((n||200)-1);});}
+function makePath(xs,ys,x0,x1,yMin,yMax,h){
+  h=h||SH;
+  return 'M'+xs.map(function(x,i){return lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMin,yMax,h).toFixed(1);}).join('L');
+}
+function rng(seed,n){
+  var s=seed;
+  return Array.from({length:n},function(){s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;});
+}
+function fmtN(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'K':n.toFixed(0);}
+function card(label,val,sub,col){
+  return '<div class="mcard"><div class="mcard-label">'+label+'</div><div class="mcard-val"'+(col?' style="color:'+col+'"':'')+'>'+val+'</div><div class="mcard-sub">'+sub+'</div></div>';
+}
+
+var C={
+
+feasibility:{
+  title:'Feasibility -- is this problem solvable with ML?',
+  tagline:'Not every problem is an ML problem. The feasibility check happens before architecture, before data collection, before anything. Three conditions must hold: the task must have a consistent definition (two experts agree on the right answer), historical data must capture the relevant signal, and the performance bar must be achievable within your constraints. Skipping this check is the single most expensive mistake in AI product development.',
+  tags:['purple','teal','blue'],tn:['feasibility','scoping','architecture'],
+  viz:function(){
+    var H=SH+30;
+    var taskClarity=parseFloat(document.getElementById('feas-tc')?document.getElementById('feas-tc').value:0.75);
+    var dataSignal=parseFloat(document.getElementById('feas-ds')?document.getElementById('feas-ds').value:0.70);
+    var perfBar=parseFloat(document.getElementById('feas-pb')?document.getElementById('feas-pb').value:0.80);
+    var dimensions=[
+      {name:'task clarity',val:taskClarity,threshold:0.70,desc:'experts agree on correct answer',col:'#7F77DD'},
+      {name:'data signal',val:dataSignal,threshold:0.65,desc:'historical data predicts outcome',col:'#1D9E75'},
+      {name:'achievable bar',val:perfBar,threshold:0.75,desc:'target accuracy is realistic',col:'#EF9F27'},
+    ];
+    var feasible=dimensions.every(function(d){return d.val>=d.threshold;});
+    var feasScore=(taskClarity*dataSignal*(1-Math.abs(perfBar-0.85)))*1.4;
+    feasScore=Math.min(1,Math.max(0,feasScore));
+    var barH=28,gap=10,startY=14;
+    var bw=SW-2*SP-170;
+    return '<div class="sr"><span style="width:88px">task clarity</span><input type="range" id="feas-tc" min="0.1" max="1.0" step="0.05" value="'+taskClarity+'" oninput="refresh(\'feasibility\')"><span class="sv">'+(taskClarity*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:88px">data signal</span><input type="range" id="feas-ds" min="0.1" max="1.0" step="0.05" value="'+dataSignal+'" oninput="refresh(\'feasibility\')"><span class="sv">'+(dataSignal*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:88px">performance bar</span><input type="range" id="feas-pb" min="0.1" max="1.0" step="0.05" value="'+perfBar+'" oninput="refresh(\'feasibility\')"><span class="sv">'+(perfBar*100).toFixed(0)+'%</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    dimensions.map(function(d,i){
+      var y=startY+i*(barH+gap);
+      var ok=d.val>=d.threshold;
+      var fw=(bw*d.val).toFixed(1);
+      var tw=(bw*d.threshold).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+18)+'" font-size="10" fill="'+(ok?'var(--color-text-secondary)':'var(--color-text-danger)')+'" font-weight="'+(ok?400:500)+'">'+(ok?'checkmark ':'x ')+d.name+'</text>'+
+      '<rect x="'+(SP+170)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>'+
+      '<rect x="'+(SP+170)+'" y="'+y+'" width="'+fw+'" height="'+barH+'" rx="4" fill="'+(ok?d.col:'#E24B4A')+'" opacity="'+(ok?0.7:0.85)+'"/>'+
+      '<line x1="'+(SP+170+parseFloat(tw)).toFixed(1)+'" y1="'+(y-2)+'" x2="'+(SP+170+parseFloat(tw)).toFixed(1)+'" y2="'+(y+barH+2)+'" stroke="var(--color-text-tertiary)" stroke-width="1.5" stroke-dasharray="3 2"/>'+
+      '<text x="'+(SP+174+parseFloat(fw))+'" y="'+(y+18)+'" font-size="9" fill="'+(ok?d.col:'#E24B4A')+'">'+(d.val*100).toFixed(0)+'% (min: '+(d.threshold*100).toFixed(0)+'%)</text>';
+    }).join('')+
+    '<text x="'+(SW/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="11" fill="'+(feasible?'#1D9E75':'#E24B4A')+'" font-weight="500">'+(feasible?'FEASIBLE -- proceed to scoping':'NOT FEASIBLE -- address failing dimensions first')+'</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('dimensions passing',dimensions.filter(function(d){return d.val>=d.threshold;}).length+' / 3','all three required for feasibility',dimensions.every(function(d){return d.val>=d.threshold;})?'var(--color-text-success)':'var(--color-text-danger)')+''+
+    card('feasibility score',(feasScore*100).toFixed(0)+'%','product of all three dimensions','')+''+
+    card('recommendation',feasible?'proceed':'stop and reframe',feasible?'build scoping document':'clarify task or lower performance bar',feasible?'var(--color-text-success)':'var(--color-text-danger)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> FeasibilityCheck:\n    task: str\n    expert_agreement: float    <span class="cm"># inter-annotator agreement on 20 examples</span>\n    baseline_accuracy: float   <span class="cm"># simple heuristic baseline performance</span>\n    target_accuracy: float     <span class="cm"># what stakeholders need</span>\n    data_volume: int           <span class="cm"># labelled examples available</span>\n    data_recency_days: int     <span class="cm"># how recent is most data</span>\n\n    <span class="kw">def</span> assess(self) -> dict:\n        issues = []\n        <span class="cm"># Condition 1: task must be well-defined</span>\n        <span class="kw">if</span> self.expert_agreement < <span class="st">0.70</span>:\n            issues.append(<span class="st">"Low expert agreement -- task definition is ambiguous"</span>)\n        <span class="cm"># Condition 2: gap between baseline and target must be bridgeable</span>\n        gap = self.target_accuracy - self.baseline_accuracy\n        <span class="kw">if</span> gap > <span class="st">0.40</span>:\n            issues.append(<span class="st">"Target gap too large -- consider lowering bar or decomposing task"</span>)\n        <span class="cm"># Condition 3: enough data to learn from</span>\n        <span class="kw">if</span> self.data_volume < <span class="st">1000</span>:\n            issues.append(<span class="st">"Insufficient labelled data -- need at least 1K examples"</span>)\n        <span class="kw">if</span> self.data_recency_days > <span class="st">365</span>:\n            issues.append(<span class="st">"Data is stale -- distribution may have shifted"</span>)\n        <span class="kw">return</span> {<span class="st">"feasible"</span>: len(issues)==<span class="st">0</span>, <span class="st">"issues"</span>: issues}',
+  insight:'The single most predictive feasibility signal is inter-annotator agreement on 20 examples. Before any modelling work, have two domain experts independently label 20 representative cases. If they agree on fewer than 70%, the task definition is underspecified -- experts disagree, which means the training labels will be inconsistent, and the model will learn noise. This two-hour exercise prevents months of wasted engineering. The second check is the baseline gap: compute a simple heuristic baseline (majority class, keyword matching, rule-based system) and measure how far that is from the target. A gap larger than 30-40 points means either the target is unrealistic or the task needs to be decomposed into simpler sub-tasks.',
+  prompt:'How do I run a rigorous 2-hour feasibility check on a new AI use case that tells me whether to proceed or reframe before committing any engineering resources?'
+},
+
+buildbuy:{
+  title:'Build vs buy -- when to use APIs, fine-tune, or train from scratch',
+  tagline:'The build-vs-buy decision is one of the most consequential in AI architecture. It determines cost, time-to-value, customisation ceiling, and operational burden for years. The spectrum runs from API calls (fastest, least control) through prompt engineering, fine-tuning, to full training from scratch (slowest, most control). The correct answer depends on your differentiation requirements, data privacy constraints, latency needs, and team capability -- not on what is technically most impressive.',
+  tags:['amber','purple','teal'],tn:['build vs buy','architecture','strategy'],
+  viz:function(){
+    var H=SH+30;
+    var customNeed=parseFloat(document.getElementById('bb-cn')?document.getElementById('bb-cn').value:0.6);
+    var dataPrivacy=parseFloat(document.getElementById('bb-dp')?document.getElementById('bb-dp').value:0.4);
+    var teamML=parseFloat(document.getElementById('bb-tm')?document.getElementById('bb-tm').value:0.5);
+    var options=[
+      {name:'API (GPT-4o / Claude)',time:1,cost:0.15,custom:0.3,privacy:0.2,team:0.1,col:'#1D9E75'},
+      {name:'Prompt engineering',time:2,cost:0.20,custom:0.45,privacy:0.2,team:0.2,col:'#378ADD'},
+      {name:'Fine-tune hosted',time:4,cost:0.40,custom:0.65,privacy:0.5,team:0.4,col:'#7F77DD'},
+      {name:'Fine-tune self-hosted',time:8,cost:0.60,custom:0.80,privacy:0.9,team:0.7,col:'#EF9F27'},
+      {name:'Train from scratch',time:20,cost:1.0,custom:1.0,privacy:1.0,team:1.0,col:'#E24B4A'},
+    ];
+    var score=function(o){
+      var customFit=1-Math.abs(o.custom-customNeed);
+      var privacyFit=dataPrivacy>0.7?o.privacy:(1-o.privacy*0.3);
+      var teamFit=teamML>=o.team?1:0.5;
+      return customFit*privacyFit*teamFit*(1-o.cost*0.3);
+    };
+    var scores=options.map(score);
+    var bestIdx=scores.indexOf(Math.max.apply(null,scores));
+    var barH=22,gap=7,startY=12;
+    var bw=(SW-2*SP-180)/2-4;
+    return '<div class="sr"><span style="width:88px">customisation need</span><input type="range" id="bb-cn" min="0.1" max="1.0" step="0.05" value="'+customNeed+'" oninput="refresh(\'buildbuy\')"><span class="sv">'+(customNeed*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:88px">data privacy req</span><input type="range" id="bb-dp" min="0.0" max="1.0" step="0.05" value="'+dataPrivacy+'" oninput="refresh(\'buildbuy\')"><span class="sv">'+(dataPrivacy*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:88px">ML team capacity</span><input type="range" id="bb-tm" min="0.0" max="1.0" step="0.05" value="'+teamML+'" oninput="refresh(\'buildbuy\')"><span class="sv">'+(teamML*100).toFixed(0)+'%</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    options.map(function(o,i){
+      var y=startY+i*(barH+gap);
+      var isBest=i===bestIdx;
+      var scoreW=(bw*scores[i]).toFixed(1);
+      var costW=(bw*o.cost).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+15)+'" font-size="10" fill="'+(isBest?o.col:'var(--color-text-secondary)')+'" font-weight="'+(isBest?500:400)+'">'+(isBest?'* ':' ')+o.name+'</text>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+scoreW+'" height="'+barH+'" rx="3" fill="'+o.col+'" opacity="'+(isBest?0.85:0.45)+'"/>'+
+      '<rect x="'+(SP+180+bw+8)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+180+bw+8)+'" y="'+y+'" width="'+costW+'" height="'+barH+'" rx="3" fill="'+o.col+'" opacity="0.35"/>'+
+      '<text x="'+(SP+184+parseFloat(scoreW))+'" y="'+(y+15)+'" font-size="8" fill="'+o.col+'">fit: '+(scores[i]*100).toFixed(0)+'%</text>'+
+      '<text x="'+(SP+180+bw+12+parseFloat(costW))+'" y="'+(y+15)+'" font-size="8" fill="'+o.col+'">cost: '+(o.cost*100).toFixed(0)+'%</text>';
+    }).join('')+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="9" fill="var(--color-text-tertiary)">left = fit score | right = relative cost | * = recommended given your constraints</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('recommended',options[bestIdx].name,'best fit for your customisation + privacy + team','var(--color-text-success)')+''+
+    card('time to value',options[bestIdx].time+'x baseline','relative to direct API use','')+''+
+    card('relative cost',(options[bestIdx].cost*100).toFixed(0)+'% of scratch training','operational + build cost estimate','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> BuildBuyDecision:\n    customisation_required: float   <span class="cm"># 0=commodity, 1=highly bespoke</span>\n    data_privacy_level: float       <span class="cm"># 0=public ok, 1=must stay on-prem</span>\n    latency_slo_ms: int             <span class="cm"># p99 latency requirement</span>\n    monthly_requests: int           <span class="cm"># expected call volume</span>\n    ml_team_size: int               <span class="cm"># engineers available</span>\n\n    <span class="kw">def</span> recommend(self) -> str:\n        <span class="cm"># Privacy gate: must be on-prem</span>\n        <span class="kw">if</span> self.data_privacy_level > <span class="st">0.8</span>:\n            <span class="kw">if</span> self.ml_team_size < <span class="st">3</span>:\n                <span class="kw">return</span> <span class="st">"fine-tune-self-hosted (use managed service, not scratch)"</span>\n            <span class="kw">return</span> <span class="st">"self-hosted-open-source"</span>\n        <span class="cm"># Volume gate: API cost at scale</span>\n        api_monthly = self.monthly_requests * <span class="st">0.01</span>  <span class="cm"># rough $0.01/call</span>\n        <span class="kw">if</span> api_monthly > <span class="st">50000</span> <span class="kw">and</span> self.customisation_required < <span class="st">0.4</span>:\n            <span class="kw">return</span> <span class="st">"fine-tune-smaller-model (cheaper at volume)"</span>\n        <span class="cm"># Low customisation: just use an API</span>\n        <span class="kw">if</span> self.customisation_required < <span class="st">0.5</span>:\n            <span class="kw">return</span> <span class="st">"api-with-prompt-engineering"</span>\n        <span class="cm"># High customisation with team capacity</span>\n        <span class="kw">if</span> self.ml_team_size >= <span class="st">5</span>:\n            <span class="kw">return</span> <span class="st">"fine-tune-then-reassess"</span>\n        <span class="kw">return</span> <span class="st">"api-with-rag-and-fine-tuning"</span>',
+  insight:'The build-vs-buy decision that teams most frequently get wrong is choosing to train from scratch when fine-tuning would suffice, because training from scratch feels more impressive or gives more perceived control. In practice, fine-tuning a 7-13B open-source model on domain-specific data achieves 85-95% of the performance of a purpose-trained model at 5-10% of the compute cost and 20% of the engineering time. The threshold where training from scratch is genuinely justified: your task requires capabilities that do not exist in any pre-trained model (rare), you need a specific architecture that foundation models do not use, or you need to train on data that cannot be shared with any external service and no suitable open-source model exists. API-first is almost always the right starting point, even if you plan to eventually self-host.',
+  prompt:'How do I build a quantitative build-vs-buy framework for my organisation that includes total cost of ownership, not just API fees, when comparing API use to self-hosting?'
+},
+
+roi:{
+  title:'ROI framing -- connecting model metrics to business outcomes',
+  tagline:'A model with 92% accuracy means nothing to a CFO. The architect\'s job is to translate technical metrics into business value: reduced headcount, faster resolution time, higher conversion, lower error cost. ROI framing is not dishonest spin -- it is the discipline of connecting your work to the outcomes the organisation actually cares about. Without it, technically excellent projects get cancelled and mediocre ones get funded based on whoever tells the better story.',
+  tags:['teal','amber','purple'],tn:['ROI','business value','framing'],
+  viz:function(){
+    var H=SH+20;
+    var accuracy=parseFloat(document.getElementById('roi-ac')?document.getElementById('roi-ac').value:0.88);
+    var volume=parseInt(document.getElementById('roi-vo')?document.getElementById('roi-vo').value:10000);
+    var costPerError=parseFloat(document.getElementById('roi-ce')?document.getElementById('roi-ce').value:25);
+    var baselineAcc=0.60;
+    var currentErrors=Math.round(volume*(1-baselineAcc));
+    var newErrors=Math.round(volume*(1-accuracy));
+    var errorsAvoided=currentErrors-newErrors;
+    var annualSaving=errorsAvoided*12*costPerError;
+    var buildCost=150000;
+    var opsCostPerYear=30000;
+    var yearROI=(annualSaving-opsCostPerYear)/buildCost;
+    var breakEvenMonths=buildCost/Math.max(1,(annualSaving-opsCostPerYear)/12);
+    var months=ls(0,24,25);
+    var pathCost=makePath(months,months.map(function(m){return buildCost+opsCostPerYear*m/12;}),0,24,0,Math.max(annualSaving*2,buildCost*2),H);
+    var pathRev=makePath(months,months.map(function(m){return annualSaving*m/12;}),0,24,0,Math.max(annualSaving*2,buildCost*2),H);
+    return '<div class="sr"><span style="width:88px">model accuracy</span><input type="range" id="roi-ac" min="0.60" max="0.99" step="0.01" value="'+accuracy+'" oninput="refresh(\'roi\')"><span class="sv">'+(accuracy*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:88px">monthly volume</span><input type="range" id="roi-vo" min="100" max="100000" step="100" value="'+volume+'" oninput="refresh(\'roi\')"><span class="sv">'+fmtN(volume)+'/mo</span></div>'+
+    '<div class="sr"><span style="width:88px">cost per error ($)</span><input type="range" id="roi-ce" min="1" max="500" step="1" value="'+costPerError+'" oninput="refresh(\'roi\')"><span class="sv">$'+costPerError+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(0,24,[0,6,12,18,24],H,function(v){return 'mo '+v;})+
+    '<path d="'+pathCost+'" fill="none" stroke="#E24B4A" stroke-width="2"/>'+
+    '<path d="'+pathRev+'" fill="none" stroke="#1D9E75" stroke-width="2"/>'+
+    (breakEvenMonths<=24?'<line x1="'+lx(breakEvenMonths,0,24).toFixed(1)+'" y1="'+SP+'" x2="'+lx(breakEvenMonths,0,24).toFixed(1)+'" y2="'+(H-SP)+'" stroke="#EF9F27" stroke-width="1.5" stroke-dasharray="3 2"/><text x="'+(lx(breakEvenMonths,0,24)+4).toFixed(1)+'" y="'+(SP+14)+'" font-size="9" fill="#EF9F27">breakeven mo '+breakEvenMonths.toFixed(1)+'</text>':'')+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="#E24B4A">cumulative cost</text>'+
+    '<text x="'+(SW-SP)+'" y="32" text-anchor="end" font-size="11" fill="#1D9E75">cumulative saving</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('annual saving','$'+Math.round(annualSaving).toLocaleString(),errorsAvoided+' errors/mo avoided x $'+costPerError,annualSaving>buildCost?'var(--color-text-success)':'var(--color-text-warning)')+''+
+    card('year-1 ROI',(yearROI*100).toFixed(0)+'%','(saving - ops cost) / build cost',yearROI>0.5?'var(--color-text-success)':'var(--color-text-warning)')+''+
+    card('breakeven',breakEvenMonths<=24?breakEvenMonths.toFixed(1)+' months':'24+ months','time to recover build cost',breakEvenMonths<=12?'var(--color-text-success)':breakEvenMonths<=24?'var(--color-text-warning)':'var(--color-text-danger)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> ROIModel:\n    baseline_accuracy: float    <span class="cm"># current human/rule-based performance</span>\n    model_accuracy: float       <span class="cm"># target ML performance</span>\n    monthly_volume: int         <span class="cm"># decisions per month</span>\n    cost_per_error_usd: float   <span class="cm"># dollar cost of one wrong decision</span>\n    build_cost_usd: float       <span class="cm"># one-time engineering investment</span>\n    monthly_ops_cost_usd: float <span class="cm"># infra + maintenance per month</span>\n\n    <span class="kw">def</span> annual_saving(self) -> float:\n        errors_before = self.monthly_volume * (1 - self.baseline_accuracy)\n        errors_after  = self.monthly_volume * (1 - self.model_accuracy)\n        avoided_per_month = errors_before - errors_after\n        <span class="kw">return</span> avoided_per_month * 12 * self.cost_per_error_usd\n\n    <span class="kw">def</span> breakeven_months(self) -> float:\n        monthly_net = self.annual_saving()/12 - self.monthly_ops_cost_usd\n        <span class="kw">if</span> monthly_net <= <span class="st">0</span>: <span class="kw">return</span> float(<span class="st">"inf"</span>)\n        <span class="kw">return</span> self.build_cost_usd / monthly_net\n\n    <span class="kw">def</span> year1_roi(self) -> float:\n        net_annual = self.annual_saving() - self.monthly_ops_cost_usd * <span class="st">12</span>\n        <span class="kw">return</span> net_annual / self.build_cost_usd',
+  insight:'The ROI calculation that gets AI projects funded is not the one that shows the highest number -- it is the one that is most conservative and still positive. Stakeholders have been burned by optimistic AI projections before. The credible version: use your baseline accuracy (existing system), not a theoretical human ceiling. Use the lower bound of your accuracy confidence interval, not the point estimate. Model only direct cost savings, not revenue upside. Show the breakeven timeline prominently. A project that breaks even in 8 months with conservative assumptions is far more compelling than one that shows 500% ROI based on optimistic assumptions that nobody believes. Conservative ROI that comes true builds the credibility that gets the next project funded.',
+  prompt:'How do I build a credible, defensible ROI model for an AI project that executives will trust, including sensitivity analysis on the key assumptions?'
+},
+
+metrics:{
+  title:'Success metrics -- defining what good looks like before you build',
+  tagline:'Success metrics must be defined before development begins, not after. Defining them after creates unconscious bias toward metrics the model already performs well on. The metric hierarchy runs from business metrics (revenue, cost, satisfaction) through proxy metrics (accuracy, F1, latency) to diagnostic metrics (confusion matrix, calibration, slice performance). A model can improve proxy metrics while degrading business metrics -- the connection between them must be validated, not assumed.',
+  tags:['blue','green','purple'],tn:['metrics','success criteria','evaluation'],
+  viz:function(){
+    var H=SH+20;
+    var proxyImprovement=parseFloat(document.getElementById('met-pi')?document.getElementById('met-pi').value:0.05);
+    var correlationStrength=parseFloat(document.getElementById('met-cs')?document.getElementById('met-cs').value:0.70);
+    var seed=44;
+    var rv=rng(seed,100);
+    var proxyScores=rv.map(function(v){return 0.7+v*0.25;});
+    var bizMetrics=proxyScores.map(function(p,i){
+      var noise=(rv[(i+50)%100]-0.5)*(1-correlationStrength)*0.4;
+      return Math.max(0,Math.min(1,p*correlationStrength+0.3*(1-correlationStrength)+noise));
+    });
+    var bins=20;
+    var mn=0.65,mx=1.0;
+    var bw2=(mx-mn)/bins;
+    var proxyCounts=Array(bins).fill(0);
+    var bizCounts=Array(bins).fill(0);
+    proxyScores.forEach(function(v){var b=Math.min(bins-1,Math.floor((v-mn)/bw2));proxyCounts[b]++;});
+    bizMetrics.forEach(function(v){var b=Math.min(bins-1,Math.floor((v-mn)/bw2));bizCounts[b]++;});
+    var maxC=Math.max.apply(null,proxyCounts.concat(bizCounts))*1.1;
+    var barW=(SW-2*SP)/bins-1;
+    var correlation=correlationStrength;
+    var metrics=[
+      {level:'Business',examples:'revenue uplift, cost reduction, NPS',col:'#534AB7'},
+      {level:'Proxy',examples:'accuracy, F1, NDCG, BLEU',col:'#1D9E75'},
+      {level:'Diagnostic',examples:'per-slice performance, calibration, latency p99',col:'#EF9F27'},
+    ];
+    return '<div class="sr"><span style="width:96px">proxy improvement</span><input type="range" id="met-pi" min="0.01" max="0.20" step="0.01" value="'+proxyImprovement+'" oninput="refresh(\'metrics\')"><span class="sv">+'+( proxyImprovement*100).toFixed(0)+'pp</span></div>'+
+    '<div class="sr"><span style="width:96px">proxy-biz correlation</span><input type="range" id="met-cs" min="0.1" max="1.0" step="0.05" value="'+correlationStrength+'" oninput="refresh(\'metrics\')"><span class="sv">'+(correlationStrength*100).toFixed(0)+'%</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    axisX(mn,mx,[0.70,0.80,0.90,1.0],H,function(v){return (v*100).toFixed(0)+'%';})+
+    proxyCounts.map(function(c,i){
+      var x=SP+i*(barW+1);
+      var bh=(H-SP-20)*(c/maxC);
+      return '<rect x="'+x+'" y="'+(H-SP-20-bh)+'" width="'+(barW/2)+'" height="'+bh+'" rx="1" fill="#1D9E75" opacity="0.6"/>';
+    }).join('')+
+    bizCounts.map(function(c,i){
+      var x=SP+i*(barW+1)+barW/2;
+      var bh=(H-SP-20)*(c/maxC);
+      return '<rect x="'+x+'" y="'+(H-SP-20-bh)+'" width="'+(barW/2)+'" height="'+bh+'" rx="1" fill="#534AB7" opacity="0.65"/>';
+    }).join('')+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="10" fill="#1D9E75">proxy metric (green)</text>'+
+    '<text x="'+(SW-SP)+'" y="30" text-anchor="end" font-size="10" fill="#534AB7">business metric (purple)</text>'+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="10" fill="var(--color-text-tertiary)">proxy-business correlation: '+(correlation*100).toFixed(0)+'% | '+(correlation<0.6?'WEAK -- proxy improvements may not translate':'correlation is strong enough to use proxy as leading indicator')+'</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('proxy-biz correlation',(correlation*100).toFixed(0)+'%','must be validated, not assumed',correlation>0.7?'var(--color-text-success)':'var(--color-text-danger)')+''+
+    card('business impact of +'+( proxyImprovement*100).toFixed(0)+'pp proxy','+'+(proxyImprovement*correlation*100).toFixed(1)+'pp business','scaled by correlation strength','')+''+
+    card('metric type hierarchy','business > proxy > diagnostic','define business metric first, proxy second','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field\n<span class="kw">from</span> typing <span class="kw">import</span> Callable\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> SuccessMetric:\n    name: str\n    type: str                  <span class="cm"># "business" | "proxy" | "diagnostic"</span>\n    current_value: float\n    target_value: float\n    measurement_fn: Callable   <span class="cm"># how to compute this metric</span>\n    minimum_acceptable: float  <span class="cm"># below this = do not ship</span>\n    notes: str = <span class="st">""</span>\n\n<span class="cm"># Define metrics before development -- not after</span>\nmetrics = [\n    SuccessMetric(\n        name=<span class="st">"ticket_resolution_time_p50"</span>,\n        type=<span class="st">"business"</span>,\n        current_value=<span class="st">240</span>,   <span class="cm"># minutes</span>\n        target_value=<span class="st">45</span>,\n        measurement_fn=compute_resolution_p50,\n        minimum_acceptable=<span class="st">120</span>,\n    ),\n    SuccessMetric(\n        name=<span class="st">"routing_accuracy"</span>,\n        type=<span class="st">"proxy"</span>,\n        current_value=<span class="st">0.61</span>,\n        target_value=<span class="st">0.88</span>,\n        measurement_fn=compute_accuracy,\n        minimum_acceptable=<span class="st">0.80</span>,\n    ),\n]\n\n<span class="cm"># Validate proxy-business correlation before committing to proxy</span>\n<span class="kw">def</span> validate_proxy_correlation(proxy_scores, business_outcomes) -> float:\n    <span class="kw">from</span> scipy.stats <span class="kw">import</span> pearsonr\n    r, p = pearsonr(proxy_scores, business_outcomes)\n    <span class="kw">assert</span> p < <span class="st">0.05</span>, <span class="st">"Proxy not significantly correlated with business metric"</span>\n    <span class="kw">assert</span> abs(r) > <span class="st">0.60</span>, <span class="st">"Proxy correlation too weak to use as leading indicator"</span>\n    <span class="kw">return</span> r',
+  insight:'The most dangerous metric choice is optimising a proxy that is not actually correlated with the business outcome. A recommendation model with 5% NDCG improvement might have zero impact on revenue if users do not notice the ordering change, or it might reduce revenue if the higher-ranked items have lower margin. The correlation between proxy and business metrics must be measured empirically on historical data before a proxy is used as the optimisation target. If you cannot measure that correlation because the business metric is hard to compute, that is itself a scoping problem -- you need a measurable business metric before you can validly claim that your proxy improvements matter.',
+  prompt:'How do I empirically validate that my chosen proxy metric is genuinely correlated with the business outcome I care about, and what do I do when the correlation is weak?'
+},
+
+data:{
+  title:'Data readiness -- assessing whether your data can support the project',
+  tagline:'Data readiness is the most common project-killer that is never checked upfront. Teams spend three months building a model architecture and then discover the labels are too noisy, the volume is insufficient, the features are not available at serving time, or the data distribution has shifted so much from training to production that the model is useless. A data readiness assessment takes two days and prevents months of wasted work.',
+  tags:['amber','teal','blue'],tn:['data readiness','scoping','feasibility'],
+  viz:function(){
+    var H=SH+20;
+    var volume=parseFloat(document.getElementById('dr-vol')?document.getElementById('dr-vol').value:0.7);
+    var labelQuality=parseFloat(document.getElementById('dr-lq')?document.getElementById('dr-lq').value:0.80);
+    var featureAvailability=parseFloat(document.getElementById('dr-fa')?document.getElementById('dr-fa').value:0.85);
+    var recency=parseFloat(document.getElementById('dr-rc')?document.getElementById('dr-rc').value:0.75);
+    var dimensions=[
+      {name:'volume',val:volume,threshold:0.60,desc:'enough labelled examples',col:'#7F77DD'},
+      {name:'label quality',val:labelQuality,threshold:0.75,desc:'inter-annotator agreement',col:'#1D9E75'},
+      {name:'feature availability',val:featureAvailability,threshold:0.80,desc:'features exist at serve time',col:'#EF9F27'},
+      {name:'recency',val:recency,threshold:0.70,desc:'data reflects current distribution',col:'#D85A30'},
+    ];
+    var ready=dimensions.every(function(d){return d.val>=d.threshold;});
+    var barH=24,gap=9,startY=12;
+    var bw=SW-2*SP-170;
+    return '<div class="sr"><span style="width:88px">volume score</span><input type="range" id="dr-vol" min="0.1" max="1.0" step="0.05" value="'+volume+'" oninput="refresh(\'data\')"><span class="sv">'+(volume*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:88px">label quality</span><input type="range" id="dr-lq" min="0.1" max="1.0" step="0.05" value="'+labelQuality+'" oninput="refresh(\'data\')"><span class="sv">'+(labelQuality*100).toFixed(0)+'%</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    dimensions.map(function(d,i){
+      var y=startY+i*(barH+gap);
+      var ok=d.val>=d.threshold;
+      var fw=(bw*d.val).toFixed(1);
+      var tw=(bw*d.threshold).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+16)+'" font-size="10" fill="'+(ok?'var(--color-text-secondary)':'var(--color-text-danger)')+'" font-weight="'+(ok?400:500)+'">'+(ok?'check ':'fail ')+d.name+'</text>'+
+      '<rect x="'+(SP+170)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>'+
+      '<rect x="'+(SP+170)+'" y="'+y+'" width="'+fw+'" height="'+barH+'" rx="4" fill="'+(ok?d.col:'#E24B4A')+'" opacity="'+(ok?0.7:0.85)+'"/>'+
+      '<line x1="'+(SP+170+parseFloat(tw)).toFixed(1)+'" y1="'+(y-2)+'" x2="'+(SP+170+parseFloat(tw)).toFixed(1)+'" y2="'+(y+barH+2)+'" stroke="var(--color-text-tertiary)" stroke-width="1.5" stroke-dasharray="3 2"/>'+
+      '<text x="'+(SP+174+parseFloat(fw))+'" y="'+(y+16)+'" font-size="9" fill="'+(ok?d.col:'#E24B4A')+'">'+(d.val*100).toFixed(0)+'% | min '+(d.threshold*100).toFixed(0)+'%</text>';
+    }).join('')+
+    '<text x="'+(SW/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="11" fill="'+(ready?'#1D9E75':'#E24B4A')+'" font-weight="500">'+(ready?'DATA READY -- proceed to development':'DATA NOT READY -- resolve failing dimensions first')+'</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('dimensions passing',dimensions.filter(function(d){return d.val>=d.threshold;}).length+' / '+dimensions.length,'all four required',ready?'var(--color-text-success)':'var(--color-text-danger)')+''+
+    card('biggest gap',dimensions.sort(function(a,b){return (a.val-a.threshold)-(b.val-b.threshold);})[0].name,'furthest below threshold','var(--color-text-warning)')+''+
+    card('time to fix',ready?'none needed':'2-8 weeks','typical remediation timeline','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> pandas <span class="kw">as</span> pd\n<span class="kw">import</span> numpy <span class="kw">as</span> np\n\n<span class="kw">def</span> data_readiness_report(df: pd.DataFrame, label_col: str,\n                           feature_cols: list, serve_features: list) -> dict:\n    issues = []\n    <span class="cm"># 1. Volume check</span>\n    <span class="kw">if</span> len(df) < <span class="st">1000</span>:\n        issues.append(<span class="st">"Volume: only "</span>+str(len(df))+<span class="st">" labelled examples (need 1000+)"</span>)\n\n    <span class="cm"># 2. Label quality: check for noise via confidence proxy</span>\n    label_entropy = -(df[label_col].value_counts(normalize=<span class="st">True</span>)\n                      .apply(<span class="st">lambda</span> p: p * np.log2(p+<span class="st">1e-9</span>)).sum())\n    <span class="kw">if</span> label_entropy > <span class="st">0.95</span>:\n        issues.append(<span class="st">"Labels: near-uniform distribution -- possible label noise"</span>)\n\n    <span class="cm"># 3. Feature availability at serve time -- most common scoping failure</span>\n    missing_at_serve = set(feature_cols) - set(serve_features)\n    <span class="kw">if</span> missing_at_serve:\n        issues.append(<span class="st">"Features not available at serve time: "</span>+str(missing_at_serve))\n\n    <span class="cm"># 4. Recency: are recent examples representative?</span>\n    <span class="kw">if</span> <span class="st">"timestamp"</span> <span class="kw">in</span> df.columns:\n        recent_pct = (df[<span class="st">"timestamp"</span>] > pd.Timestamp.now() - pd.Timedelta(<span class="st">"180d"</span>)).mean()\n        <span class="kw">if</span> recent_pct < <span class="st">0.3</span>:\n            issues.append(<span class="st">"Recency: only "</span>+str(int(recent_pct*100))+<span class="st">"% of data is from last 6 months"</span>)\n\n    <span class="kw">return</span> {<span class="st">"ready"</span>: len(issues)==<span class="st">0</span>, <span class="st">"issues"</span>: issues}',
+  insight:'Feature availability at serving time is the data readiness failure that kills the most projects after development is already complete. The scenario: the model is trained on features including credit score, account balance, and previous transaction history. It achieves 91% accuracy. Then someone checks whether those features are available in the real-time serving path -- and discovers that account balance is only updated nightly, credit score requires a separate API call that adds 200ms to latency, and previous transaction history requires a join that is too slow for real-time use. The model architecture must be redesigned from scratch. The check takes 30 minutes during scoping. Skipping it costs three months of rework.',
+  prompt:'How do I run a systematic feature availability audit that maps every training feature to its serving-time latency and availability, and identifies which features cannot be used?'
+},
+
+risk:{
+  title:'Risk assessment -- what can go wrong and how bad is it',
+  tagline:'Every AI project carries risk across four dimensions: technical (can we achieve the required performance?), data (is the data good enough?), adoption (will users actually use it?), and consequence (what happens when the model is wrong?). Senior architects assess all four before committing. The consequence dimension is most frequently underestimated: a model that is wrong 5% of the time on a low-stakes task is fine; the same model on a medical diagnosis or loan approval is dangerous.',
+  tags:['coral','amber','purple'],tn:['risk','architecture','scoping'],
+  viz:function(){
+    var H=SH+30;
+    var techRisk=parseFloat(document.getElementById('risk-tr')?document.getElementById('risk-tr').value:0.35);
+    var dataRisk=parseFloat(document.getElementById('risk-dr')?document.getElementById('risk-dr').value:0.40);
+    var adoptRisk=parseFloat(document.getElementById('risk-ar')?document.getElementById('risk-ar').value:0.25);
+    var conseqRisk=parseFloat(document.getElementById('risk-cr')?document.getElementById('risk-cr').value:0.60);
+    var risks=[
+      {name:'technical',val:techRisk,desc:'performance gap from target',col:'#7F77DD'},
+      {name:'data',val:dataRisk,desc:'quality, volume, availability',col:'#EF9F27'},
+      {name:'adoption',val:adoptRisk,desc:'user trust and workflow fit',col:'#1D9E75'},
+      {name:'consequence',val:conseqRisk,desc:'harm when model is wrong',col:'#E24B4A'},
+    ];
+    var overallRisk=risks.reduce(function(a,r){return a+r.val;},0)/risks.length;
+    var maxRisk=Math.max.apply(null,risks.map(function(r){return r.val;}));
+    var cx=SW/2,cy=H/2-10,r=65;
+    var angles=risks.map(function(_,i){return (-Math.PI/2)+(2*Math.PI*i/risks.length);});
+    var points=risks.map(function(r2,i){
+      return [cx+r2.val*r*Math.cos(angles[i]),cy+r2.val*r*Math.sin(angles[i])];
+    });
+    var axes=risks.map(function(_,i){
+      return [cx+r*Math.cos(angles[i]),cy+r*Math.sin(angles[i])];
+    });
+    var polygon='M'+points.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join('L')+'Z';
+    var riskLevel=overallRisk<0.3?'low':overallRisk<0.5?'medium':overallRisk<0.7?'high':'critical';
+    var riskColor=overallRisk<0.3?'#1D9E75':overallRisk<0.5?'#EF9F27':overallRisk<0.7?'#E24B4A':'#A32D2D';
+    return '<div class="sr"><span style="width:80px">technical risk</span><input type="range" id="risk-tr" min="0.0" max="1.0" step="0.05" value="'+techRisk+'" oninput="refresh(\'risk\')"><span class="sv">'+(techRisk*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:80px">data risk</span><input type="range" id="risk-dr" min="0.0" max="1.0" step="0.05" value="'+dataRisk+'" oninput="refresh(\'risk\')"><span class="sv">'+(dataRisk*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:80px">adoption risk</span><input type="range" id="risk-ar" min="0.0" max="1.0" step="0.05" value="'+adoptRisk+'" oninput="refresh(\'risk\')"><span class="sv">'+(adoptRisk*100).toFixed(0)+'%</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    [0.25,0.5,0.75,1.0].map(function(scale){
+      var pts=angles.map(function(a){return (cx+scale*r*Math.cos(a)).toFixed(1)+','+(cy+scale*r*Math.sin(a)).toFixed(1);});
+      return '<polygon points="'+pts.join(' ')+'" fill="none" stroke="var(--color-border-tertiary)" stroke-width="0.5"/>';
+    }).join('')+
+    axes.map(function(ax){return '<line x1="'+cx+'" y1="'+cy+'" x2="'+ax[0].toFixed(1)+'" y2="'+ax[1].toFixed(1)+'" stroke="var(--color-border-tertiary)" stroke-width="0.5"/>';}).join('')+
+    '<polygon points="'+points.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'" fill="'+riskColor+'" fill-opacity="0.25" stroke="'+riskColor+'" stroke-width="2"/>'+
+    risks.map(function(r2,i){
+      var labelX=(cx+(r+20)*Math.cos(angles[i])).toFixed(1);
+      var labelY=(cy+(r+20)*Math.sin(angles[i])+4).toFixed(1);
+      return '<text x="'+labelX+'" y="'+labelY+'" text-anchor="middle" font-size="10" fill="'+r2.col+'">'+r2.name+' '+(r2.val*100).toFixed(0)+'%</text>';
+    }).join('')+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="'+riskColor+'">overall risk: '+riskLevel+' ('+(overallRisk*100).toFixed(0)+'%)</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('overall risk',riskLevel+' ('+(overallRisk*100).toFixed(0)+'%)','average across all four dimensions',riskColor)+''+
+    card('highest risk dimension',risks.sort(function(a,b){return b.val-a.val;})[0].name,(risks[0].val*100).toFixed(0)+'% -- address this first','var(--color-text-danger)')+''+
+    card('mitigation priority',conseqRisk>0.6?'add human review gate':techRisk>0.5?'run technical spike':'proceed with monitoring',conseqRisk>0.6?'high consequence = human-in-loop':'standard mitigation applies','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field\n<span class="kw">from</span> typing <span class="kw">import</span> Literal\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> RiskAssessment:\n    project: str\n    technical_risk: float      <span class="cm"># 0=trivial, 1=never been done</span>\n    data_risk: float           <span class="cm"># 0=clean abundant data, 1=no data</span>\n    adoption_risk: float       <span class="cm"># 0=users asking for it, 1=nobody wants it</span>\n    consequence_risk: float    <span class="cm"># 0=cosmetic errors ok, 1=safety-critical</span>\n    mitigations: list = field(default_factory=list)\n\n    <span class="kw">def</span> overall_risk(self) -> float:\n        <span class="kw">return</span> (self.technical_risk + self.data_risk +\n                self.adoption_risk + self.consequence_risk) / <span class="st">4</span>\n\n    <span class="kw">def</span> recommended_controls(self) -> list:\n        controls = []\n        <span class="kw">if</span> self.consequence_risk > <span class="st">0.6</span>:\n            controls.append(<span class="st">"human-in-the-loop review for all model decisions"</span>)\n            controls.append(<span class="st">"confidence threshold with fallback to human"</span>)\n        <span class="kw">if</span> self.technical_risk > <span class="st">0.5</span>:\n            controls.append(<span class="st">"2-week technical spike before committing to timeline"</span>)\n        <span class="kw">if</span> self.data_risk > <span class="st">0.5</span>:\n            controls.append(<span class="st">"data readiness assessment before architecture design"</span>)\n        <span class="kw">if</span> self.adoption_risk > <span class="st">0.5</span>:\n            controls.append(<span class="st">"user research and prototype validation before build"</span>)\n        <span class="kw">return</span> controls',
+  insight:'Consequence risk is systematically underestimated in AI scoping because engineers focus on what the system does when it works correctly. The right framing is: what is the worst realistic outcome when the model is wrong, and how often will it be wrong? A fraud detection model that is wrong 3% of the time blocks 3% of legitimate transactions -- at 1M transactions per month that is 30,000 frustrated customers per month. A medical triage model that is wrong 3% of the time might delay care for patients who need it urgently. The consequence analysis must happen during scoping, not after deployment. High-consequence applications require human review gates, confidence thresholds with graceful fallbacks, and explicit rollback plans -- all of which must be designed into the architecture from the start.',
+  prompt:'How do I conduct a consequence risk analysis for an AI system that identifies the worst-case failure modes and designs appropriate safeguards before development begins?'
+},
+
+stakeholder:{
+  title:'Stakeholder alignment -- getting everyone to agree on success',
+  tagline:'The most technically excellent AI project fails if stakeholders disagree on what success means. The product manager wants user engagement. The CFO wants cost reduction. The legal team wants explainability. Engineering wants clean abstractions. Operations wants low maintenance burden. Alignment means surfacing these different definitions of success before development, negotiating explicit trade-offs, and writing them down in a scoping document that all parties have signed off on. Misalignment discovered in production is 10x more expensive than misalignment discovered in scoping.',
+  tags:['green','blue','purple'],tn:['stakeholders','alignment','strategy'],
+  viz:function(){
+    var H=SH+30;
+    var stakeholders=[
+      {name:'Product',priority:'user engagement',weight:0.30,aligned:true,col:'#7F77DD'},
+      {name:'Finance',priority:'cost reduction',weight:0.25,aligned:true,col:'#1D9E75'},
+      {name:'Legal',priority:'explainability',weight:0.20,aligned:false,col:'#E24B4A'},
+      {name:'Engineering',priority:'maintainability',weight:0.15,aligned:true,col:'#EF9F27'},
+      {name:'Operations',priority:'reliability',weight:0.10,aligned:false,col:'#D85A30'},
+    ];
+    var aligned=parseInt(document.getElementById('st-al')?document.getElementById('st-al').value:3);
+    var activeStakeholders=stakeholders.map(function(s,i){return Object.assign({},s,{aligned:i<aligned});});
+    var alignedWeight=activeStakeholders.filter(function(s){return s.aligned;}).reduce(function(a,s){return a+s.weight;},0);
+    var barH=20,gap=8,startY=12;
+    var bw=SW-2*SP-160;
+    return '<div class="sr"><span style="width:96px">stakeholders aligned</span><input type="range" id="st-al" min="1" max="5" step="1" value="'+aligned+'" oninput="refresh(\'stakeholder\')"><span class="sv">'+aligned+' of 5</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    activeStakeholders.map(function(s,i){
+      var y=startY+i*(barH+gap);
+      var ww=(bw*s.weight*3).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+14)+'" font-size="10" fill="'+(s.aligned?s.col:'var(--color-text-danger)')+'" font-weight="500">'+(s.aligned?'yes ':'no ')+s.name+'</text>'+
+      '<text x="'+(SP+68)+'" y="'+(y+14)+'" font-size="9" fill="var(--color-text-secondary)">wants: '+s.priority+'</text>'+
+      '<rect x="'+(SP+162)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+162)+'" y="'+y+'" width="'+ww+'" height="'+barH+'" rx="3" fill="'+(s.aligned?s.col:'#E24B4A')+'" opacity="'+(s.aligned?0.75:0.55)+'"/>'+
+      '<text x="'+(SP+166+parseFloat(ww))+'" y="'+(y+14)+'" font-size="9" fill="'+(s.aligned?s.col:'#E24B4A')+'">'+( s.weight*100).toFixed(0)+'% influence'+(s.aligned?'':' -- BLOCKER')+'</text>';
+    }).join('')+
+    '<text x="'+(SW/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="10" fill="'+(alignedWeight>0.7?'#1D9E75':'#E24B4A')+'">'+(alignedWeight*100).toFixed(0)+'% influence aligned | '+(alignedWeight>0.7?'sufficient to proceed':'risk of project block or scope change')+'</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('aligned influence',(alignedWeight*100).toFixed(0)+'%','of total stakeholder weight aligned',alignedWeight>0.7?'var(--color-text-success)':'var(--color-text-danger)')+''+
+    card('blockers',activeStakeholders.filter(function(s){return !s.aligned;}).map(function(s){return s.name;}).join(', ')||'none','unaligned stakeholders can kill project mid-build',activeStakeholders.some(function(s){return !s.aligned;})?'var(--color-text-danger)':'var(--color-text-success)')+''+
+    card('recommended action',alignedWeight>0.7?'proceed to build':'resolve blockers first',alignedWeight>0.7?'document agreed success criteria':'schedule alignment sessions','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> ScopingDocument:\n    project_name: str\n    problem_statement: str     <span class="cm"># one sentence -- what decision does this enable?</span>\n    success_metrics: list      <span class="cm"># business + proxy metrics with targets</span>\n    out_of_scope: list         <span class="cm"># explicit -- prevents scope creep</span>\n    dependencies: list         <span class="cm"># data, systems, teams required</span>\n    risks: list                <span class="cm"># top 3 risks + mitigations</span>\n    timeline_weeks: int\n    sign_offs: dict = field(default_factory=dict)  <span class="cm"># role -> name</span>\n\n    required_sign_offs = [<span class="st">"product"</span>, <span class="st">"engineering"</span>, <span class="st">"legal"</span>, <span class="st">"finance"</span>]\n\n    <span class="kw">def</span> is_approved(self) -> bool:\n        <span class="kw">return</span> all(role <span class="kw">in</span> self.sign_offs <span class="kw">for</span> role <span class="kw">in</span> self.required_sign_offs)\n\n    <span class="kw">def</span> missing_sign_offs(self) -> list:\n        <span class="kw">return</span> [r <span class="kw">for</span> r <span class="kw">in</span> self.required_sign_offs <span class="kw">if</span> r <span class="kw">not in</span> self.sign_offs]\n\n<span class="cm"># The scoping document is not bureaucracy -- it is the shared contract</span>\n<span class="cm"># that prevents "I thought we were building X" six months later</span>',
+  insight:'The out-of-scope section of a scoping document is as important as the in-scope section, and it is almost always omitted. Stakeholders will naturally expand scope once development begins -- every demo creates new feature requests. Without a written out-of-scope list, these expansions happen one small step at a time and the project ends up 3x larger than planned with half the original requirements still unmet. The out-of-scope section also surfaces hidden assumptions: what one stakeholder considers obviously in-scope is obviously out-of-scope to another. The discipline of writing it down forces that conversation to happen during scoping rather than six weeks into development when reversing decisions is expensive.',
+  prompt:'How do I run an effective stakeholder alignment workshop that surfaces hidden assumptions, negotiates trade-offs explicitly, and produces a scoping document everyone will actually honour?'
+}
+
+};
+
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  if(!silent){
+    document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active');});
+    if(btn) btn.classList.add('active');
+  }
+  var c=C[key];
+  var tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  var tagsHtml=c.tags.map(function(t,i){return '<span class="tag '+tm[t]+'">'+c.tn[i]+'</span>';}).join('');
+  document.getElementById('content').innerHTML=
+    '<div class="ctitle">'+c.title+'</div>'+
+    '<div style="margin:6px 0 14px">'+tagsHtml+'</div>'+
+    '<div class="ctag">'+c.tagline+'</div>'+
+    c.viz()+
+    '<div class="twocol">'+
+      '<div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>'+c.code+'</pre></div>'+
+      '<div>'+
+        '<div class="clabel" style="margin-bottom:8px">Architect insight</div>'+
+        '<div class="insight">'+c.insight+'</div>'+
+        '<button class="ask-btn" onclick="sendPrompt(\''+c.prompt.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')">Ask Claude: '+c.prompt.slice(0,42)+'... &#8599;</button>'+
+      '</div>'+
+    '</div>';
+}
+show('feasibility',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

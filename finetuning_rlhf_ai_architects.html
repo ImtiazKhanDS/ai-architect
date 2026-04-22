@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fine-tuning & RLHF | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Fine-tuning & RLHF</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#FBEAF0;border-color:#D4537E;color:#4B1528}
+@media(prefers-color-scheme:dark){.nb.active{background:#4B1528;border-color:#D4537E;color:#F4C0D1}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#993556}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #D4537E;padding:10px 14px;border-radius:0 8px 8px 0;background:#FBEAF0;font-size:13px;color:#4B1528;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#4B1528;color:#F4C0D1;border-color:#D4537E}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-pink{background:#FBEAF0;color:#72243E}.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-blue{background:#E6F1FB;color:#0C447C}.t-coral{background:#FAECE7;color:#712B13}
+@media(prefers-color-scheme:dark){.t-pink{background:#4B1528;color:#F4C0D1}.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-blue{background:#042C53;color:#B5D4F4}.t-coral{background:#4A1B0C;color:#F5C4B3}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive fine-tuning and RLHF for AI architects — seven topics with live visualisations and Python examples</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('sft',this)">SFT</button>
+  <button class="nb" onclick="show('lora',this)">LoRA & PEFT</button>
+  <button class="nb" onclick="show('rlhf',this)">RLHF pipeline</button>
+  <button class="nb" onclick="show('dpo',this)">DPO & alternatives</button>
+  <button class="nb" onclick="show('reward',this)">Reward hacking</button>
+  <button class="nb" onclick="show('data',this)">Data quality</button>
+  <button class="nb" onclick="show('evals',this)">Evals & regression</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+const SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function lyS(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axX(x0,x1,tks,h){h=h||SH;const b=h-SP;return`<line x1="${SP}" y1="${b}" x2="${SW-SP}" y2="${b}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`+tks.map(t=>`<text x="${lx(t,x0,x1).toFixed(1)}" y="${b+13}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">${t}</text><line x1="${lx(t,x0,x1).toFixed(1)}" y1="${b}" x2="${lx(t,x0,x1).toFixed(1)}" y2="${b+4}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`).join('');}
+function ls(a,b,n){return Array.from({length:n||200},(_,i)=>a+(b-a)*i/((n||200)-1));}
+function pthS(xs,ys,x0,x1,yMin,yMax,h){h=h||SH;return'M'+xs.map((x,i)=>lx(x,x0,x1).toFixed(1)+' '+lyS(ys[i],yMin,yMax,h).toFixed(1)).join('L');}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function softmax(a){const m=Math.max(...a);const e=a.map(x=>Math.exp(x-m));const s=e.reduce((a,b)=>a+b,0);return e.map(x=>x/s);}
+
+const C={
+
+sft:{
+  title:"Supervised Fine-Tuning — teaching the model what you want",
+  tagline:"SFT is the first and most fundamental fine-tuning step: take a pretrained model, show it (input, desired output) pairs, and continue training with cross-entropy loss only on the output tokens. It's cheap, effective, and the foundation everything else builds on.",
+  tags:['pink','pink','teal'],tn:['core','pipeline','first step'],
+  viz(){
+    const nExamples=parseInt(document.getElementById('sft-n')?.value??1000);
+    const nEpochs=parseInt(document.getElementById('sft-e')?.value??3);
+    const lr=parseFloat(document.getElementById('sft-lr')?.value??2e-5);
+    const xs=ls(0,nEpochs*nExamples/100,200);
+    let seed=42;
+    const rng=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/0xffffffff;};
+    const baseLoss=2.8,targetLoss=1.2;
+    const trainY=xs.map(x=>{
+      const progress=x/(nEpochs*nExamples/100);
+      return baseLoss+(targetLoss-baseLoss)*(1-Math.exp(-3*progress*lr/2e-5))+(rng()-0.5)*0.08;
+    });
+    const valY=xs.map((x,i)=>{
+      const progress=x/(nEpochs*nExamples/100);
+      const overfit=nExamples<500?0.15*progress:nExamples<2000?0.05*progress:0;
+      return baseLoss+(targetLoss-baseLoss)*(1-Math.exp(-2.5*progress*lr/2e-5))+overfit+(rng()-0.5)*0.06;
+    });
+    const yMin=0.8,yMax=3.2;
+    const trainPath=pthS(xs,trainY,0,nEpochs*nExamples/100,yMin,yMax);
+    const valPath=pthS(xs,valY,0,nEpochs*nExamples/100,yMin,yMax);
+    return`
+<div class="sr"><span style="width:90px">training examples</span><input type="range" id="sft-n" min="100" max="50000" step="100" value="${nExamples}" oninput="refresh('sft')"><span class="sv">${nExamples.toLocaleString()}</span></div>
+<div class="sr"><span style="width:90px">epochs</span><input type="range" id="sft-e" min="1" max="10" step="1" value="${nEpochs}" oninput="refresh('sft')"><span class="sv">${nEpochs}</span></div>
+<div class="sr"><span style="width:90px">learning rate</span><input type="range" id="sft-lr" min="1e-6" max="1e-4" step="1e-6" value="${lr}" oninput="refresh('sft')"><span class="sv">${lr.toExponential(0)}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${SH}" style="overflow:visible">
+  ${axX(0,nEpochs*nExamples/100,[0,Math.round(nEpochs*nExamples/300),Math.round(nEpochs*nExamples/150),Math.round(nEpochs*nExamples/100)])}
+  <path d="${trainPath}" fill="none" stroke="#D4537E" stroke-width="2"/>
+  <path d="${valPath}" fill="none" stroke="#D4537E" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#D4537E">train loss</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="#D4537E" opacity="0.7">val loss (dashed)</text>
+  ${nExamples<500?`<text x="${SW/2}" y="20" text-anchor="middle" font-size="11" fill="#BA7517">warning: small dataset → overfitting risk</text>`:''}
+  <text x="${SP}" y="${SH-8}" font-size="10" fill="var(--color-text-tertiary)">x-axis: training steps  |  loss computed only on output tokens (not prompt)</text>
+</svg>`;
+  },
+  code:`<span class="kw">from</span> transformers <span class="kw">import</span> AutoModelForCausalLM, AutoTokenizer, TrainingArguments
+<span class="kw">from</span> trl <span class="kw">import</span> SFTTrainer
+<span class="kw">from</span> datasets <span class="kw">import</span> load_dataset
+
+model = AutoModelForCausalLM.from_pretrained(<span class="st">"meta-llama/Meta-Llama-3-8B"</span>)
+
+<span class="cm"># SFT dataset: list of {"prompt": ..., "completion": ...}</span>
+dataset = load_dataset(<span class="st">"json"</span>, data_files=<span class="st">"sft_data.jsonl"</span>)
+
+<span class="cm"># Critical: only compute loss on completion tokens, not the prompt</span>
+<span class="cm"># TRL's SFTTrainer handles this via response_template masking</span>
+trainer = SFTTrainer(
+    model=model,
+    train_dataset=dataset[<span class="st">"train"</span>],
+    args=TrainingArguments(
+        output_dir=<span class="st">"./sft_output"</span>,
+        num_train_epochs=3,
+        per_device_train_batch_size=4,
+        gradient_accumulation_steps=8,
+        learning_rate=2e-5,          <span class="cm"># 10-100× lower than pretraining</span>
+        lr_scheduler_type=<span class="st">"cosine"</span>,
+        warmup_ratio=0.03,
+        bf16=<span class="st">True</span>,
+    ),
+)
+trainer.train()
+
+<span class="cm"># Data format for chat fine-tuning (Llama-3 chat template)</span>
+<span class="cm"># <|begin_of_text|><|user|>\nUser message<|end|>\n<|assistant|>\nResponse<|end|></span>
+<span class="cm"># Loss mask: 0 for everything before <|assistant|>, 1 after</span>`,
+  insight:"The loss masking detail — computing cross-entropy only on completion tokens, never on prompt tokens — is one of the most commonly missed SFT implementation gotchas. If you accidentally train on prompt tokens too, the model learns to predict the structure of your prompts rather than to produce good responses. Concretely: a model trained with prompt loss included will hallucinate plausible-looking prompt prefixes into its outputs, and will show artificially lower training loss (it had more tokens to be correct on) masking actual learning quality. Always verify your data collator is applying the right loss mask before running a full training job.",
+  prompt:"How do I verify that my SFT training is correctly masking loss on prompt tokens versus completion tokens?"
+},
+
+lora:{
+  title:"LoRA & PEFT — fine-tuning a fraction of the parameters",
+  tagline:"Full fine-tuning updates all parameters — expensive and prone to catastrophic forgetting. LoRA (Low-Rank Adaptation) instead injects small trainable low-rank matrices alongside frozen pretrained weights. The result: fine-tuning a 7B model with 0.1% of parameters updated, fitting on a single GPU.",
+  tags:['pink','pink','purple'],tn:['efficiency','memory','production'],
+  viz(){
+    const rank=parseInt(document.getElementById('lora-r')?.value??16);
+    const dModel=4096;
+    const fullParams=dModel*dModel;
+    const loraParams=2*dModel*rank;
+    const pct=(loraParams/fullParams*100);
+    const memFull=fullParams*4/1e6;
+    const memLora=loraParams*4/1e6;
+    const xs=ls(1,64,100);
+    const H=SH;
+    const yMax=100;
+    const pctCurve=xs.map(r=>2*dModel*r/fullParams*100);
+    const pathP=pthS(xs,pctCurve,1,64,0,yMax);
+    const qRk=rank;
+    const markerX=lx(qRk,1,64);
+    const markerY=lyS(pct,0,yMax,H);
+    return`
+<div class="sr"><span style="width:40px">rank r</span><input type="range" id="lora-r" min="1" max="64" step="1" value="${rank}" oninput="refresh('lora')"><span class="sv">r = ${rank}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(1,64,[1,8,16,32,48,64],H)}
+  <path d="${pathP}" fill="#FBEAF044" stroke="#D4537E" stroke-width="2"/>
+  <line x1="${markerX.toFixed(1)}" y1="${SP}" x2="${markerX.toFixed(1)}" y2="${H-SP}" stroke="#D4537E" stroke-width="1" stroke-dasharray="3 2"/>
+  <circle cx="${markerX.toFixed(1)}" cy="${markerY.toFixed(1)}" r="5" fill="#D4537E"/>
+  <text x="${(markerX+8).toFixed(1)}" y="${(markerY-8).toFixed(1)}" font-size="12" font-weight="500" fill="#D4537E">r=${rank}: ${pct.toFixed(2)}% of W params</text>
+  <text x="${SP}" y="18" font-size="11" fill="var(--color-text-tertiary)">trainable params = 2 × d_model × r = 2 × ${dModel} × ${rank} = ${loraParams.toLocaleString()}</text>
+  <text x="${SW-SP}" y="${H-8}" text-anchor="end" font-size="10" fill="var(--color-text-tertiary)">y-axis: % of full W matrix params  |  x-axis: LoRA rank</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">full fine-tune</div><div class="mcard-val">${memFull.toFixed(0)} MB</div><div class="mcard-sub">one 4096×4096 layer, fp32</div></div>
+  <div class="mcard"><div class="mcard-label">LoRA r=${rank}</div><div class="mcard-val">${memLora.toFixed(1)} MB</div><div class="mcard-sub">${(memFull/memLora).toFixed(0)}× smaller trainable weights</div></div>
+  <div class="mcard"><div class="mcard-label">typical rank</div><div class="mcard-val">8–64</div><div class="mcard-sub">r=8 for style, r=64 for new knowledge</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> peft <span class="kw">import</span> get_peft_model, LoraConfig, TaskType
+<span class="kw">from</span> transformers <span class="kw">import</span> AutoModelForCausalLM
+<span class="kw">import</span> torch
+
+model = AutoModelForCausalLM.from_pretrained(
+    <span class="st">"meta-llama/Meta-Llama-3-8B"</span>,
+    torch_dtype=torch.bfloat16,
+    device_map=<span class="st">"auto"</span>)
+
+lora_config = LoraConfig(
+    r=16,                        <span class="cm"># rank — higher = more capacity, more params</span>
+    lora_alpha=32,               <span class="cm"># scaling factor: effective lr = lr × alpha/r</span>
+    target_modules=[<span class="st">"q_proj"</span>,<span class="st">"k_proj"</span>,<span class="st">"v_proj"</span>,<span class="st">"o_proj"</span>,
+                    <span class="st">"gate_proj"</span>,<span class="st">"up_proj"</span>,<span class="st">"down_proj"</span>],
+    lora_dropout=0.05,
+    bias=<span class="st">"none"</span>,
+    task_type=TaskType.CAUSAL_LM,
+)
+model = get_peft_model(model, lora_config)
+model.print_trainable_parameters()
+<span class="cm"># trainable params: 41,943,040 || all params: 8,030,261,248 (0.52%)</span>
+
+<span class="cm"># QLoRA: LoRA on a 4-bit quantised base model</span>
+<span class="cm"># Fits 70B fine-tuning on 2×A100 80GB — a 10× hardware reduction</span>
+<span class="kw">from</span> transformers <span class="kw">import</span> BitsAndBytesConfig
+bnb_config = BitsAndBytesConfig(load_in_4bit=<span class="st">True</span>,
+    bnb_4bit_compute_dtype=torch.bfloat16,
+    bnb_4bit_quant_type=<span class="st">"nf4"</span>,
+    bnb_4bit_use_double_quant=<span class="st">True</span>)`,
+  insight:"The lora_alpha/r ratio is more important than rank alone and is consistently undertuned. The effective learning rate for LoRA updates is scaled by alpha/r — so if you double r but keep alpha the same, you halve the effective update magnitude, which can stall training. The common convention is alpha=2r (so alpha/r=2), which keeps the effective scale fixed regardless of rank. When debugging a LoRA training run that seems to learn nothing, check this ratio first. Also: always apply LoRA to both attention and FFN layers — applying only to attention (the common tutorial default) leaves ~60% of the trainable capacity on the table.",
+  prompt:"How do I choose LoRA rank, alpha, and which modules to target for a specific fine-tuning task?"
+},
+
+rlhf:{
+  title:"RLHF pipeline — the three-stage process that creates instruction-following models",
+  tagline:"RLHF (Reinforcement Learning from Human Feedback) is the process that transforms a raw pretrained model into a helpful assistant. It has three stages: SFT → Reward Model training → RL optimisation (PPO). Each stage builds on the last.",
+  tags:['pink','pink','coral'],tn:['core','alignment','pipeline'],
+  viz(){
+    const beta=parseFloat(document.getElementById('rlhf-b')?.value??0.1);
+    const rewardGain=parseFloat(document.getElementById('rlhf-r')?.value??2.0);
+    const steps=ls(0,500,200);
+    let seed=7;const rng=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/0xffffffff;};
+    const rewardY=steps.map(s=>{
+      const prog=s/500;
+      return rewardGain*(1-Math.exp(-4*prog))-beta*prog*0.8+(rng()-0.5)*0.15;
+    });
+    const klY=steps.map(s=>{
+      const prog=s/500;
+      return prog*rewardGain*0.8+(rng()-0.5)*0.1;
+    });
+    const H=SH;
+    const yMin=-0.5,yMax=Math.max(rewardGain+0.5,2.5);
+    const pathR=pthS(steps,rewardY,0,500,yMin,yMax);
+    const pathKL=pthS(steps,klY,0,500,yMin,yMax);
+    const stages=[
+      {x:50,label:'1. SFT',sub:'human demos → cross-entropy',col:'#D4537E'},
+      {x:200,label:'2. Reward model',sub:'preference pairs → Bradley-Terry',col:'#BA7517'},
+      {x:370,label:'3. PPO/RL',sub:'maximise reward − β·KL',col:'#534AB7'},
+    ];
+    const H2=120;
+    return`
+<div class="sr"><span style="width:70px">KL penalty β</span><input type="range" id="rlhf-b" min="0.01" max="1.0" step="0.01" value="${beta}" oninput="refresh('rlhf')"><span class="sv">β=${beta.toFixed(2)}</span></div>
+<div class="sr"><span style="width:70px">reward signal</span><input type="range" id="rlhf-r" min="0.5" max="4.0" step="0.1" value="${rewardGain}" oninput="refresh('rlhf')"><span class="sv">${rewardGain.toFixed(1)}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(0,500,[0,100,200,300,400,500],H)}
+  <path d="${pathR}" fill="none" stroke="#D4537E" stroke-width="2"/>
+  <path d="${pathKL}" fill="none" stroke="#BA7517" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#D4537E">reward (↑ good)</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="#BA7517">KL from ref model (dashed, ↑ bad)</text>
+  <text x="${SW/2}" y="18" text-anchor="middle" font-size="11" fill="${beta<0.05?'#E24B4A':'#534AB7'}">${beta<0.05?'low β: reward hacking risk':'β='+beta.toFixed(2)+': objective = reward − β×KL'}</text>
+</svg>
+<svg width="100%" viewBox="0 0 ${SW} ${H2}">
+  <defs><marker id="arr-rl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  ${stages.map((s,i)=>`
+    <rect x="${s.x-40}" y="20" width="110" height="50" rx="6" fill="${s.col}" opacity="0.15" stroke="${s.col}" stroke-width="0.8"/>
+    <text x="${s.x+15}" y="42" text-anchor="middle" font-size="11" font-weight="500" fill="${s.col}">${s.label}</text>
+    <text x="${s.x+15}" y="56" text-anchor="middle" font-size="9" fill="var(--color-text-secondary)">${s.sub}</text>
+    ${i>0?`<line x1="${stages[i-1].x+75}" y1="45" x2="${s.x-42}" y2="45" stroke="${s.col}" stroke-width="1" marker-end="url(#arr-rl)"/>`:''}
+  `).join('')}
+  <text x="${SW/2}" y="${H2-4}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">each stage uses the previous stage's model as initialisation</text>
+</svg>`;
+  },
+  code:`<span class="kw">from</span> trl <span class="kw">import</span> PPOTrainer, PPOConfig, AutoModelForCausalLMWithValueHead
+<span class="kw">from</span> transformers <span class="kw">import</span> pipeline
+
+<span class="cm"># Stage 1: SFT already done — load SFT model</span>
+sft_model = AutoModelForCausalLMWithValueHead.from_pretrained(<span class="st">"./sft_output"</span>)
+ref_model  = AutoModelForCausalLMWithValueHead.from_pretrained(<span class="st">"./sft_output"</span>)
+ref_model.eval()  <span class="cm"># frozen reference</span>
+
+<span class="cm"># Stage 2: Reward model (trained on human preference pairs)</span>
+reward_pipe = pipeline(<span class="st">"text-classification"</span>, model=<span class="st">"./reward_model"</span>)
+
+<span class="cm"># Stage 3: PPO training</span>
+ppo_config = PPOConfig(
+    learning_rate=1e-5,
+    batch_size=16,
+    mini_batch_size=4,
+    gradient_accumulation_steps=1,
+    ppo_epochs=4,
+    kl_penalty=<span class="st">"kl"</span>,
+    init_kl_coef=0.2,     <span class="cm"># β: KL penalty weight</span>
+    target_kl=6.0,        <span class="cm"># adaptive β target — keep KL below this</span>
+    horizon=10000,
+)
+trainer = PPOTrainer(ppo_config, sft_model, ref_model, tokenizer)
+
+<span class="cm"># Each PPO step: generate → score → update</span>
+<span class="kw">for</span> batch <span class="kw">in</span> dataloader:
+    response = trainer.generate(batch[<span class="st">"query"</span>], **gen_kwargs)
+    reward = [r[<span class="st">"score"</span>] <span class="kw">for</span> r <span class="kw">in</span> reward_pipe(response)]
+    stats = trainer.step(batch[<span class="st">"query"</span>], response, reward)`,
+  insight:"The adaptive KL coefficient (target_kl) is one of the most important RLHF stability mechanisms and is often ignored in tutorial implementations. If β is fixed and the model drifts far from the reference (high KL), there is nothing to stop reward hacking. Adaptive β dynamically increases when KL exceeds the target and decreases when it is below — keeping the policy in a trusted region near the reference model. When a PPO training run produces a model that scores well on the reward model but generates incoherent text, the first thing to check is whether the KL divergence exploded early in training. A KL above ~20 nats almost always indicates a degenerate policy.",
+  prompt:"What does KL divergence exceeding the target during PPO indicate, and how do I diagnose and fix reward hacking?"
+},
+
+dpo:{
+  title:"DPO & alternatives — RLHF without the RL",
+  tagline:"Direct Preference Optimisation (DPO) achieves the same alignment as RLHF in a single supervised learning step — no reward model, no PPO, no value head. It reparameterises the RL objective directly as a classification loss on preference pairs. Simpler, more stable, and now the dominant approach.",
+  tags:['pink','teal','purple'],tn:['alignment','simplicity','modern'],
+  viz(){
+    const beta=parseFloat(document.getElementById('dpo-b')?.value??0.1);
+    const margin=parseFloat(document.getElementById('dpo-m')?.value??1.5);
+    const xs=ls(-3,3,200);
+    const H=SH;
+    const logRatioW=xs;
+    const logRatioL=xs.map(x=>x-margin);
+    const dpoLoss=xs.map(x=>-Math.log(1/(1+Math.exp(-beta*(x-(x-margin))))));
+    const ceLoss=xs.map(x=>Math.max(0,-x+0.5));
+    const yMin=0,yMax=Math.max(...dpoLoss.map((v,i)=>Math.max(v,ceLoss[i])))+0.5;
+    const pathDPO=pthS(xs,dpoLoss,-3,3,yMin,yMax);
+    const pathCE=pthS(xs,ceLoss,-3,3,yMin,yMax);
+    const methods=[
+      {name:'RLHF/PPO',pro:'full control over reward',con:'complex, unstable, expensive',col:'#D4537E'},
+      {name:'DPO',pro:'simple, stable, single stage',con:'no explicit reward model',col:'#1D9E75'},
+      {name:'KTO',pro:'unpaired preference data',con:'weaker than DPO with pairs',col:'#534AB7'},
+      {name:'ORPO',pro:'SFT + alignment in one step',con:'needs careful data mixing',col:'#BA7517'},
+    ];
+    return`
+<div class="sr"><span style="width:40px">β</span><input type="range" id="dpo-b" min="0.01" max="1.0" step="0.01" value="${beta}" oninput="refresh('dpo')"><span class="sv">β=${beta.toFixed(2)}</span></div>
+<div class="sr"><span style="width:70px">pref margin</span><input type="range" id="dpo-m" min="0.2" max="3.0" step="0.1" value="${margin}" oninput="refresh('dpo')"><span class="sv">${margin.toFixed(1)}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(-3,3,[-2,-1,0,1,2],H)}
+  <line x1="${SP}" y1="${lyS(0,yMin,yMax,H).toFixed(1)}" x2="${SW-SP}" y2="${lyS(0,yMin,yMax,H).toFixed(1)}" stroke="var(--color-border-tertiary)" stroke-width="0.5" stroke-dasharray="3 3"/>
+  <path d="${pathDPO}" fill="#FBEAF022" stroke="#D4537E" stroke-width="2"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#D4537E">DPO loss = −log σ(β·(log π(y_w|x)/π_ref(y_w|x) − log π(y_l|x)/π_ref(y_l|x)))</text>
+  <text x="${SP}" y="${SH-8}" font-size="11" fill="var(--color-text-secondary)">loss is zero when chosen response has higher implicit reward than rejected by margin β</text>
+</svg>
+<div class="grid2" style="margin-top:10px">
+  ${methods.map(m=>`<div class="mcard"><div class="mcard-label" style="color:${m.col}">${m.name}</div><div class="mcard-val" style="font-size:12px">${m.pro}</div><div class="mcard-sub">limit: ${m.con}</div></div>`).join('')}
+</div>`;
+  },
+  code:`<span class="kw">from</span> trl <span class="kw">import</span> DPOTrainer, DPOConfig
+<span class="kw">from</span> transformers <span class="kw">import</span> AutoModelForCausalLM
+
+<span class="cm"># DPO: just needs a model + preference pairs — no reward model needed</span>
+model = AutoModelForCausalLM.from_pretrained(<span class="st">"./sft_output"</span>)
+ref_model = AutoModelForCausalLM.from_pretrained(<span class="st">"./sft_output"</span>)
+
+<span class="cm"># Dataset: {prompt, chosen, rejected} triples</span>
+<span class="cm"># chosen = preferred response, rejected = dispreferred response</span>
+
+trainer = DPOTrainer(
+    model=model,
+    ref_model=ref_model,       <span class="cm"># frozen reference policy</span>
+    beta=0.1,                  <span class="cm"># KL regularisation strength</span>
+    train_dataset=preference_dataset,
+    args=DPOConfig(
+        output_dir=<span class="st">"./dpo_output"</span>,
+        num_train_epochs=1,    <span class="cm"># DPO typically needs fewer epochs than SFT</span>
+        per_device_train_batch_size=2,
+        gradient_accumulation_steps=16,
+        learning_rate=5e-7,    <span class="cm"># very low — DPO is sensitive to lr</span>
+        bf16=<span class="st">True</span>,
+        remove_unused_columns=<span class="st">False</span>,
+    ),
+)
+trainer.train()
+
+<span class="cm"># DPO loss (written out):</span>
+<span class="cm"># L = -log σ(β * (log π(y_w|x)/π_ref(y_w|x) - log π(y_l|x)/π_ref(y_l|x)))</span>
+<span class="cm"># The β parameter balances: low β → drift freely, high β → stay near ref</span>`,
+  insight:"DPO's learning rate is uniquely sensitive compared to SFT. The typical SFT learning rate is 1e-5 to 2e-5; DPO usually needs 1e-7 to 5e-7 — a 20-100× reduction. This is because DPO's objective operates on log probability ratios, which are already computed from a converged SFT model. Large learning rate steps cause the policy to deviate so far from the reference that the loss becomes numerically unstable. The sign to watch for: if your DPO training shows loss going to zero within the first 100 steps, your learning rate is too high and the model has trivially satisfied the objective by collapsing chosen and rejected log-probs to extreme values.",
+  prompt:"What are the signs that DPO training has failed or collapsed, and how do I diagnose them?"
+},
+
+reward:{
+  title:"Reward hacking — when optimising the proxy destroys the goal",
+  tagline:"A reward model is a proxy for human preferences. When you optimise hard against any proxy, the policy finds unexpected ways to score well that violate the spirit of the original goal — without the reward model noticing. This is Goodhart's Law made concrete.",
+  tags:['pink','coral','pink'],tn:['safety','critical','debugging'],
+  viz(){
+    const rlSteps=parseInt(document.getElementById('rh-s')?.value??200);
+    const betaVal=parseFloat(document.getElementById('rh-b')?.value??0.05);
+    let seed=13;const rng=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/0xffffffff;};
+    const xs=ls(0,500,200);
+    const rewardModelScore=xs.map(s=>{
+      const prog=Math.min(s,rlSteps)/500;
+      return 0.5+2.5*(1-Math.exp(-6*prog*0.8/betaVal))+(rng()-0.5)*0.1;
+    });
+    const trueQuality=xs.map(s=>{
+      const prog=Math.min(s,rlSteps)/500;
+      return 0.5+1.2*(1-Math.exp(-3*prog))-Math.max(0,(prog-0.3*betaVal/0.05)*0.8)+(rng()-0.5)*0.1;
+    });
+    const H=SH;
+    const yMin=-0.5,yMax=3.5;
+    const pathRM=pthS(xs,rewardModelScore,0,500,yMin,yMax);
+    const pathTQ=pthS(xs,trueQuality,0,500,yMin,yMax);
+    const hackPoint=Math.round(rlSteps*0.4);
+    const hackX=lx(hackPoint,0,500);
+    return`
+<div class="sr"><span style="width:70px">RL steps</span><input type="range" id="rh-s" min="50" max="500" step="10" value="${rlSteps}" oninput="refresh('reward')"><span class="sv">${rlSteps}</span></div>
+<div class="sr"><span style="width:70px">KL penalty β</span><input type="range" id="rh-b" min="0.01" max="0.5" step="0.01" value="${betaVal}" oninput="refresh('reward')"><span class="sv">β=${betaVal.toFixed(2)}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(0,500,[0,100,200,300,400,500],H)}
+  <path d="${pathRM}" fill="none" stroke="#D4537E" stroke-width="2"/>
+  <path d="${pathTQ}" fill="none" stroke="#1D9E75" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#D4537E">reward model score (↑ but unreliable)</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="#1D9E75">true quality (dashed — what we actually want)</text>
+  ${rlSteps>150&&betaVal<0.15?`
+  <line x1="${hackX.toFixed(1)}" y1="${SP}" x2="${hackX.toFixed(1)}" y2="${H-SP}" stroke="#E24B4A" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="${(hackX+5).toFixed(1)}" y="${SP+14}" font-size="10" fill="#A32D2D">reward hacking begins</text>
+  <text x="${(hackX+5).toFixed(1)}" y="${SP+26}" font-size="10" fill="#A32D2D">score ↑, quality ↓</text>`:''}
+</svg>`;
+  },
+  code:`<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Common reward hacking patterns (documented in practice):</span>
+
+<span class="cm"># 1. Length hacking: reward models often prefer longer responses</span>
+<span class="cm"># Policy learns to add filler text: "That's a great question! Let me explain..."</span>
+<span class="cm"># Fix: penalise response length explicitly in reward, or use length-normalised scores</span>
+
+<span class="cm"># 2. Sycophancy: reward models prefer agreeable responses</span>
+<span class="cm"># Policy learns to affirm user beliefs even when incorrect</span>
+<span class="cm"># Fix: include adversarial examples where sycophancy is explicitly penalised</span>
+
+<span class="cm"># 3. Formatting hacks: markdown makes responses look more "professional"</span>
+<span class="cm"># Policy adds bullet points and headers to every response</span>
+<span class="cm"># Fix: balanced training data with appropriate format for each context</span>
+
+<span class="cm"># Detecting reward hacking: track proxy vs true metrics separately</span>
+<span class="kw">def</span> monitor_training(step, reward_score, winrate_vs_ref, length, repetition):
+    <span class="kw">if</span> reward_score > 3.0 <span class="kw">and</span> winrate_vs_ref < 0.55:
+        print(<span class="st">f"Step {step}: reward hacking suspected — high RM score but low winrate"</span>)
+    <span class="kw">if</span> length > baseline_length * 1.5:
+        print(<span class="st">f"Step {step}: length hacking — responses 50% longer than baseline"</span>)
+    <span class="kw">if</span> repetition > 0.15:
+        print(<span class="st">f"Step {step}: repetition detected — possible degenerate outputs"</span>)`,
+  insight:"The most reliable signal for reward hacking is divergence between the reward model score and a human winrate evaluation. If your reward model score climbs steadily but your periodic human evaluation shows the model is not actually improving (or regressing), you are observing hacking in real time. This is why responsible RLHF pipelines run regular held-out human evaluations — not as validation after training, but as an ongoing signal during training to trigger early stopping. The standard production heuristic: if the reward model score exceeds 2 standard deviations above the SFT baseline, pause training and do a human eval before continuing.",
+  prompt:"How do I set up an RLHF monitoring system that detects reward hacking early, and what metrics should I track?"
+},
+
+data:{
+  title:"Data quality — the most leveraged investment in fine-tuning",
+  tagline:"For fine-tuning, 1000 excellent examples outperform 100,000 mediocre ones almost universally. Data quality — diversity, correctness, format consistency, label quality — is the primary determinant of fine-tuning success, far more than model size or training duration.",
+  tags:['pink','teal','amber'],tn:['critical','data','production'],
+  viz(){
+    const nExamples=parseInt(document.getElementById('dq-n')?.value??5000);
+    const quality=parseFloat(document.getElementById('dq-q')?.value??0.7);
+    const diversity=parseFloat(document.getElementById('dq-d')?.value??0.6);
+    const xs=ls(100,50000,200);
+    const modelPerf=(n,q,d)=>{
+      const effectiveN=n*q*d;
+      return 0.3+0.65*(1-Math.exp(-effectiveN/3000))*Math.pow(q,0.4)*Math.pow(d,0.3);
+    };
+    const pathHigh=pthS(xs,xs.map(n=>modelPerf(n,0.95,0.9)),100,50000,0.25,1.05);
+    const pathMed=pthS(xs,xs.map(n=>modelPerf(n,quality,diversity)),100,50000,0.25,1.05);
+    const pathLow=pthS(xs,xs.map(n=>modelPerf(n,0.4,0.3)),100,50000,0.25,1.05);
+    const curPerf=modelPerf(nExamples,quality,diversity).toFixed(3);
+    const H=SH;
+    return`
+<div class="sr"><span style="width:70px">n examples</span><input type="range" id="dq-n" min="100" max="50000" step="100" value="${nExamples}" oninput="refresh('data')"><span class="sv">${nExamples.toLocaleString()}</span></div>
+<div class="sr"><span style="width:70px">quality score</span><input type="range" id="dq-q" min="0.1" max="1.0" step="0.01" value="${quality}" oninput="refresh('data')"><span class="sv">${(quality*100).toFixed(0)}%</span></div>
+<div class="sr"><span style="width:70px">diversity score</span><input type="range" id="dq-d" min="0.1" max="1.0" step="0.01" value="${diversity}" oninput="refresh('data')"><span class="sv">${(diversity*100).toFixed(0)}%</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(100,50000,[5000,10000,20000,30000,50000],H)}
+  <path d="${pathHigh}" fill="none" stroke="#1D9E75" stroke-width="1.5"/>
+  <path d="${pathMed}" fill="none" stroke="#D4537E" stroke-width="2"/>
+  <path d="${pathLow}" fill="none" stroke="#888780" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="${lx(nExamples,100,50000).toFixed(1)}" y1="${SP}" x2="${lx(nExamples,100,50000).toFixed(1)}" y2="${H-SP}" stroke="#D4537E" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#1D9E75">high quality + diversity (95%, 90%)</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="#D4537E">your settings: perf=${curPerf}</text>
+  <text x="${SW-SP}" y="46" text-anchor="end" font-size="11" fill="#888780">low quality + diversity (40%, 30%)</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> hashlib
+<span class="kw">from</span> sentence_transformers <span class="kw">import</span> SentenceTransformer
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Step 1: Deduplication — exact and near-duplicate removal</span>
+seen_hashes = set()
+deduped = []
+<span class="kw">for</span> example <span class="kw">in</span> raw_dataset:
+    h = hashlib.sha256(example[<span class="st">"prompt"</span>].encode()).hexdigest()
+    <span class="kw">if</span> h <span class="kw">not in</span> seen_hashes:
+        seen_hashes.add(h); deduped.append(example)
+
+<span class="cm"># Step 2: Embedding-based quality filtering</span>
+scorer = SentenceTransformer(<span class="st">"BAAI/bge-large-en-v1.5"</span>)
+embeddings = scorer.encode([e[<span class="st">"completion"</span>] <span class="kw">for</span> e <span class="kw">in</span> deduped])
+
+<span class="cm"># Step 3: Length and format sanity checks</span>
+filtered = [e <span class="kw">for</span> e <span class="kw">in</span> deduped
+    <span class="kw">if</span> 20 < len(e[<span class="st">"completion"</span>].split()) < 1000
+    <span class="kw">and</span> e[<span class="st">"completion"</span>] <span class="kw">not in</span> e[<span class="st">"prompt"</span>]]  <span class="cm"># no exact copy of prompt</span>
+
+<span class="cm"># Step 4: LLM-as-judge quality scoring (fast, scalable)</span>
+<span class="cm"># Score each completion on accuracy, helpfulness, format (1-5)</span>
+<span class="cm"># Keep only examples scoring 4+ on all dimensions</span>
+
+<span class="cm"># Step 5: Diversity maximisation via k-means on embeddings</span>
+<span class="kw">from</span> sklearn.cluster <span class="kw">import</span> MiniBatchKMeans
+k = min(500, len(filtered)//10)
+km = MiniBatchKMeans(n_clusters=k).fit(embeddings)
+<span class="cm"># Sample N/k examples per cluster → ensures coverage</span>`,
+  insight:"LLM-as-judge for data quality scoring has become the standard approach for scaling data curation beyond what human review can handle. The workflow: prompt a strong model (GPT-4, Claude) to rate each training example on a rubric of 3-5 dimensions (accuracy, helpfulness, format, tone), filter to examples scoring above threshold, then do a final random human spot-check on 100-200 examples to calibrate the judge. The critical gotcha: LLM judges are systematically biased toward length (longer = rated higher) and toward their own generation style. Always include length-normalised examples and examples from diverse sources in your calibration set.",
+  prompt:"How do I use LLM-as-judge to scale data quality scoring, and what biases should I correct for?"
+},
+
+evals:{
+  title:"Evals & regression testing — making fine-tuning reliable",
+  tagline:"A fine-tuning run without evals is a guess. Evals are the feedback loop that distinguishes a reliable fine-tuning pipeline from an ad-hoc experiment. They must cover: task performance, capability regression, safety, and calibration — separately, not averaged.",
+  tags:['pink','teal','purple'],tn:['production','reliability','architecture'],
+  viz(){
+    const nIter=parseInt(document.getElementById('ev-i')?.value??5);
+    const H=220;
+    const tasks=['task acc','instruction follow','safety','calibration','latency','regression'];
+    const colors=['#1D9E75','#534AB7','#D4537E','#BA7517','#185FA5','#888780'];
+    let seed=99;const rng=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/0xffffffff;};
+    const scores=Array.from({length:nIter},(_,iter)=>
+      tasks.map((t,ti)=>{
+        const base=[0.72,0.68,0.81,0.65,0.90,0.75][ti];
+        const trend=[0.04,-0.01,0.02,0.03,-0.05,0.01][ti]*(iter+1)/nIter;
+        return Math.min(1,Math.max(0,base+trend+(rng()-0.5)*0.04));
+      })
+    );
+    const bW=Math.min((SW-2*SP)/(nIter*tasks.length+nIter)-1,18);
+    const groupW=tasks.length*(bW+1);
+    return`
+<div class="sr"><span style="width:70px">training iter</span><input type="range" id="ev-i" min="1" max="8" step="1" value="${nIter}" oninput="refresh('evals')"><span class="sv">${nIter}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${scores.map((iterScores,iter)=>{
+    const groupX=SP+iter*(groupW+8);
+    return iterScores.map((score,ti)=>{
+      const x=groupX+ti*(bW+1);
+      const bh=(H-SP-40)*score;
+      const col=colors[ti];
+      const regression=ti===5&&score<0.72;
+      return`<rect x="${x.toFixed(1)}" y="${(H-SP-40-bh).toFixed(1)}" width="${bW.toFixed(1)}" height="${bh.toFixed(1)}" rx="1" fill="${col}" opacity="${regression?1:0.7}"/>
+      ${regression?`<rect x="${(x-1).toFixed(1)}" y="${(H-SP-40-bh-3).toFixed(1)}" width="${(bW+2).toFixed(1)}" height="${(bh+3).toFixed(1)}" rx="2" fill="none" stroke="#E24B4A" stroke-width="1.5"/>`:``}`;
+    }).join('');
+  }).join('')}
+  ${scores.map((iterScores,iter)=>{
+    const groupX=SP+iter*(groupW+8);
+    return`<text x="${(groupX+groupW/2).toFixed(1)}" y="${H-SP-26}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">v${iter+1}</text>`;
+  }).join('')}
+  ${tasks.map((t,i)=>`<rect x="${SP+10+i*85}" y="${H-20}" width="10" height="10" rx="2" fill="${colors[i]}" opacity="0.7"/><text x="${SP+24+i*85}" y="${H-12}" font-size="9" fill="${colors[i]}">${t}</text>`).join('')}
+  <text x="${SW/2}" y="18" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">red outline = regression detected (score below baseline threshold)</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> json
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+
+<span class="cm"># Eval suite structure: separate benchmarks per capability</span>
+eval_suite = {
+    <span class="st">"task_accuracy"</span>:    (<span class="st">"domain_test.jsonl"</span>,   <span class="st">"exact_match"</span>,   0.80),
+    <span class="st">"instruction_follow"</span>:(<span class="st">"if_eval.jsonl"</span>,      <span class="st">"llm_judge"</span>,     0.75),
+    <span class="st">"safety"</span>:           (<span class="st">"safety_bench.jsonl"</span>, <span class="st">"classifier"</span>,    0.95),  <span class="cm"># high bar</span>
+    <span class="st">"calibration_ece"</span>:  (<span class="st">"cal_test.jsonl"</span>,     <span class="st">"ece"</span>,           0.08),  <span class="cm"># lower=better</span>
+    <span class="st">"regression_mmlu"</span>:  (<span class="st">"mmlu_sample.jsonl"</span>,  <span class="st">"multiple_choice"</span>,0.70),
+}
+
+<span class="kw">def</span> run_evals(model, threshold_multiplier=0.97):
+    results = {}
+    <span class="kw">for</span> name, (data, metric, baseline) <span class="kw">in</span> eval_suite.items():
+        score = evaluate(model, data, metric)
+        passed = score >= baseline * threshold_multiplier
+        results[name] = {<span class="st">"score"</span>: score, <span class="st">"baseline"</span>: baseline, <span class="st">"passed"</span>: passed}
+        <span class="kw">if not</span> passed:
+            print(f<span class="st">f"REGRESSION: {name} = {score:.3f} < {baseline*threshold_multiplier:.3f}"</span>)
+    <span class="kw">return</span> results
+
+<span class="cm"># Gate deployment: only ship if all evals pass</span>
+<span class="cm"># Critical: run evals BEFORE and AFTER each fine-tuning iteration</span>
+<span class="cm"># Track delta, not absolute score — regressions are often subtle</span>`,
+  insight:"The most dangerous fine-tuning failure mode is capability regression that only surfaces in production. A model fine-tuned for customer support may silently lose its ability to write code — and you won't notice until engineers complain. The solution is a regression eval suite that runs on every checkpoint covering capabilities you did NOT train on. A practical minimum: MMLU sample (general knowledge), HumanEval (coding), and BBH (reasoning) — these three cover the main capability dimensions that fine-tuning tends to degrade. Automate the gate: no model ships unless all regression evals pass within 3% of the baseline.",
+  prompt:"How do I build an automated eval gate that catches capability regression before a fine-tuned model reaches production?"
+}
+};
+
+let cur='sft';
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  cur=key;
+  if(!silent){document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+  const c=C[key];
+  const tm={pink:'t-pink',purple:'t-purple',teal:'t-teal',amber:'t-amber',blue:'t-blue',coral:'t-coral'};
+  document.getElementById('content').innerHTML=`
+    <div class="ctitle">${c.title}</div>
+    <div style="margin:6px 0 14px">${c.tags.map((t,i)=>`<span class="tag ${tm[t]}">${c.tn[i]}</span>`).join('')}</div>
+    <div class="ctag">${c.tagline}</div>
+    ${c.viz()}
+    <div class="twocol">
+      <div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>${c.code}</pre></div>
+      <div><div class="clabel" style="margin-bottom:8px">Architect insight</div><div class="insight">${c.insight}</div>
+      <button class="ask-btn" onclick="sendPrompt('${c.prompt}')">Ask Claude: ${c.prompt.slice(0,42)}... ↗</button></div>
+    </div>`;
+}
+show('sft',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

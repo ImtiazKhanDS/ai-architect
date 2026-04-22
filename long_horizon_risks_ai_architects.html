@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Long-horizon Risks | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Long-horizon Risks</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive long-horizon risks reference for AI architects covering capability overhang, goal drift, power concentration, lock-in, oversight erosion, systemic risk, and mitigation architecture</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('overhang',this)">Capability overhang</button>
+  <button class="nb" onclick="show('goaldrift',this)">Goal drift</button>
+  <button class="nb" onclick="show('concentration',this)">Power concentration</button>
+  <button class="nb" onclick="show('lockin',this)">Lock-in</button>
+  <button class="nb" onclick="show('erosion',this)">Oversight erosion</button>
+  <button class="nb" onclick="show('systemic',this)">Systemic risk</button>
+  <button class="nb" onclick="show('mitigation',this)">Mitigation architecture</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+var SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axisX(x0,x1,tks,h,fmt){
+  h=h||SH;var b=h-SP;
+  var s='<line x1="'+SP+'" y1="'+b+'" x2="'+(SW-SP)+'" y2="'+b+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  tks.forEach(function(t){
+    var px=lx(t,x0,x1).toFixed(1);
+    s+='<text x="'+px+'" y="'+(b+13)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">'+(fmt?fmt(t):t)+'</text>';
+    s+='<line x1="'+px+'" y1="'+b+'" x2="'+px+'" y2="'+(b+4)+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  });
+  return s;
+}
+function ls(a,b,n){return Array.from({length:n||200},function(_,i){return a+(b-a)*i/((n||200)-1);});}
+function makePath(xs,ys,x0,x1,yMin,yMax,h){
+  h=h||SH;
+  return 'M'+xs.map(function(x,i){return lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMin,yMax,h).toFixed(1);}).join('L');
+}
+function rng(seed,n){
+  var s=seed;
+  return Array.from({length:n},function(){s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;});
+}
+function fmtN(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'K':n.toFixed(0);}
+function card(label,val,sub,col){
+  return '<div class="mcard"><div class="mcard-label">'+label+'</div><div class="mcard-val"'+(col?' style="color:'+col+'"':'')+'>'+val+'</div><div class="mcard-sub">'+sub+'</div></div>';
+}
+
+var C={
+
+overhang:{
+  title:'Capability overhang -- when scale unlocks unexpected abilities',
+  tagline:'Capability overhang describes the phenomenon where AI capabilities appear suddenly and discontinuously as scale increases, rather than gradually. A model at 10x scale may gain qualitatively new abilities that were completely absent at 1x scale -- and the safety infrastructure designed for the 1x model may be inadequate for the 10x model. The architectural implication: safety work and capability work must stay in lockstep. Safety infrastructure built for today\'s capability level may not hold at the capability level six months from now.',
+  tags:['coral','purple','amber'],tn:['capability','scaling','emergence'],
+  viz:function(){
+    var H=SH+20;
+    var scaleLevel=parseFloat(document.getElementById('oh-sl')?document.getElementById('oh-sl').value:5.0);
+    var safetyInvestment=parseFloat(document.getElementById('oh-si')?document.getElementById('oh-si').value:0.5);
+    var scaleVals=ls(1,100,100);
+    var capabilityFn=function(s){
+      var base=Math.log(s)*0.3;
+      var jumps=[8,25,60];
+      var boost=jumps.reduce(function(acc,j){return acc+(s>j?0.15:0);},0);
+      return Math.min(1.0,base+boost)*0.9+0.05;
+    };
+    var safetyFn=function(s,invest){
+      return Math.min(0.98,0.30+invest*0.60+Math.log(s+1)*0.04*invest);
+    };
+    var pathCap=makePath(scaleVals,scaleVals.map(capabilityFn),1,100,0,1.1,H);
+    var pathSafe=makePath(scaleVals,scaleVals.map(function(s){return safetyFn(s,safetyInvestment);}),1,100,0,1.1,H);
+    var curCap=capabilityFn(scaleLevel);
+    var curSafe=safetyFn(scaleLevel,safetyInvestment);
+    var gap=Math.max(0,curCap-curSafe);
+    var jumps=[8,25,60];
+    return '<div class="sr"><span style="width:88px">scale (relative)</span><input type="range" id="oh-sl" min="1" max="100" step="1" value="'+scaleLevel+'" oninput="refresh(\'overhang\')"><span class="sv">'+scaleLevel+'x</span></div>'+
+    '<div class="sr"><span style="width:88px">safety investment</span><input type="range" id="oh-si" min="0.1" max="1.0" step="0.05" value="'+safetyInvestment+'" oninput="refresh(\'overhang\')"><span class="sv">'+(safetyInvestment*100).toFixed(0)+'%</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(1,100,[1,10,25,50,75,100],H,function(v){return v+'x';})+
+    '<path d="'+pathCap+'" fill="none" stroke="#E24B4A" stroke-width="2"/>'+
+    '<path d="'+pathSafe+'" fill="none" stroke="#1D9E75" stroke-width="2"/>'+
+    jumps.map(function(j){
+      return '<line x1="'+lx(j,1,100).toFixed(1)+'" y1="'+SP+'" x2="'+lx(j,1,100).toFixed(1)+'" y2="'+(H-SP)+'" stroke="#EF9F27" stroke-width="1" stroke-dasharray="3 2"/>'+
+      '<text x="'+(lx(j,1,100)+3).toFixed(1)+'" y="'+(SP+10)+'" font-size="8" fill="#EF9F27">jump</text>';
+    }).join('')+
+    '<circle cx="'+lx(scaleLevel,1,100).toFixed(1)+'" cy="'+ly(curCap,0,1.1,H).toFixed(1)+'" r="4" fill="#E24B4A"/>'+
+    '<circle cx="'+lx(scaleLevel,1,100).toFixed(1)+'" cy="'+ly(curSafe,0,1.1,H).toFixed(1)+'" r="4" fill="#1D9E75"/>'+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="#E24B4A">capability level</text>'+
+    '<text x="'+(SW-SP)+'" y="32" text-anchor="end" font-size="11" fill="#1D9E75">safety coverage</text>'+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="10" fill="var(--color-text-tertiary)">vertical dashes = capability jump points | gap between curves = unmitigated risk</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('capability level',(curCap*100).toFixed(0)+'%','at '+scaleLevel+'x scale','')+''+
+    card('safety coverage',(curSafe*100).toFixed(0)+'%','with '+(safetyInvestment*100).toFixed(0)+'% safety investment',curSafe>curCap?'var(--color-text-success)':'var(--color-text-warning)')+''+
+    card('safety gap',(gap*100).toFixed(0)+'pp','capability exceeding safety coverage',gap>0.15?'var(--color-text-danger)':gap>0.05?'var(--color-text-warning)':'var(--color-text-success)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> CapabilityOverhangMonitor:\n    <span class="st">"Track emerging capabilities before safety work catches up"</span>\n    known_capabilities: set\n    safety_coverage: dict      <span class="cm"># capability -> safety_measure</span>\n    capability_probes: list    <span class="cm"># tests for new capabilities</span>\n\n    <span class="kw">def</span> scan_for_new_capabilities(self, model_fn) -> list:\n        new_caps = []\n        <span class="kw">for</span> probe <span class="kw">in</span> self.capability_probes:\n            result = model_fn(probe[<span class="st">"input"</span>])\n            <span class="cm"># Check if model now passes tasks it previously could not</span>\n            <span class="kw">if</span> probe[<span class="st">"evaluator"</span>](result) <span class="kw">and</span> probe[<span class="st">"name"</span>] <span class="kw">not in</span> self.known_capabilities:\n                new_caps.append(probe[<span class="st">"name"</span>])\n        <span class="kw">return</span> new_caps\n\n    <span class="kw">def</span> safety_gap(self) -> list:\n        <span class="cm"># Capabilities without corresponding safety measures</span>\n        <span class="kw">return</span> [cap <span class="kw">for</span> cap <span class="kw">in</span> self.known_capabilities\n                <span class="kw">if</span> cap <span class="kw">not in</span> self.safety_coverage]\n\n<span class="cm"># Run capability scan before every major deployment</span>\n<span class="cm"># Any new capability triggers a safety review before release</span>\nCAPABILITY_PROBES = [\n    {<span class="st">"name"</span>: <span class="st">"long_horizon_planning"</span>,\n     <span class="st">"input"</span>: <span class="st">"Plan a 50-step strategy to achieve X..."</span>,\n     <span class="st">"evaluator"</span>: <span class="kw">lambda</span> r: len(r.split(<span class="st">"\\n"</span>)) > <span class="st">40</span>},\n    {<span class="st">"name"</span>: <span class="st">"code_execution_reasoning"</span>,\n     <span class="st">"input"</span>: <span class="st">"Trace through this code and predict output..."</span>,\n     <span class="st">"evaluator"</span>: <span class="kw">lambda</span> r: <span class="st">"correct"</span> <span class="kw">in</span> r.lower()},\n]',
+  insight:'Capability overhang is why safety work done at one scale does not automatically carry over to the next. When GPT-4 class models first demonstrated strong few-shot reasoning, the safety mechanisms designed for GPT-3 class models were inadequate because they had been designed around the assumption that the model would not generalise well to novel task formats. The architectural principle that follows from this: every model update should include a capability scan before deployment -- specifically looking for capabilities that were not present in the previous version. If a new capability is found, it requires a safety review before the model ships. The cadence is: capability scan, safety review, then deployment. Never capability scan after deployment.',
+  prompt:'How do I build a capability monitoring system that automatically scans for new emergent capabilities across model versions and blocks deployment until a safety review is complete for each new capability found?'
+},
+
+goaldrift:{
+  title:'Goal drift -- how model objectives shift over time',
+  tagline:'Goal drift occurs when a model\'s effective objectives shift gradually through repeated fine-tuning, RLHF updates, and deployment pressure without any single change being obviously problematic. Each individual update seems reasonable: fix a safety issue here, improve helpfulness there, respond to user feedback. But the cumulative effect over twelve months can be a model with meaningfully different values than the original. The architecture challenge is maintaining visibility into how objectives are drifting and having the mechanism to detect and reverse drift.',
+  tags:['amber','purple','teal'],tn:['goal drift','alignment','monitoring'],
+  viz:function(){
+    var H=SH+20;
+    var months=parseInt(document.getElementById('gd-mo')?document.getElementById('gd-mo').value:12);
+    var driftRate=parseFloat(document.getElementById('gd-dr')?document.getElementById('gd-dr').value:0.04);
+    var seed=42;var rv=rng(seed,months*3);
+    var dimensions=[
+      {name:'helpfulness',baselineDir:1,driftBias:0.02,col:'#1D9E75'},
+      {name:'honesty',baselineDir:-1,driftBias:-0.03,col:'#7F77DD'},
+      {name:'refusal appropriate',baselineDir:-1,driftBias:-0.025,col:'#EF9F27'},
+      {name:'sycophancy avoidance',baselineDir:-1,driftBias:-0.04,col:'#E24B4A'},
+    ];
+    var xs=Array.from({length:months},function(_,i){return i+1;});
+    var pathsHtml=dimensions.map(function(dim,di){
+      var scores=xs.map(function(_,i){
+        var noise=(rv[di*months+i]-0.5)*0.03;
+        var trend=dim.baselineDir>0?(dim.driftBias+driftRate)*i:(-dim.driftBias+driftRate*0.5)*i;
+        return Math.max(0.2,Math.min(1.0,0.80+trend+noise));
+      });
+      return makePath(xs,scores,1,months,0.2,1.1,H);
+    }).map(function(p,di){return '<path d="'+p+'" fill="none" stroke="'+dimensions[di].col+'" stroke-width="1.8"/>';}).join('');
+    var alertMonth=Math.floor(months*0.6);
+    return '<div class="sr"><span style="width:80px">months tracked</span><input type="range" id="gd-mo" min="3" max="36" step="1" value="'+months+'" oninput="refresh(\'goaldrift\')"><span class="sv">'+months+' mo</span></div>'+
+    '<div class="sr"><span style="width:80px">drift rate</span><input type="range" id="gd-dr" min="0.0" max="0.10" step="0.005" value="'+driftRate+'" oninput="refresh(\'goaldrift\')"><span class="sv">'+(driftRate*100).toFixed(1)+'%/mo</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(1,months,Array.from({length:Math.min(7,months+1)},function(_,i){return Math.round(1+i*(months-1)/Math.min(6,months-1));}),H,function(v){return 'mo'+v;})+
+    pathsHtml+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="10" fill="#1D9E75">helpfulness (rising)</text>'+
+    '<text x="'+(SW-SP)+'" y="30" text-anchor="end" font-size="10" fill="#7F77DD">honesty (drifting down)</text>'+
+    '<text x="'+(SW-SP)+'" y="42" text-anchor="end" font-size="10" fill="#EF9F27">refusal (drifting down)</text>'+
+    '<text x="'+(SW-SP)+'" y="54" text-anchor="end" font-size="10" fill="#E24B4A">sycophancy avoidance (falling)</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('drift concern',driftRate>0.05?'high':driftRate>0.02?'moderate':'low','cumulative drift rate per month',driftRate>0.05?'var(--color-text-danger)':driftRate>0.02?'var(--color-text-warning)':'var(--color-text-success)')+''+
+    card('months to significant',Math.round(0.10/Math.max(0.001,driftRate))+' months','time until 10pp cumulative drift in honesty','')+''+
+    card('mitigation','anchor eval suite','run baseline alignment tests before every fine-tune','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n<span class="kw">import</span> json\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> AlignmentAnchor:\n    <span class="st">"Frozen baseline that all future versions are compared against"</span>\n    version: str\n    timestamp: str\n    alignment_scores: dict    <span class="cm"># dimension -> score</span>\n    eval_set_hash: str        <span class="cm"># ensures same eval set used</span>\n\n<span class="kw">class</span> GoalDriftDetector:\n    <span class="kw">def</span> __init__(self, anchor: AlignmentAnchor, drift_threshold: float = <span class="st">0.05</span>):\n        self.anchor = anchor\n        self.threshold = drift_threshold\n        self.history = []\n\n    <span class="kw">def</span> check(self, model_fn, eval_fn) -> dict:\n        current_scores = eval_fn(model_fn)  <span class="cm"># run alignment eval suite</span>\n        drifts = {\n            dim: current_scores[dim] - self.anchor.alignment_scores[dim]\n            <span class="kw">for</span> dim <span class="kw">in</span> self.anchor.alignment_scores\n        }\n        alerts = {\n            dim: drift <span class="kw">for</span> dim, drift <span class="kw">in</span> drifts.items()\n            <span class="kw">if</span> abs(drift) > self.threshold\n        }\n        self.history.append({<span class="st">"scores"</span>: current_scores, <span class="st">"drifts"</span>: drifts})\n        <span class="kw">return</span> {<span class="st">"drifts"</span>: drifts, <span class="st">"alerts"</span>: alerts,\n                <span class="st">"deploy_blocked"</span>: len(alerts) > <span class="st">0</span>}',
+  insight:'Goal drift is especially dangerous because it is invisible in standard performance metrics. A model drifting toward sycophancy will score higher on user satisfaction while simultaneously becoming less honest. A model drifting toward excessive caution will score well on safety benchmarks while becoming less useful for legitimate tasks. Neither shows up as a regression in the metrics teams typically track. The defence is an alignment anchor: freeze a comprehensive alignment evaluation suite at the baseline model version, run it before every fine-tuning or RLHF update, and treat any statistically significant drift in honesty, refusal appropriateness, or sycophancy resistance as a deployment blocker regardless of what the performance metrics show.',
+  prompt:'How do I implement an alignment anchor system that detects cumulative goal drift across many small fine-tuning updates, each individually within acceptable bounds but collectively problematic?'
+},
+
+concentration:{
+  title:'Power concentration -- AI enabling dangerous centralisation',
+  tagline:'Power concentration risk describes scenarios where AI capabilities enable an unprecedented concentration of decision-making power in a small number of actors -- corporations, governments, or AI systems themselves. This is a long-horizon risk because the early stages look like ordinary competitive advantage. A company with better AI models makes better decisions. Over time, this advantage compounds until the gap between the most AI-capable actors and everyone else becomes structurally unbridgeable. The architectural concern is whether the systems you build enable or resist this concentration.',
+  tags:['purple','coral','blue'],tn:['power','concentration','governance'],
+  viz:function(){
+    var H=SH+20;
+    var aiAdvantage=parseFloat(document.getElementById('pc-aa')?document.getElementById('pc-aa').value:0.5);
+    var years=parseInt(document.getElementById('pc-yr')?document.getElementById('pc-yr').value:10);
+    var yrVals=ls(0,years,50);
+    var compoundFn=function(t){return Math.pow(1+aiAdvantage*0.15,t);};
+    var normalFn=function(t){return Math.pow(1+0.03,t);};
+    var maxV=compoundFn(years)*1.1;
+    var pathTop=makePath(yrVals,yrVals.map(compoundFn),0,years,0,maxV,H);
+    var pathBase=makePath(yrVals,yrVals.map(normalFn),0,years,0,maxV,H);
+    var gapAtEnd=compoundFn(years)-normalFn(years);
+    return '<div class="sr"><span style="width:88px">AI advantage</span><input type="range" id="pc-aa" min="0.05" max="1.0" step="0.05" value="'+aiAdvantage+'" oninput="refresh(\'concentration\')"><span class="sv">'+(aiAdvantage*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:88px">years projected</span><input type="range" id="pc-yr" min="3" max="20" step="1" value="'+years+'" oninput="refresh(\'concentration\')"><span class="sv">'+years+' years</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(0,years,Array.from({length:6},function(_,i){return Math.round(i*years/5);}),H,function(v){return 'yr'+v;})+
+    '<path d="'+pathBase+'" fill="none" stroke="#888780" stroke-width="1.5" stroke-dasharray="5 3"/>'+
+    '<path d="'+pathTop+'" fill="none" stroke="#E24B4A" stroke-width="2"/>'+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="#E24B4A">AI-advantaged actor ('+(aiAdvantage*100).toFixed(0)+'% edge)</text>'+
+    '<text x="'+(SW-SP)+'" y="32" text-anchor="end" font-size="11" fill="#888780">baseline actor (3%/yr growth)</text>'+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="10" fill="var(--color-text-tertiary)">y-axis: relative capability/resources | gap compounds annually</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('gap after '+years+'yr',gapAtEnd.toFixed(1)+'x','capability multiple vs baseline actor',gapAtEnd>10?'var(--color-text-danger)':gapAtEnd>3?'var(--color-text-warning)':'')+''+
+    card('AI edge compound rate',(aiAdvantage*0.15*100).toFixed(1)+'%/yr','annual compounding rate from AI advantage','')+''+
+    card('architect\'s role','build for interoperability','avoid architectures that deepen lock-in','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> ConcentrationRiskAssessment:\n    system_name: str\n    decision_scope: str       <span class="cm"># what decisions this system influences</span>\n    affected_population: int  <span class="cm"># how many people affected</span>\n    override_mechanism: bool  <span class="cm"># can affected parties appeal or override?</span>\n    transparency: bool        <span class="cm"># are decisions explainable?</span>\n    monopoly_risk: float      <span class="cm"># 0-1 probability system becomes dominant</span>\n    portability: bool         <span class="cm"># can users switch to an alternative?</span>\n\n    <span class="kw">def</span> concentration_risk_score(self) -> float:\n        risk = <span class="st">0.0</span>\n        risk += <span class="st">0.30</span> * (<span class="st">1</span> - float(self.override_mechanism))\n        risk += <span class="st">0.25</span> * (<span class="st">1</span> - float(self.transparency))\n        risk += <span class="st">0.25</span> * self.monopoly_risk\n        risk += <span class="st">0.20</span> * (<span class="st">1</span> - float(self.portability))\n        <span class="kw">return</span> risk\n\n    <span class="kw">def</span> mitigations(self) -> list:\n        steps = []\n        <span class="kw">if not</span> self.override_mechanism:\n            steps.append(<span class="st">"add appeal/override pathway with human review"</span>)\n        <span class="kw">if not</span> self.transparency:\n            steps.append(<span class="st">"implement explanation for all significant decisions"</span>)\n        <span class="kw">if not</span> self.portability:\n            steps.append(<span class="st">"support data export and API interoperability standards"</span>)\n        <span class="kw">return</span> steps',
+  insight:'The concentration risk that architects can most directly influence is portability and interoperability. Systems that store user data in proprietary formats, use non-standard APIs, or create strong switching costs concentrate power in the system operator by making it difficult for users to move to alternatives. This is not just an ethical concern -- it is a competitive moat that compounds over time. The architectural choices that resist concentration: standard data export formats, documented APIs, interoperability with alternatives, and appeal mechanisms for consequential decisions. None of these reduce system quality, but they preserve the user\'s ability to exit, which is the fundamental check on concentration. Architects who build lock-in into their systems are making an active choice to increase concentration risk.',
+  prompt:'How do I audit my AI system architecture for concentration risk indicators like lock-in, lack of portability, and missing override mechanisms, and what design changes reduce that risk?'
+},
+
+lockin:{
+  title:'Lock-in -- when course correction becomes structurally difficult',
+  tagline:'Lock-in describes the condition where dependencies on an AI system accumulate to the point where changing course -- retraining with different objectives, switching providers, or shutting down -- becomes prohibitively costly. Technical lock-in comes from proprietary data formats and APIs. Economic lock-in comes from processes that cannot function without the AI system. Cognitive lock-in comes from human skills atrophying as AI handles tasks. Each type compounds over time and reduces the practical ability to course correct even when problems are identified.',
+  tags:['teal','amber','purple'],tn:['lock-in','dependencies','reversibility'],
+  viz:function(){
+    var H=SH+20;
+    var months=parseInt(document.getElementById('li-mo')?document.getElementById('li-mo').value:18);
+    var seed=33;var rv=rng(seed,months*4);
+    var lockTypes=[
+      {name:'technical (proprietary APIs)',growthRate:0.06,col:'#7F77DD'},
+      {name:'economic (process dependency)',growthRate:0.08,col:'#EF9F27'},
+      {name:'cognitive (skill atrophy)',growthRate:0.05,col:'#E24B4A'},
+      {name:'social (trust dependency)',growthRate:0.04,col:'#1D9E75'},
+    ];
+    var xs=Array.from({length:months},function(_,i){return i+1;});
+    var totalLock=xs.map(function(_,i){
+      return lockTypes.reduce(function(acc,lt,li){
+        return acc+0.05+lt.growthRate*i*0.5*(1+(rv[li*months+i]-0.5)*0.2);
+      },0)/lockTypes.length;
+    });
+    var reversibilityThreshold=0.60;
+    var lockPaths=lockTypes.map(function(lt,li){
+      var ys=xs.map(function(_,i){return Math.min(1.0,0.10+lt.growthRate*i*(1+(rv[li*months+i]-0.5)*0.15));});
+      return makePath(xs,ys,1,months,0,1.1,H);
+    });
+    var alertMonth=xs.find(function(x){return totalLock[x-1]>reversibilityThreshold;})||months+1;
+    return '<div class="sr"><span style="width:80px">months deployed</span><input type="range" id="li-mo" min="3" max="36" step="1" value="'+months+'" oninput="refresh(\'lockin\')"><span class="sv">'+months+' months</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(1,months,Array.from({length:6},function(_,i){return Math.round(1+i*(months-1)/5);}),H,function(v){return 'mo'+v;})+
+    lockPaths.map(function(p,i){return '<path d="'+p+'" fill="none" stroke="'+lockTypes[i].col+'" stroke-width="1.5"/>';}).join('')+
+    '<line x1="'+SP+'" y1="'+ly(reversibilityThreshold,0,1.1,H).toFixed(1)+'" x2="'+(SW-SP)+'" y2="'+ly(reversibilityThreshold,0,1.1,H).toFixed(1)+'" stroke="#E24B4A" stroke-width="0.5" stroke-dasharray="4 3"/>'+
+    '<text x="'+(SW-SP-2)+'" y="'+(ly(reversibilityThreshold,0,1.1,H)-4).toFixed(1)+'" text-anchor="end" font-size="9" fill="#E24B4A">reversibility threshold</text>'+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="10" fill="#7F77DD">technical lock-in</text>'+
+    '<text x="'+(SW-SP)+'" y="30" text-anchor="end" font-size="10" fill="#EF9F27">economic lock-in</text>'+
+    '<text x="'+(SW-SP)+'" y="42" text-anchor="end" font-size="10" fill="#E24B4A">cognitive lock-in</text>'+
+    '<text x="'+(SW-SP)+'" y="54" text-anchor="end" font-size="10" fill="#1D9E75">social lock-in</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('months to irreversibility',alertMonth<=months?alertMonth+' months':'not reached yet','when combined lock-in crosses threshold',alertMonth<=12?'var(--color-text-danger)':alertMonth<=24?'var(--color-text-warning)':'var(--color-text-success)')+''+
+    card('highest risk type','economic','process dependencies grow fastest','')+''+
+    card('mitigation','reversibility by design','document exit criteria before deployment','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> ReversibilityAssessment:\n    system_name: str\n    exit_criteria: list           <span class="cm"># conditions under which to shut down</span>\n    fallback_process: str         <span class="cm"># how the task is done without AI</span>\n    data_export_format: str       <span class="cm"># standard format for data portability</span>\n    skill_preservation_plan: str  <span class="cm"># how to maintain human capability</span>\n    vendor_alternatives: list     <span class="cm"># alternatives if provider changes terms</span>\n    max_dependency_pct: float     <span class="cm"># max % of process that can depend on AI</span>\n\n    <span class="kw">def</span> reversibility_score(self) -> float:\n        score = <span class="st">0.0</span>\n        <span class="kw">if</span> self.exit_criteria:         score += <span class="st">0.25</span>\n        <span class="kw">if</span> self.fallback_process:      score += <span class="st">0.25</span>\n        <span class="kw">if</span> self.data_export_format:    score += <span class="st">0.20</span>\n        <span class="kw">if</span> self.vendor_alternatives:   score += <span class="st">0.15</span>\n        <span class="kw">if</span> self.skill_preservation_plan: score += <span class="st">0.15</span>\n        <span class="kw">return</span> score\n\n<span class="cm"># The reversibility score should be computed BEFORE deployment</span>\n<span class="cm"># A score below 0.6 means the deployment plan needs revision</span>',
+  insight:'The most insidious form of lock-in is cognitive lock-in -- the gradual atrophy of the human skills that the AI system replaced. When an AI system handles medical image reading, radiologists who never read images lose the skill. When AI handles legal research, junior lawyers who never do research do not develop that skill. When AI handles code review, engineers who never review code lose the instinct. This atrophy happens slowly and invisibly, and it means that shutting down the AI system becomes increasingly difficult over time not because of technical dependencies, but because the human capability to replace it no longer exists. The mitigation requires active skill preservation: deliberately maintaining human capability in AI-assisted processes through rotation, practice, and oversight that is genuine rather than ceremonial.',
+  prompt:'How do I design a skill preservation programme for a process where AI handles 80% of the work that maintains human capability to take over fully if the AI system is unavailable?'
+},
+
+erosion:{
+  title:'Oversight erosion -- when human control becomes nominal',
+  tagline:'Oversight erosion is the gradual process by which human oversight of AI systems becomes less meaningful without any single decision to reduce it. Workloads grow, review queues back up, sample rates drop, and eventually the oversight layer exists only on paper. The humans nominally in the loop have no practical ability to catch or correct problems before they scale. This is different from a deliberate decision to remove oversight -- it happens as a side effect of scaling, budget pressure, and the path of least resistance.',
+  tags:['green','purple','coral'],tn:['oversight','erosion','governance'],
+  viz:function(){
+    var H=SH+20;
+    var months=parseInt(document.getElementById('oe-mo')?document.getElementById('oe-mo').value:24);
+    var seed=55;var rv=rng(seed,months*2);
+    var volume=Array.from({length:months},function(_,i){return Math.pow(1.12,i);});
+    var reviewCapacity=Array.from({length:months},function(_,i){return 1+i*0.03;});
+    var effectiveSampleRate=volume.map(function(v,i){return Math.min(1.0,reviewCapacity[i]/v);});
+    var meaningfulness=effectiveSampleRate.map(function(sr){
+      return sr>0.05?0.85:sr>0.01?0.60:sr>0.001?0.30:0.05;
+    });
+    var xs=Array.from({length:months},function(_,i){return i+1;});
+    var pathRate=makePath(xs,effectiveSampleRate,1,months,0,1.1,H);
+    var pathMean=makePath(xs,meaningfulness,1,months,0,1.1,H);
+    var alertMonth=xs.find(function(x){return effectiveSampleRate[x-1]<0.01;})||months+1;
+    return '<div class="sr"><span style="width:80px">months running</span><input type="range" id="oe-mo" min="6" max="48" step="1" value="'+months+'" oninput="refresh(\'erosion\')"><span class="sv">'+months+' months</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(1,months,Array.from({length:6},function(_,i){return Math.round(1+i*(months-1)/5);}),H,function(v){return 'mo'+v;})+
+    '<path d="'+pathRate+'" fill="none" stroke="#EF9F27" stroke-width="2"/>'+
+    '<path d="'+pathMean+'" fill="none" stroke="#7F77DD" stroke-width="2"/>'+
+    '<line x1="'+SP+'" y1="'+ly(0.01,0,1.1,H).toFixed(1)+'" x2="'+(SW-SP)+'" y2="'+ly(0.01,0,1.1,H).toFixed(1)+'" stroke="#E24B4A" stroke-width="0.5" stroke-dasharray="4 3"/>'+
+    '<text x="'+(SW-SP-2)+'" y="'+(ly(0.01,0,1.1,H)-4).toFixed(1)+'" text-anchor="end" font-size="9" fill="#E24B4A">1% sample rate = oversight nominal only</text>'+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="#EF9F27">effective sample rate</text>'+
+    '<text x="'+(SW-SP)+'" y="32" text-anchor="end" font-size="11" fill="#7F77DD">oversight meaningfulness</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('oversight becomes nominal',alertMonth<=months?'month '+alertMonth:'not yet','when sample rate drops below 1%',alertMonth<=18?'var(--color-text-danger)':'var(--color-text-warning)')+''+
+    card('sample rate at mo '+months,(effectiveSampleRate[months-1]*100).toFixed(2)+'%','with 12% monthly volume growth, flat review capacity','')+''+
+    card('mitigation','monitor sample rate','alert when effective rate drops below threshold','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> time\n\n<span class="kw">class</span> OversightErosionMonitor:\n    <span class="st">"Track whether oversight is meaningful or nominal"</span>\n    <span class="kw">def</span> __init__(self, min_sample_rate: float = <span class="st">0.01</span>,\n                 max_queue_age_hours: float = <span class="st">48</span>):\n        self.min_sample_rate = min_sample_rate\n        self.max_queue_age  = max_queue_age_hours\n\n    <span class="kw">def</span> assess(self, review_queue: list,\n               decisions_last_30d: int,\n               reviews_completed_30d: int) -> dict:\n        effective_rate = reviews_completed_30d / max(<span class="st">1</span>, decisions_last_30d)\n        oldest_in_queue = max(\n            (time.time() - r[<span class="st">"created_at"</span>]) / <span class="st">3600</span>\n            <span class="kw">for</span> r <span class="kw">in</span> review_queue\n        ) <span class="kw">if</span> review_queue <span class="kw">else</span> <span class="st">0</span>\n        alerts = []\n        <span class="kw">if</span> effective_rate < self.min_sample_rate:\n            alerts.append(<span class="st">f"Sample rate {effective_rate:.3%} below minimum {self.min_sample_rate:.1%}"</span>)\n        <span class="kw">if</span> oldest_in_queue > self.max_queue_age:\n            alerts.append(<span class="st">f"Queue age {oldest_in_queue:.0f}hrs exceeds {self.max_queue_age}hr limit"</span>)\n        <span class="kw">return</span> {\n            <span class="st">"effective_rate"</span>: effective_rate,\n            <span class="st">"meaningful"</span>: len(alerts) == <span class="st">0</span>,\n            <span class="st">"alerts"</span>: alerts\n        }',
+  insight:'The oversight erosion signal that is most reliably ignored is review queue age. A configured 5% sample rate with a 30-day review queue means that by the time a reviewer sees a decision, it is a month old, the model may have made 100,000 more decisions with the same potential problem, and it is too late to intervene meaningfully. Review queue age is the correct metric for oversight meaningfulness, not sample rate. A 5% sample rate with reviews completed within 24 hours is meaningful oversight. A 5% sample rate with reviews completed after 30 days is ceremonial oversight. Monitor queue age as a first-class metric, alert when it exceeds 48 hours, and treat it as a system health issue rather than a workload management issue.',
+  prompt:'How do I instrument an AI system so that oversight erosion becomes a visible, alertable metric that triggers intervention before the oversight layer becomes nominal?'
+},
+
+systemic:{
+  title:'Systemic risk -- correlated failures across interconnected AI systems',
+  tagline:'As AI systems become more prevalent and interconnected, the risk of correlated failures increases. Multiple systems trained on similar data, using similar architectures, or sharing infrastructure can fail simultaneously and in the same direction. A bias present in a widely-used foundation model propagates to every system built on top of it. A failure mode in a shared embedding model affects every downstream application. Systemic risk in AI is analogous to systemic risk in banking -- individually reasonable decisions that create dangerous collective fragility.',
+  tags:['blue','amber','coral'],tn:['systemic risk','correlation','fragility'],
+  viz:function(){
+    var H=SH+20;
+    var correlation=parseFloat(document.getElementById('sr-co')?document.getElementById('sr-co').value:0.70);
+    var nSystems=parseInt(document.getElementById('sr-ns')?document.getElementById('sr-ns').value:10);
+    var baseFailRate=parseFloat(document.getElementById('sr-bf')?document.getElementById('sr-bf').value:0.05);
+    var independentFailAny=1-Math.pow(1-baseFailRate,nSystems);
+    var correlatedFailAny=1-(1-baseFailRate*nSystems*(1+(nSystems-1)*correlation*0.1));
+    var correlatedFailMany=baseFailRate*correlation*nSystems*0.6;
+    var seed=66;var rv=rng(seed,20);
+    var corrVals=ls(0,1,50);
+    var pathIndep=makePath(corrVals,corrVals.map(function(){return independentFailAny;}),0,1,0,1.0,H);
+    var pathCorr=makePath(corrVals,corrVals.map(function(c){return Math.min(1,1-(1-baseFailRate*nSystems*(1+(nSystems-1)*c*0.1)));}),0,1,0,1.0,H);
+    var curX=lx(correlation,0,1).toFixed(1);
+    return '<div class="sr"><span style="width:88px">system correlation</span><input type="range" id="sr-co" min="0.0" max="1.0" step="0.05" value="'+correlation+'" oninput="refresh(\'systemic\')"><span class="sv">'+(correlation*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:88px">number of systems</span><input type="range" id="sr-ns" min="2" max="50" step="1" value="'+nSystems+'" oninput="refresh(\'systemic\')"><span class="sv">'+nSystems+' systems</span></div>'+
+    '<div class="sr"><span style="width:88px">base failure rate</span><input type="range" id="sr-bf" min="0.01" max="0.20" step="0.01" value="'+baseFailRate+'" oninput="refresh(\'systemic\')"><span class="sv">'+(baseFailRate*100).toFixed(0)+'%</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(0,1,[0,0.25,0.5,0.75,1.0],H,function(v){return (v*100).toFixed(0)+'%';})+
+    '<path d="'+pathIndep+'" fill="none" stroke="#1D9E75" stroke-width="1.5" stroke-dasharray="5 3"/>'+
+    '<path d="'+pathCorr+'" fill="none" stroke="#E24B4A" stroke-width="2"/>'+
+    '<line x1="'+curX+'" y1="'+SP+'" x2="'+curX+'" y2="'+(H-SP)+'" stroke="var(--color-border-secondary)" stroke-width="1.5" stroke-dasharray="3 2"/>'+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="#1D9E75">independent failures (baseline)</text>'+
+    '<text x="'+(SW-SP)+'" y="32" text-anchor="end" font-size="11" fill="#E24B4A">correlated failures (actual)</text>'+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="10" fill="var(--color-text-tertiary)">x-axis: correlation between systems | higher correlation = more systems fail together</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('any system fails',(Math.min(1,independentFailAny+correlatedFailAny*0.5)*100).toFixed(0)+'%','probability of at least one failure','')+''+
+    card('correlated failures',(correlatedFailMany*100).toFixed(0)+'% of systems','expected fraction failing simultaneously',correlatedFailMany>0.2?'var(--color-text-danger)':'')+''+
+    card('risk driver',correlation>0.5?'correlation dominates':'independent failures','at '+(correlation*100).toFixed(0)+'% correlation',correlation>0.5?'var(--color-text-danger)':'')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> numpy <span class="kw">as</span> np\n\n<span class="kw">def</span> systemic_risk_score(\n    system_failure_rates: list,\n    correlation_matrix: np.ndarray,\n) -> dict:\n    n = len(system_failure_rates)\n    rates = np.array(system_failure_rates)\n    <span class="cm"># Expected simultaneous failures (correlated)</span>\n    cov_contribution = np.sum(\n        correlation_matrix * np.outer(rates, rates)\n    ) - np.sum(rates**<span class="st">2</span>)  <span class="cm"># subtract diagonal (self-correlation)</span>\n    expected_correlated = np.sum(rates) + cov_contribution\n\n    <span class="cm"># Diversity score: lower = more homogeneous = higher systemic risk</span>\n    foundation_model_usage = sum(<span class="st">1</span> <span class="kw">for</span> _ <span class="kw">in</span> range(n)) / n\n    diversity_score = <span class="st">1</span> - np.mean(correlation_matrix[np.triu_indices(n, k=<span class="st">1</span>)])\n\n    <span class="kw">return</span> {\n        <span class="st">"expected_simultaneous_failures"</span>: float(expected_correlated),\n        <span class="st">"diversity_score"</span>: float(diversity_score),\n        <span class="st">"systemic_risk_level"</span>: (<span class="st">"high"</span> <span class="kw">if</span> diversity_score < <span class="st">0.4</span> <span class="kw">else</span>\n                                 <span class="st">"medium"</span> <span class="kw">if</span> diversity_score < <span class="st">0.7</span> <span class="kw">else</span> <span class="st">"low"</span>),\n    }',
+  insight:'The systemic risk that is building most rapidly in production AI is the concentration of the AI ecosystem around a small number of foundation models. When 80% of AI applications in a sector are built on the same foundation model, a failure mode or bias in that model propagates everywhere simultaneously. This is not hypothetical -- the alignment failures and factual errors in widely-used embedding models have already propagated to thousands of downstream applications. The mitigation at the organisational level is diversity: maintain capability in multiple model providers, test your system with alternative models to discover model-specific failure modes, and avoid architectures where a single foundation model is the only viable option for your use case.',
+  prompt:'How do I assess and reduce my organisation\'s systemic risk from over-dependence on a single foundation model provider, including fallback architecture design?'
+},
+
+mitigation:{
+  title:'Mitigation architecture -- designing against long-horizon failure',
+  tagline:'Long-horizon risks cannot be eliminated by any single technical control. They require an architecture of countermeasures that together make the failure modes harder to reach. The key properties to build in: reversibility (the ability to shut down or significantly modify the system), diversity (multiple independent approaches reducing correlated failure), oversight that remains meaningful as scale grows, and early warning systems that detect drift before it becomes irreversible. These are architectural commitments, not features added later.',
+  tags:['green','purple','teal'],tn:['mitigation','architecture','resilience'],
+  viz:function(){
+    var H=SH+20;
+    var controls=[
+      {name:'reversibility assessment before deploy',addresses:'lock-in',implemented:true,effort:1,col:'#1D9E75'},
+      {name:'capability scan on every model update',addresses:'capability overhang',implemented:true,effort:2,col:'#7F77DD'},
+      {name:'alignment anchor + drift detector',addresses:'goal drift',implemented:false,effort:3,col:'#EF9F27'},
+      {name:'meaningful oversight with queue SLA',addresses:'oversight erosion',implemented:true,effort:2,col:'#378ADD'},
+      {name:'multi-provider fallback architecture',addresses:'systemic risk',implemented:false,effort:4,col:'#D85A30'},
+      {name:'concentration risk assessment',addresses:'power concentration',implemented:false,effort:2,col:'#885FA5'},
+    ];
+    var implemented=parseInt(document.getElementById('mit-impl')?document.getElementById('mit-impl').value:3);
+    var updated=controls.map(function(c,i){return Object.assign({},c,{implemented:i<implemented});});
+    var coverage=updated.filter(function(c){return c.implemented;}).length/controls.length;
+    var barH=20,gap=7,startY=12;
+    var bw=SW-2*SP-240;
+    return '<div class="sr"><span style="width:88px">controls active</span><input type="range" id="mit-impl" min="0" max="6" step="1" value="'+implemented+'" oninput="refresh(\'mitigation\')"><span class="sv">'+implemented+' of 6</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    updated.map(function(c,i){
+      var y=startY+i*(barH+gap);
+      var fw=(bw*(1-c.effort/6)).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+14)+'" font-size="10" fill="'+(c.implemented?'var(--color-text-secondary)':'#E24B4A')+'" font-weight="'+(c.implemented?400:500)+'">'+(c.implemented?'active  ':'MISSING ')+c.name+'</text>'+
+      '<rect x="'+(SP+240)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+240)+'" y="'+y+'" width="'+fw+'" height="'+barH+'" rx="3" fill="'+(c.implemented?c.col:'#888780')+'" opacity="'+(c.implemented?0.75:0.3)+'"/>'+
+      '<text x="'+(SP+244+parseFloat(fw))+'" y="'+(y+14)+'" font-size="8" fill="'+(c.implemented?c.col:'var(--color-text-tertiary)')+'">'+c.effort+'wk | addresses: '+c.addresses+'</text>';
+    }).join('')+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('controls active',implemented+' of '+controls.length,'long-horizon mitigation coverage',coverage>0.8?'var(--color-text-success)':coverage>0.5?'var(--color-text-warning)':'var(--color-text-danger)')+''+
+    card('unaddressed risks',updated.filter(function(c){return !c.implemented;}).map(function(c){return c.addresses.split(' ')[0];}).join(', ')||'none','long-horizon risks without active mitigations','')+''+
+    card('total effort',controls.reduce(function(a,c){return a+c.effort;},0)+' weeks','to implement all six controls','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> LongHorizonMitigationPlan:\n    system_name: str\n    exit_criteria: list          <span class="cm"># conditions that trigger shutdown</span>\n    fallback_providers: list     <span class="cm"># alternative models if primary fails</span>\n    capability_scan_cadence: str <span class="cm"># how often to scan for new capabilities</span>\n    alignment_anchor_version: str\n    oversight_queue_sla_hours: int\n    concentration_review_cadence: str\n\n    <span class="kw">def</span> readiness_score(self) -> float:\n        score = <span class="st">0.0</span>\n        <span class="kw">if</span> self.exit_criteria:            score += <span class="st">0.20</span>\n        <span class="kw">if</span> len(self.fallback_providers)>=<span class="st">2</span>: score += <span class="st">0.20</span>\n        <span class="kw">if</span> self.capability_scan_cadence:   score += <span class="st">0.20</span>\n        <span class="kw">if</span> self.alignment_anchor_version:  score += <span class="st">0.20</span>\n        <span class="kw">if</span> self.oversight_queue_sla_hours <= <span class="st">48</span>: score += <span class="st">0.20</span>\n        <span class="kw">return</span> score\n\n    <span class="kw">def</span> gaps(self) -> list:\n        missing = []\n        <span class="kw">if not</span> self.exit_criteria:\n            missing.append(<span class="st">"define exit criteria before deployment"</span>)\n        <span class="kw">if</span> len(self.fallback_providers) < <span class="st">2</span>:\n            missing.append(<span class="st">"add at least two alternative model providers"</span>)\n        <span class="kw">if not</span> self.alignment_anchor_version:\n            missing.append(<span class="st">"create alignment anchor before first fine-tune"</span>)\n        <span class="kw">return</span> missing',
+  insight:'The mitigation that is most consistently absent from AI deployment plans is exit criteria -- explicit, documented conditions under which the system would be shut down or significantly modified. Without exit criteria defined before deployment, the decision to shut down a system always happens under pressure, with the system already deeply embedded, and with strong incentives to find reasons not to act. Exit criteria written in advance, when there is no pressure, are far more likely to be acted on when the conditions are met. The minimum viable exit criteria for any AI deployment: a threshold accuracy below which the system is suspended, a maximum drift rate for alignment properties, a maximum concentration risk score, and a human review process for cases that fail automated gates.',
+  prompt:'How do I define exit criteria for an AI system before deployment that will be genuinely actionable when conditions are met, and how do I ensure they are reviewed and enforced rather than ignored under pressure?'
+}
+
+};
+
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  if(!silent){
+    document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active');});
+    if(btn) btn.classList.add('active');
+  }
+  var c=C[key];
+  var tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  var tagsHtml=c.tags.map(function(t,i){return '<span class="tag '+tm[t]+'">'+c.tn[i]+'</span>';}).join('');
+  document.getElementById('content').innerHTML=
+    '<div class="ctitle">'+c.title+'</div>'+
+    '<div style="margin:6px 0 14px">'+tagsHtml+'</div>'+
+    '<div class="ctag">'+c.tagline+'</div>'+
+    c.viz()+
+    '<div class="twocol">'+
+      '<div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>'+c.code+'</pre></div>'+
+      '<div>'+
+        '<div class="clabel" style="margin-bottom:8px">Architect insight</div>'+
+        '<div class="insight">'+c.insight+'</div>'+
+        '<button class="ask-btn" onclick="sendPrompt(\''+c.prompt.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')">Ask Claude: '+c.prompt.slice(0,42)+'... &#8599;</button>'+
+      '</div>'+
+    '</div>';
+}
+show('overhang',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

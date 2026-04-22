@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stakeholder Comms | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Stakeholder Comms</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive stakeholder communications reference for AI architects covering stakeholder mapping, translating metrics, managing expectations, incident communication, status reporting, explaining model limits, and building trust</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('mapping',this)">Stakeholder mapping</button>
+  <button class="nb" onclick="show('translating',this)">Translating metrics</button>
+  <button class="nb" onclick="show('expectations',this)">Managing expectations</button>
+  <button class="nb" onclick="show('incidents',this)">Incident comms</button>
+  <button class="nb" onclick="show('reporting',this)">Status reporting</button>
+  <button class="nb" onclick="show('limits',this)">Explaining model limits</button>
+  <button class="nb" onclick="show('trust',this)">Building trust</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+var SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axisX(x0,x1,tks,h,fmt){
+  h=h||SH;var b=h-SP;
+  var s='<line x1="'+SP+'" y1="'+b+'" x2="'+(SW-SP)+'" y2="'+b+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  tks.forEach(function(t){
+    var px=lx(t,x0,x1).toFixed(1);
+    s+='<text x="'+px+'" y="'+(b+13)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">'+(fmt?fmt(t):t)+'</text>';
+    s+='<line x1="'+px+'" y1="'+b+'" x2="'+px+'" y2="'+(b+4)+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  });
+  return s;
+}
+function ls(a,b,n){return Array.from({length:n||200},function(_,i){return a+(b-a)*i/((n||200)-1);});}
+function makePath(xs,ys,x0,x1,yMin,yMax,h){
+  h=h||SH;
+  return 'M'+xs.map(function(x,i){return lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMin,yMax,h).toFixed(1);}).join('L');
+}
+function rng(seed,n){
+  var s=seed;
+  return Array.from({length:n},function(){s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;});
+}
+function fmtN(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'K':n.toFixed(0);}
+function card(label,val,sub,col){
+  return '<div class="mcard"><div class="mcard-label">'+label+'</div><div class="mcard-val"'+(col?' style="color:'+col+'"':'')+'>'+val+'</div><div class="mcard-sub">'+sub+'</div></div>';
+}
+
+var C={
+
+mapping:{
+  title:'Stakeholder mapping -- who needs what and why',
+  tagline:'Different stakeholders have fundamentally different concerns about the same AI system. The CFO wants payback period and cost per unit. The CTO wants scalability and technical risk. Legal wants auditability and liability. The product team wants user experience. End users want reliability. Speaking the same message to all of them fails all of them. Stakeholder mapping defines each audience, their primary concern, their success metric, and their worst fear -- then tailors communication to each.',
+  tags:['purple','teal','blue'],tn:['stakeholders','communication','alignment'],
+  viz:function(){
+    var H=SH+30;
+    var selected=document.getElementById('sm-sel')?document.getElementById('sm-sel').value:'cfo';
+    var stakeholders={
+      cfo:{name:'CFO',concern:'ROI and cost control',metric:'payback period, cost per unit',fear:'spent budget, got nothing',power:0.9,interest:0.6,col:'#534AB7'},
+      cto:{name:'CTO',concern:'technical risk and scale',metric:'uptime, latency, maintainability',fear:'vendor lock-in, tech debt',power:0.85,interest:0.9,col:'#1D9E75'},
+      legal:{name:'Legal',concern:'liability and compliance',metric:'audit trail, explainability',fear:'regulatory fine, lawsuit',power:0.7,interest:0.5,col:'#EF9F27'},
+      pm:{name:'Product',concern:'user experience and velocity',metric:'feature adoption, NPS',fear:'model failure embarrasses users',power:0.6,interest:0.85,col:'#D85A30'},
+      ops:{name:'Operations',concern:'reliability and maintenance burden',metric:'incident rate, on-call load',fear:'3am pagerduty from AI failure',power:0.5,interest:0.8,col:'#378ADD'},
+      user:{name:'End Users',concern:'accuracy and trustworthiness',metric:'task completion, error rate',fear:'wrong answer causes real harm',power:0.4,interest:0.95,col:'#885FA5'},
+    };
+    var s=stakeholders[selected]||stakeholders.cfo;
+    var keys=Object.keys(stakeholders);
+    var cx=SW/2,cy=H/2-10,rx=180,ry=70;
+    var angles=keys.map(function(_,i){return -Math.PI/2+(2*Math.PI*i/keys.length);});
+    return '<div class="sr"><span style="width:72px">stakeholder</span>'+
+    '<select id="sm-sel" onchange="refresh(\'mapping\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    keys.map(function(k){return '<option value="'+k+'"'+(k===selected?' selected':'')+'>'+stakeholders[k].name+'</option>';}).join('')+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    keys.map(function(k,i){
+      var sk=stakeholders[k];
+      var ax=(cx+rx*Math.cos(angles[i])).toFixed(1);
+      var ay=(cy+ry*Math.sin(angles[i])).toFixed(1);
+      var isSel=k===selected;
+      return '<circle cx="'+ax+'" cy="'+ay+'" r="'+(isSel?22:16)+'" fill="'+sk.col+'" opacity="'+(isSel?0.9:0.35)+'"/>'+
+      '<text x="'+ax+'" y="'+(parseFloat(ay)+4)+'" text-anchor="middle" font-size="'+(isSel?10:8)+'" fill="#fff" font-weight="'+(isSel?500:400)+'">'+sk.name+'</text>'+
+      (isSel?'<line x1="'+ax+'" y1="'+(parseFloat(ay)+22)+'" x2="'+cx+'" y2="'+(cy-8)+'" stroke="'+sk.col+'" stroke-width="1.5" stroke-dasharray="4 2"/>':'');
+    }).join('')+
+    '<rect x="'+(cx-110)+'" y="'+(cy-32)+'" width="220" height="64" rx="8" fill="var(--color-background-primary)" stroke="'+s.col+'" stroke-width="1.5"/>'+
+    '<text x="'+cx+'" y="'+(cy-14)+'" text-anchor="middle" font-size="10" fill="'+s.col+'" font-weight="500">concern: '+s.concern+'</text>'+
+    '<text x="'+cx+'" y="'+(cy+2)+'" text-anchor="middle" font-size="9" fill="var(--color-text-secondary)">metric: '+s.metric+'</text>'+
+    '<text x="'+cx+'" y="'+(cy+18)+'" text-anchor="middle" font-size="9" fill="var(--color-text-tertiary)">fear: '+s.fear+'</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('influence level',(s.power*100).toFixed(0)+'% power','ability to cancel or reshape project',s.power>0.7?'var(--color-text-danger)':'')+''+
+    card('engagement needed',(s.interest*100).toFixed(0)+'% interest','how closely they follow the work',s.interest>0.7?'var(--color-text-success)':'')+''+
+    card('strategy',s.power>0.7&&s.interest>0.7?'manage closely':s.power>0.7?'keep satisfied':s.interest>0.7?'keep informed':'monitor','based on power-interest matrix','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> Stakeholder:\n    role: str\n    concern: str\n    language: str      <span class="cm"># vocabulary that resonates</span>\n    metric: str        <span class="cm"># what they actually measure success by</span>\n    fear: str          <span class="cm"># what would make them pull funding or block</span>\n    power: float       <span class="cm"># 0-1 influence over project</span>\n    interest: float    <span class="cm"># 0-1 engagement level</span>\n\n    <span class="kw">def</span> comms_strategy(self) -> str:\n        <span class="kw">if</span> self.power > <span class="st">0.7</span> <span class="kw">and</span> self.interest > <span class="st">0.7</span>:\n            <span class="kw">return</span> <span class="st">"manage closely -- weekly sync, involve in decisions"</span>\n        <span class="kw">elif</span> self.power > <span class="st">0.7</span>:\n            <span class="kw">return</span> <span class="st">"keep satisfied -- monthly update, focus on ROI"</span>\n        <span class="kw">elif</span> self.interest > <span class="st">0.7</span>:\n            <span class="kw">return</span> <span class="st">"keep informed -- regular updates, invite to demos"</span>\n        <span class="kw">else</span>:\n            <span class="kw">return</span> <span class="st">"monitor -- quarterly updates sufficient"</span>\n\nSTAKEHOLDERS = [\n    Stakeholder(<span class="st">"CFO"</span>,<span class="st">"ROI"</span>,<span class="st">"dollars, payback period"</span>,<span class="st">"cost per unit"</span>,<span class="st">"wasted budget"</span>,<span class="st">0.9</span>,<span class="st">0.6</span>),\n    Stakeholder(<span class="st">"CTO"</span>,<span class="st">"tech risk"</span>,<span class="st">"uptime, latency, scale"</span>,<span class="st">"p99 latency"</span>,<span class="st">"vendor lock-in"</span>,<span class="st">0.85</span>,<span class="st">0.9</span>),\n    Stakeholder(<span class="st">"Legal"</span>,<span class="st">"liability"</span>,<span class="st">"audit trail, explainability"</span>,<span class="st">"compliance rate"</span>,<span class="st">"regulatory fine"</span>,<span class="st">0.7</span>,<span class="st">0.5</span>),\n]',
+  insight:'The power-interest matrix is the single most useful tool for prioritising stakeholder communication effort. Stakeholders with high power and high interest require weekly engagement and direct involvement in decisions -- if you surprise them, they feel disrespected and become blockers. High-power, low-interest stakeholders need regular ROI updates but not technical detail -- they want confidence the investment is sound, not architecture diagrams. The most common mistake is giving everyone the same briefing. A CTO and a CFO at the same meeting will both leave unsatisfied: the CTO wanted technical depth, the CFO wanted business impact numbers. Separate audiences, separate messages, separate cadences.',
+  prompt:'How do I design a stakeholder communication plan for an AI project that tailors message, format, and cadence to each stakeholder segment without overwhelming my own time?'
+},
+
+translating:{
+  title:'Translating metrics -- from accuracy to business impact',
+  tagline:'A 92% accuracy score means nothing to anyone outside the ML team. The architect\'s job is to translate technical metrics into the language each stakeholder cares about. Accuracy becomes error rate reduction. Error rate reduction becomes cost avoidance. Cost avoidance becomes payback period. The translation chain must be explicit and defensible -- not "this will improve customer satisfaction" but "3% reduction in routing errors saves 450 support hours per month at $45 average handle time, worth $243K annually".',
+  tags:['amber','teal','purple'],tn:['metrics','translation','business value'],
+  viz:function(){
+    var H=SH+20;
+    var accuracy=parseFloat(document.getElementById('tr-ac')?document.getElementById('tr-ac').value:0.92);
+    var baseline=parseFloat(document.getElementById('tr-bl')?document.getElementById('tr-bl').value:0.72);
+    var volume=parseInt(document.getElementById('tr-vo')?document.getElementById('tr-vo').value:50000);
+    var costPerError=parseFloat(document.getElementById('tr-ce')?document.getElementById('tr-ce').value:9.00);
+    var errorsBase=Math.round(volume*(1-baseline));
+    var errorsNew=Math.round(volume*(1-accuracy));
+    var errorsAvoided=errorsBase-errorsNew;
+    var annualSaving=errorsAvoided*12*costPerError;
+    var chain=[
+      {label:'ML metric',value:(accuracy*100).toFixed(0)+'% accuracy',col:'#888780'},
+      {label:'operational metric',value:(errorsAvoided).toLocaleString()+' fewer errors/mo',col:'#7F77DD'},
+      {label:'resource metric',value:(errorsAvoided*costPerError).toFixed(0)+' hrs saved/mo',col:'#1D9E75'},
+      {label:'financial metric',value:'$'+annualSaving.toLocaleString()+'/year',col:'#EF9F27'},
+    ];
+    var nodeW=110,nodeH=36,gap=14;
+    var totalW=chain.length*nodeW+(chain.length-1)*gap;
+    var startX=(SW-totalW)/2;
+    var y=H/2-nodeH/2;
+    return '<div class="sr"><span style="width:72px">model accuracy</span><input type="range" id="tr-ac" min="0.5" max="0.99" step="0.01" value="'+accuracy+'" oninput="refresh(\'translating\')"><span class="sv">'+(accuracy*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:72px">baseline accuracy</span><input type="range" id="tr-bl" min="0.3" max="0.85" step="0.01" value="'+baseline+'" oninput="refresh(\'translating\')"><span class="sv">'+(baseline*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:72px">monthly volume</span><input type="range" id="tr-vo" min="1000" max="1000000" step="1000" value="'+volume+'" oninput="refresh(\'translating\')"><span class="sv">'+fmtN(volume)+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+(H+20)+'">'+
+    chain.map(function(c,i){
+      var x=startX+i*(nodeW+gap);
+      return '<rect x="'+x.toFixed(1)+'" y="'+y+'" width="'+nodeW+'" height="'+nodeH+'" rx="8" fill="'+c.col+'" opacity="0.8"/>'+
+      '<text x="'+(x+nodeW/2).toFixed(1)+'" y="'+(y+13)+'" text-anchor="middle" font-size="8" fill="#fff">'+c.label+'</text>'+
+      '<text x="'+(x+nodeW/2).toFixed(1)+'" y="'+(y+26)+'" text-anchor="middle" font-size="9" fill="#fff" font-weight="500">'+c.value+'</text>'+
+      (i<chain.length-1?'<text x="'+(x+nodeW+gap/2).toFixed(1)+'" y="'+(y+nodeH/2+4)+'" text-anchor="middle" font-size="14" fill="var(--color-text-tertiary)">&#8594;</text>':'');
+    }).join('')+
+    '<text x="'+(SW/2)+'" y="'+(H+18)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">each step translates to the next stakeholder audience | CFO sees only the last node</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('errors avoided',errorsAvoided.toLocaleString()+'/mo','from '+(baseline*100).toFixed(0)+'% to '+(accuracy*100).toFixed(0)+'% accuracy','')+''+
+    card('annual saving','$'+annualSaving.toLocaleString(),'at $'+costPerError+'/error cost','var(--color-text-success)')+''+
+    card('accuracy improvement','+'+((accuracy-baseline)*100).toFixed(0)+'pp','never lead with this number to a CFO','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> MetricTranslation:\n    ml_metric: str\n    ml_value: float\n    baseline_value: float\n    monthly_volume: int\n    cost_per_error_usd: float\n    build_cost_usd: float\n\n    <span class="kw">def</span> errors_avoided_monthly(self) -> int:\n        base_errors = self.monthly_volume * (1 - self.baseline_value)\n        new_errors  = self.monthly_volume * (1 - self.ml_value)\n        <span class="kw">return</span> int(base_errors - new_errors)\n\n    <span class="kw">def</span> annual_saving(self) -> float:\n        <span class="kw">return</span> self.errors_avoided_monthly() * 12 * self.cost_per_error_usd\n\n    <span class="kw">def</span> payback_months(self) -> float:\n        monthly = self.errors_avoided_monthly() * self.cost_per_error_usd\n        <span class="kw">return</span> self.build_cost_usd / monthly <span class="kw">if</span> monthly > <span class="st">0</span> <span class="kw">else</span> float(<span class="st">"inf"</span>)\n\n    <span class="kw">def</span> cfo_summary(self) -> str:\n        <span class="kw">return</span> (\n            <span class="st">f"The system eliminates {self.errors_avoided_monthly():,} errors/month, "</span>\n            <span class="st">f"saving ${self.annual_saving():,.0f}/year. "</span>\n            <span class="st">f"Build cost of ${self.build_cost_usd:,.0f} recoups in {self.payback_months():.1f} months."</span>\n        )',
+  insight:'The translation chain breaks most often at the "cost per error" step because teams either do not know this number or use a value that is not defensible. When a CFO asks how you arrived at $9 per routing error, "we estimated it" ends the conversation badly. The number needs to come from actual operational data: average handle time for a misrouted ticket, loaded hourly cost of support staff, and the fraction of handle time attributable to routing versus resolution. Build the cost-per-error calculation from first principles with a finance partner before the executive presentation, not during it. A conservative, well-sourced number that the CFO can verify is worth ten times more than an optimistic number that cannot be defended.',
+  prompt:'How do I build a defensible cost-per-error calculation for my specific use case that will survive scrutiny from a finance team during a business case review?'
+},
+
+expectations:{
+  title:'Managing expectations -- what AI can and cannot do',
+  tagline:'Overpromising is the most common cause of failed AI projects that were technically successful. When stakeholders expect 99% accuracy and get 87%, they consider the project a failure regardless of how much value 87% accuracy delivers. Expectation management has two components: setting the right level before the project starts, and calibrating continuously as you learn more. The discipline is quoting confidence intervals, not point estimates, and distinguishing between what the model achieves in benchmarks versus what users will experience in production.',
+  tags:['coral','purple','amber'],tn:['expectations','communication','trust'],
+  viz:function(){
+    var H=SH+20;
+    var promised=parseFloat(document.getElementById('ex-pr')?document.getElementById('ex-pr').value:0.95);
+    var delivered=parseFloat(document.getElementById('ex-dl')?document.getElementById('ex-dl').value:0.87);
+    var months=ls(0,12,13);
+    var seed=42;var rv=rng(seed,13);
+    var actualPerf=months.map(function(_,i){return Math.min(0.97,0.60+i*0.024+rv[i]*0.03-0.015);});
+    var expectLine=months.map(function(){return promised;});
+    var conservLine=months.map(function(_,i){return Math.min(0.97,0.58+i*0.025+0.03);});
+    var pathActual=makePath(months,actualPerf,0,12,0.5,1.0,H);
+    var pathExpect=makePath(months,expectLine,0,12,0.5,1.0,H);
+    var pathConserv=makePath(months,conservLine,0,12,0.5,1.0,H);
+    var gap=promised-delivered;
+    var satisfactionAggressive=Math.max(0,1-(gap*3));
+    var satisfactionConservative=Math.min(1,delivered/conservLine[12]+0.1);
+    return '<div class="sr"><span style="width:88px">promised accuracy</span><input type="range" id="ex-pr" min="0.6" max="0.99" step="0.01" value="'+promised+'" oninput="refresh(\'expectations\')"><span class="sv">'+(promised*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:88px">delivered accuracy</span><input type="range" id="ex-dl" min="0.5" max="0.99" step="0.01" value="'+delivered+'" oninput="refresh(\'expectations\')"><span class="sv">'+(delivered*100).toFixed(0)+'%</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(0,12,[0,3,6,9,12],H,function(v){return 'mo'+v;})+
+    '<path d="'+pathExpect+'" fill="none" stroke="#E24B4A" stroke-width="1.5" stroke-dasharray="5 3"/>'+
+    '<path d="'+pathConserv+'" fill="none" stroke="#1D9E75" stroke-width="1.5" stroke-dasharray="5 3"/>'+
+    '<path d="'+pathActual+'" fill="none" stroke="#7F77DD" stroke-width="2"/>'+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="10" fill="#E24B4A">aggressive promise: '+(promised*100).toFixed(0)+'%</text>'+
+    '<text x="'+(SW-SP)+'" y="30" text-anchor="end" font-size="10" fill="#1D9E75">conservative promise: ~'+(conservLine[12]*100).toFixed(0)+'%</text>'+
+    '<text x="'+(SW-SP)+'" y="42" text-anchor="end" font-size="10" fill="#7F77DD">actual performance</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('expectation gap',gap>0?'-'+( gap*100).toFixed(0)+'pp':'+'+( Math.abs(gap)*100).toFixed(0)+'pp',gap>0?'under-delivered vs promise':'over-delivered vs promise',gap>0.05?'var(--color-text-danger)':gap<-0.02?'var(--color-text-success)':'')+''+
+    card('stakeholder satisfaction',gap>0.05?'low -- project seen as failure':gap>0.02?'mixed -- concern raised':'high -- exceeded expectations',gap>0.05?'over-promise causes this':gap<-0.02?'conservative promise pays off':'')+''+
+    card('recommendation','under-promise by 5pp','quote p10 of your confidence interval, not p50','var(--color-text-success)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n<span class="kw">import</span> numpy <span class="kw">as</span> np\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> PerformanceCommitment:\n    task: str\n    eval_score: float           <span class="cm"># what you measured in development</span>\n    eval_confidence_interval: tuple  <span class="cm"># (lower, upper) 95% CI</span>\n    production_discount: float  <span class="cm"># expected perf drop in production</span>\n\n    <span class="kw">def</span> stakeholder_commitment(self) -> str:\n        <span class="cm"># Commit to p10 of CI minus production discount</span>\n        conservative = self.eval_confidence_interval[<span class="st">0</span>] - self.production_discount\n        <span class="kw">return</span> <span class="st">f"We expect {conservative*100:.0f}-{self.eval_score*100:.0f}% accuracy in production."</span>\n\n    <span class="kw">def</span> what_not_to_say(self) -> str:\n        <span class="kw">return</span> <span class="st">f"We achieved {self.eval_score*100:.0f}% in testing so expect that in production."</span>\n\n<span class="cm"># Always report uncertainty, not point estimates</span>\nbenchmark = PerformanceCommitment(\n    task=<span class="st">"ticket routing"</span>,\n    eval_score=<span class="st">0.91</span>,\n    eval_confidence_interval=(<span class="st">0.87</span>, <span class="st">0.94</span>),\n    production_discount=<span class="st">0.04</span>,  <span class="cm"># expect 4pp drop vs eval</span>\n)\nprint(benchmark.stakeholder_commitment())\n<span class="cm"># "We expect 83-91% accuracy in production."</span>',
+  insight:'The production discount is the expectation management concept most teams fail to communicate. Models perform worse in production than in development for predictable reasons: the eval set does not fully represent the tail of real-world inputs, users phrase things differently than annotators, and edge cases occur more frequently than anticipated. A model that achieves 91% on your carefully curated eval set should be promised at 83-87% to stakeholders, not 91%. The technical team knows this but often does not communicate it because it feels like underselling. In fact, delivering 88% against an 85% commitment builds credibility; delivering 88% against a 91% commitment destroys it. Quote a range, not a point; quote the lower end of that range as the commitment.',
+  prompt:'How do I calculate a defensible production discount for my model that accounts for distribution shift between evaluation and production, and communicate it credibly?'
+},
+
+incidents:{
+  title:'Incident communication -- what to say when things go wrong',
+  tagline:'AI system incidents require different communication than software incidents because the failure mode is often ambiguous. A model returning incorrect information is not a 500 error -- there is no exception, no stack trace, and no obvious trigger. Stakeholder communication during AI incidents must address three questions immediately: what is the user impact, do we know the cause, and what is the mitigation. The structure that works is: observation first, hypothesis second, action third. Speculation without data loses trust permanently.',
+  tags:['teal','coral','blue'],tn:['incidents','crisis comms','trust'],
+  viz:function(){
+    var H=SH+30;
+    var phase=document.getElementById('inc-ph')?document.getElementById('inc-ph').value:'detected';
+    var phases={
+      detected:{
+        title:'Detection (0-15 min)',
+        audience:'engineering team only',
+        message:'AI system anomaly detected. Investigating scope and cause. No external communication yet.',
+        actions:['isolate affected endpoints','check monitoring dashboards','form incident team'],
+        col:'#EF9F27',urgency:0.5
+      },
+      assessed:{
+        title:'Assessment (15-60 min)',
+        audience:'engineering + product',
+        message:'Issue confirmed: [describe scope]. Root cause under investigation. Estimated resolution: [time range].',
+        actions:['notify product team','prepare user messaging','escalate if safety-critical'],
+        col:'#D85A30',urgency:0.7
+      },
+      communicated:{
+        title:'External comms (1-2 hrs)',
+        audience:'all stakeholders + users',
+        message:'We identified an issue affecting [X% of requests]. We have [mitigated/are mitigating] by [action]. Impact: [describe]. Expected resolution: [time].',
+        actions:['post status page update','email affected customers','brief exec team'],
+        col:'#E24B4A',urgency:0.9
+      },
+      resolved:{
+        title:'Resolution + post-mortem',
+        audience:'all stakeholders',
+        message:'Issue resolved at [time]. Root cause: [explain]. We have implemented [fix] and will [prevent recurrence by action].',
+        actions:['publish post-mortem','add regression test','update runbook'],
+        col:'#1D9E75',urgency:0.2
+      },
+    };
+    var ph=phases[phase]||phases.detected;
+    var phKeys=Object.keys(phases);
+    var nodeW=(SW-2*SP)/phKeys.length-8;
+    var y=14;var barH=28;
+    return '<div class="sr"><span style="width:72px">phase</span>'+
+    '<select id="inc-ph" onchange="refresh(\'incidents\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    phKeys.map(function(k){return '<option value="'+k+'"'+(k===phase?' selected':'')+'>'+phases[k].title+'</option>';}).join('')+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+(H)+'">'+
+    phKeys.map(function(k,i){
+      var x=SP+i*(nodeW+8);
+      var isSel=k===phase;
+      var ph2=phases[k];
+      return '<rect x="'+x+'" y="'+y+'" width="'+nodeW+'" height="'+barH+'" rx="6" fill="'+ph2.col+'" opacity="'+(isSel?0.85:0.3)+'"/>'+
+      '<text x="'+(x+nodeW/2)+'" y="'+(y+11)+'" text-anchor="middle" font-size="8" fill="#fff">'+(isSel?'>> ':'')+ph2.title+'</text>'+
+      '<text x="'+(x+nodeW/2)+'" y="'+(y+22)+'" text-anchor="middle" font-size="7" fill="rgba(255,255,255,0.8)">'+ph2.audience+'</text>'+
+      (i<phKeys.length-1?'<text x="'+(x+nodeW+4)+'" y="'+(y+barH/2+4)+'" text-anchor="middle" font-size="12" fill="var(--color-text-tertiary)">&#8594;</text>':'');
+    }).join('')+
+    '<rect x="'+SP+'" y="'+(y+barH+10)+'" width="'+(SW-2*SP)+'" height="60" rx="6" fill="var(--color-background-primary)" stroke="'+ph.col+'" stroke-width="1"/>'+
+    '<text x="'+(SP+8)+'" y="'+(y+barH+26)+'" font-size="10" fill="'+ph.col+'" font-weight="500">message template:</text>'+
+    '<text x="'+(SP+8)+'" y="'+(y+barH+40)+'" font-size="9" fill="var(--color-text-secondary)">'+ph.message.slice(0,90)+'</text>'+
+    '<text x="'+(SP+8)+'" y="'+(y+barH+54)+'" font-size="9" fill="var(--color-text-secondary)">'+ph.message.slice(90,180)+'</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('required actions',ph.actions.join(' / '),'immediate steps for this phase','')+''+
+    card('audience',ph.audience,'who receives this communication','')+''+
+    card('urgency',(ph.urgency*100).toFixed(0)+'%','communication urgency at this phase',ph.urgency>0.7?'var(--color-text-danger)':'')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n<span class="kw">from</span> enum <span class="kw">import</span> Enum\n\n<span class="kw">class</span> IncidentSeverity(Enum):\n    SEV1 = <span class="st">"critical"</span>   <span class="cm"># wrong outputs causing user harm</span>\n    SEV2 = <span class="st">"high"</span>      <span class="cm"># significant quality degradation</span>\n    SEV3 = <span class="st">"medium"</span>    <span class="cm"># partial degradation, workaround exists</span>\n    SEV4 = <span class="st">"low"</span>       <span class="cm"># cosmetic, no user impact</span>\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> IncidentUpdate:\n    severity: IncidentSeverity\n    observation: str    <span class="cm"># what we know for certain</span>\n    hypothesis: str     <span class="cm"># what we think caused it (clearly labelled)</span>\n    action: str         <span class="cm"># what we are doing right now</span>\n    eta: str            <span class="cm"># honest estimate, not optimistic</span>\n\n    <span class="kw">def</span> format_for_executives(self) -> str:\n        <span class="kw">return</span> (\n            <span class="st">f"[{self.severity.value.upper()}] {self.observation} "</span>\n            <span class="st">f"We believe this is caused by {self.hypothesis} "</span>\n            <span class="st">f"(investigating). Action: {self.action}. ETA: {self.eta}."</span>\n        )\n\n<span class="cm"># Never say: "The AI is broken" -- too vague</span>\n<span class="cm"># Never say: "We will fix it soon" -- no commitment</span>\n<span class="cm"># Always: observation + hypothesis (labelled) + action + ETA</span>',
+  insight:'The incident communication failure that destroys stakeholder trust most thoroughly is speculation presented as fact. When the cause is unknown, saying "the model is hallucinating because of a data issue" sounds authoritative but may be completely wrong. When the real cause turns out to be different, you have now communicated twice: once with wrong information and once with a correction. Both damage trust. The structure that preserves trust: clearly separate what you know (observation) from what you think (hypothesis, explicitly labelled) from what you are doing (action). The phrase "we believe this may be caused by X, and we are investigating" is honest and actionable. The phrase "the cause is X" when you do not actually know is a mistake that compounds.',
+  prompt:'How do I build an incident communication runbook for AI-specific failures that distinguishes between model quality degradation, infrastructure failures, and data issues for non-technical stakeholders?'
+},
+
+reporting:{
+  title:'Status reporting -- keeping stakeholders informed without overwhelming them',
+  tagline:'Status reporting for AI projects fails in two directions: too little and stakeholders feel left in the dark, too much and they disengage or lose signal in noise. The right cadence and depth depends on project phase and stakeholder type. During active development, executives want a weekly three-sentence update. During incidents, real-time updates. Post-launch, monthly metrics with year-on-year comparison. The format that works consistently: traffic light status, one-sentence summary, key number, and one risk or blocker.',
+  tags:['green','blue','purple'],tn:['reporting','communication','cadence'],
+  viz:function(){
+    var H=SH+20;
+    var phase=document.getElementById('rp-ph')?document.getElementById('rp-ph').value:'active';
+    var phases={
+      scoping:{name:'Scoping',cadence:'bi-weekly',depth:'high',format:'decision doc + Q&A',col:'#7F77DD'},
+      active:{name:'Active dev',cadence:'weekly',depth:'medium',format:'3 bullets + blockers',col:'#1D9E75'},
+      launch:{name:'Launch',cadence:'daily',depth:'high',format:'go/no-go checklist',col:'#E24B4A'},
+      production:{name:'Production',cadence:'monthly',depth:'low',format:'metrics dashboard',col:'#EF9F27'},
+    };
+    var metrics=[
+      {name:'velocity',active:0.82,scoping:0.55,production:0.60,launch:0.90},
+      {name:'quality',active:0.78,scoping:0.40,production:0.88,launch:0.85},
+      {name:'risk level',active:0.65,scoping:0.80,production:0.25,launch:0.70},
+      {name:'stakeholder concern',active:0.45,scoping:0.70,production:0.20,launch:0.85},
+    ];
+    var ph=phases[phase]||phases.active;
+    var barH=22,gap=8,startY=12;
+    var bw=SW-2*SP-160;
+    var phKeys=Object.keys(phases);
+    return '<div class="sr"><span style="width:72px">project phase</span>'+
+    '<select id="rp-ph" onchange="refresh(\'reporting\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    phKeys.map(function(k){return '<option value="'+k+'"'+(k===phase?' selected':'')+'>'+phases[k].name+'</option>';}).join('')+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    metrics.map(function(m,i){
+      var y=startY+i*(barH+gap);
+      var val=m[phase]||0.5;
+      var fw=(bw*val).toFixed(1);
+      var col=val>0.75?'#E24B4A':val>0.5?'#EF9F27':'#1D9E75';
+      if(m.name==='velocity'||m.name==='quality'){col=val>0.75?'#1D9E75':val>0.5?'#EF9F27':'#E24B4A';}
+      return '<text x="'+SP+'" y="'+(y+15)+'" font-size="11" fill="var(--color-text-secondary)">'+m.name+'</text>'+
+      '<rect x="'+(SP+160)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>'+
+      '<rect x="'+(SP+160)+'" y="'+y+'" width="'+fw+'" height="'+barH+'" rx="4" fill="'+col+'" opacity="0.75"/>'+
+      '<text x="'+(SP+164+parseFloat(fw))+'" y="'+(y+15)+'" font-size="9" fill="'+col+'">'+(val*100).toFixed(0)+'%</text>';
+    }).join('')+
+    '<text x="'+(SW/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">recommended: '+ph.cadence+' cadence | depth: '+ph.depth+' | format: '+ph.format+'</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('cadence',ph.cadence,'how often to update this stakeholder group','')+''+
+    card('format',ph.format,'what to include at this project phase','')+''+
+    card('depth',ph.depth,'how much detail stakeholders need now','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n<span class="kw">from</span> typing <span class="kw">import</span> Literal\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> WeeklyUpdate:\n    status: Literal[<span class="st">"green"</span>, <span class="st">"amber"</span>, <span class="st">"red"</span>]\n    headline: str          <span class="cm"># one sentence -- what happened this week</span>\n    key_metric: str        <span class="cm"># one number that matters most right now</span>\n    blocker_or_risk: str   <span class="cm"># one thing that could derail progress</span>\n    ask: str               <span class="cm"># what you need from stakeholders (if anything)</span>\n\n    <span class="kw">def</span> format_email(self) -> str:\n        status_emoji = {<span class="st">"green"</span>:<span class="st">"green circle"</span>,<span class="st">"amber"</span>:<span class="st">"yellow circle"</span>,<span class="st">"red"</span>:<span class="st">"red circle"</span>}[self.status]\n        <span class="kw">return</span> (\n            <span class="st">f"[{status_emoji}] AI Project Update\\n\\n"</span>\n            <span class="st">f"Status: {self.headline}\\n"</span>\n            <span class="st">f"Key number: {self.key_metric}\\n"</span>\n            <span class="st">f"Risk/blocker: {self.blocker_or_risk}\\n"</span>\n            <span class="st">f"Ask: {self.ask or \'No action needed.\'}\\n"</span>\n        )\n\n<span class="cm"># Example: concise, scannable, actionable</span>\nupdate = WeeklyUpdate(\n    status=<span class="st">"amber"</span>,\n    headline=<span class="st">"Eval accuracy reached 87% -- 3pp short of 90% target."</span>,\n    key_metric=<span class="st">"87% accuracy on routing eval (target: 90%)"</span>,\n    blocker_or_risk=<span class="st">"Edge case failures on multi-topic tickets."</span>,\n    ask=<span class="st">"Confirm whether 87% is acceptable for limited launch."</span>,\n)',
+  insight:'The weekly status update mistake that causes the most executive disengagement is burying the most important information in paragraph three. Executives read the first sentence and the ask. Everything else is supporting detail they may or may not read. The format that consistently works: status colour first (green/amber/red), one-sentence headline that contains the most important fact, one key number, one risk or blocker, one ask or action item. That is four lines. If it takes longer than 30 seconds to read, it is too long for a weekly executive update. Reserve longer formats for quarterly reviews and major decision points. The goal of the weekly update is not to inform completely -- it is to maintain trust and surface issues that need attention.',
+  prompt:'How do I design a status reporting template for each stakeholder segment that takes less than 30 minutes per week to produce but keeps every audience appropriately informed?'
+},
+
+limits:{
+  title:'Explaining model limits -- setting honest boundaries',
+  tagline:'Model limitations are not failures to hide -- they are boundaries to communicate proactively. A model that confidently produces wrong answers in specific scenarios is a known limitation that stakeholders should know about before they discover it in production. The communication discipline is: identify the top three failure modes before launch, describe each with a concrete example, explain the mitigation in place, and set the expectation that monitoring will detect new failure modes. Discovering limits in production feels like a betrayal; disclosing them in advance builds trust.',
+  tags:['amber','purple','coral'],tn:['model limits','honesty','trust'],
+  viz:function(){
+    var H=SH+30;
+    var selected=document.getElementById('lm-sel')?document.getElementById('lm-sel').value:'hallucination';
+    var limits={
+      hallucination:{
+        name:'Confident hallucination',
+        frequency:0.03,severity:0.85,mitigation:0.70,
+        desc:'Model states incorrect facts confidently when asked about specific details it may not know.',
+        fix:'Add retrieval step for factual queries. Include confidence signals in output.',
+        col:'#E24B4A'
+      },
+      edge_cases:{
+        name:'Edge case failures',
+        frequency:0.08,severity:0.55,mitigation:0.60,
+        desc:'Performance degrades on inputs outside the training distribution -- unusual formats, rare languages.',
+        fix:'Add distribution monitoring. Route low-confidence outputs to human review.',
+        col:'#EF9F27'
+      },
+      adversarial:{
+        name:'Adversarial inputs',
+        frequency:0.01,severity:0.90,mitigation:0.80,
+        desc:'Model can be prompted to produce unhelpful or off-policy outputs by crafted inputs.',
+        fix:'Input validation layer. Regular red-teaming. Guardrails on output.',
+        col:'#D85A30'
+      },
+      stale_knowledge:{
+        name:'Knowledge cutoff',
+        frequency:0.12,severity:0.40,mitigation:0.85,
+        desc:'Model lacks knowledge of events after its training cutoff date.',
+        fix:'RAG for time-sensitive queries. Surface uncertainty when recency matters.',
+        col:'#7F77DD'
+      },
+    };
+    var lm=limits[selected]||limits.hallucination;
+    var keys=Object.keys(limits);
+    var metrics=['frequency','severity','mitigation'],vals=[lm.frequency,lm.severity,lm.mitigation],cols=['#EF9F27','#E24B4A','#1D9E75'];
+    var barH=24,gap=9,startY=12;
+    var bw=SW-2*SP-160;
+    return '<div class="sr"><span style="width:72px">limitation</span>'+
+    '<select id="lm-sel" onchange="refresh(\'limits\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    keys.map(function(k){return '<option value="'+k+'"'+(k===selected?' selected':'')+'>'+limits[k].name+'</option>';}).join('')+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+(H)+'">'+
+    metrics.map(function(m,i){
+      var y=startY+i*(barH+gap);
+      var fw=(bw*vals[i]).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+16)+'" font-size="11" fill="var(--color-text-secondary)">'+m+'</text>'+
+      '<rect x="'+(SP+160)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>'+
+      '<rect x="'+(SP+160)+'" y="'+y+'" width="'+fw+'" height="'+barH+'" rx="4" fill="'+cols[i]+'" opacity="0.75"/>'+
+      '<text x="'+(SP+164+parseFloat(fw))+'" y="'+(y+16)+'" font-size="9" fill="'+cols[i]+'">'+(vals[i]*100).toFixed(0)+'%</text>';
+    }).join('')+
+    '<text x="'+SP+'" y="'+(startY+3*(barH+gap)+4)+'" font-size="9" fill="var(--color-text-secondary)" font-style="italic">'+lm.desc+'</text>'+
+    '<text x="'+SP+'" y="'+(startY+3*(barH+gap)+18)+'" font-size="9" fill="'+lm.col+'" font-weight="500">mitigation: '+lm.fix+'</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('occurrence rate',(lm.frequency*100).toFixed(0)+'% of requests','how often this failure mode appears',lm.frequency>0.05?'var(--color-text-danger)':'var(--color-text-warning)')+''+
+    card('severity when occurs',(lm.severity*100).toFixed(0)+'%','impact on user when failure happens',lm.severity>0.7?'var(--color-text-danger)':'var(--color-text-warning)')+''+
+    card('mitigation coverage',(lm.mitigation*100).toFixed(0)+'%','how well current fix reduces risk',lm.mitigation>0.75?'var(--color-text-success)':'var(--color-text-warning)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> ModelLimitation:\n    name: str\n    description: str\n    concrete_example: str    <span class="cm"># specific failing input</span>\n    frequency: float         <span class="cm"># fraction of requests affected</span>\n    severity: float          <span class="cm"># 0-1 impact when it occurs</span>\n    mitigation: str          <span class="cm"># what you are doing about it</span>\n    residual_risk: str       <span class="cm"># what remains after mitigation</span>\n\n    <span class="kw">def</span> stakeholder_disclosure(self) -> str:\n        <span class="kw">return</span> (\n            <span class="st">f"Known limitation: {self.name}.\\n"</span>\n            <span class="st">f"What it means: {self.description}\\n"</span>\n            <span class="st">f"Example: {self.concrete_example}\\n"</span>\n            <span class="st">f"How often: approximately {self.frequency*100:.1f}% of requests.\\n"</span>\n            <span class="st">f"What we have done: {self.mitigation}\\n"</span>\n            <span class="st">f"Remaining risk: {self.residual_risk}"</span>\n        )\n\nhallucination_risk = ModelLimitation(\n    name=<span class="st">"Confident factual errors"</span>,\n    description=<span class="st">"Model sometimes states incorrect specific facts with high confidence"</span>,\n    concrete_example=<span class="st">"Citing a policy version number that does not exist"</span>,\n    frequency=<span class="st">0.03</span>,\n    severity=<span class="st">0.8</span>,\n    mitigation=<span class="st">"Retrieval-augmented generation for policy queries"</span>,\n    residual_risk=<span class="st">"RAG does not cover all query types -- human review on high-stakes outputs"</span>,\n)',
+  insight:'Pre-disclosing model limitations is counterintuitive but it is one of the highest-trust signals an AI team can send. It demonstrates that the team understands the system deeply, that they are not hiding problems, and that they have thought about risk mitigation. The structure that works: name the limitation, give a concrete example of when it occurs (not an abstract description), state the frequency as a number, and describe what you have done and what residual risk remains. The concrete example is the most important element -- it transforms an abstract technical limitation into something the stakeholder can evaluate and make an informed decision about. Abstract descriptions like "the model may occasionally produce incorrect outputs" say nothing actionable.',
+  prompt:'How do I identify the three most important model limitations to disclose to stakeholders before launch, and how do I describe each one in a way that is honest without being alarming?'
+},
+
+trust:{
+  title:'Building trust -- the long game in stakeholder relationships',
+  tagline:'Trust in AI systems is built incrementally and lost suddenly. It accumulates through a track record of accurate forecasts, transparent limitation disclosure, timely incident communication, and consistent delivery against commitments. The architect who builds trust has a different relationship with stakeholders than one who does not: budget decisions go their way, risk tolerance is higher, and they are consulted before problems escalate. Trust is not a soft metric -- it is the difference between projects that get funded for a second phase and projects that get cancelled after the first.',
+  tags:['green','purple','teal'],tn:['trust','credibility','long-term'],
+  viz:function(){
+    var H=SH+20;
+    var months=ls(1,12,12);
+    var seed=55;var rv=rng(seed,36);
+    var trustHonest=months.map(function(_,i){return Math.min(0.95,0.35+i*0.055+rv[i]*0.03);});
+    var trustOverpromise=months.map(function(_,i){
+      if(i<4) return 0.50+i*0.02+rv[i+12]*0.05;
+      if(i<6) return 0.58-i*0.04+rv[i+12]*0.04;
+      return Math.max(0.20,0.42-(i-6)*0.03+rv[i+12]*0.03);
+    });
+    var trustSilent=months.map(function(_,i){return Math.min(0.60,0.30+i*0.025+rv[i+24]*0.04);});
+    var pathHonest=makePath(months,trustHonest,1,12,0,1.0,H);
+    var pathOver=makePath(months,trustOverpromise,1,12,0,1.0,H);
+    var pathSilent=makePath(months,trustSilent,1,12,0,1.0,H);
+    return '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(1,12,[1,3,6,9,12],H,function(v){return 'mo'+v;})+
+    '<path d="'+pathOver+'" fill="none" stroke="#E24B4A" stroke-width="2"/>'+
+    '<path d="'+pathSilent+'" fill="none" stroke="#888780" stroke-width="2" stroke-dasharray="5 3"/>'+
+    '<path d="'+pathHonest+'" fill="none" stroke="#1D9E75" stroke-width="2.5"/>'+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="10" fill="#E24B4A">overpromise/underdeliver</text>'+
+    '<text x="'+(SW-SP)+'" y="30" text-anchor="end" font-size="10" fill="#888780">silent/opaque comms</text>'+
+    '<text x="'+(SW-SP)+'" y="42" text-anchor="end" font-size="10" fill="#1D9E75">honest + consistent</text>'+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="10" fill="var(--color-text-tertiary)">trust trajectory over 12 months | honest comms dominates long-term</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('trust builder 1','accurate forecasting','commit to ranges, not points; deliver within them','')+''+
+    card('trust builder 2','proactive disclosure','surface problems before stakeholders discover them','')+''+
+    card('trust builder 3','consistent cadence','regular updates even when nothing went wrong','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> TrustLedger:\n    <span class="st">"Track trust-building and trust-eroding events over time"</span>\n    events: list = field(default_factory=list)\n\n    TRUST_EVENTS = {\n        <span class="st">"delivered_on_commitment"</span>:     +<span class="st">10</span>,\n        <span class="st">"proactive_issue_disclosure"</span>:  +<span class="st">8</span>,\n        <span class="st">"accurate_forecast"</span>:           +<span class="st">6</span>,\n        <span class="st">"timely_incident_update"</span>:       +<span class="st">5</span>,\n        <span class="st">"underdelivered_commitment"</span>:   -<span class="st">15</span>,\n        <span class="st">"surprise_problem"</span>:            -<span class="st">20</span>,\n        <span class="st">"missed_incident_update"</span>:      -<span class="st">10</span>,\n        <span class="st">"silent_on_bad_news"</span>:          -<span class="st">12</span>,\n    }\n\n    <span class="kw">def</span> record(self, event_type: str, note: str = <span class="st">""</span>):\n        delta = self.TRUST_EVENTS.get(event_type, <span class="st">0</span>)\n        self.events.append({<span class="st">"type"</span>:event_type,<span class="st">"delta"</span>:delta,<span class="st">"note"</span>:note})\n\n    <span class="kw">def</span> score(self) -> int:\n        <span class="kw">return</span> sum(e[<span class="st">"delta"</span>] <span class="kw">for</span> e <span class="kw">in</span> self.events)\n\n    <span class="kw">def</span> trust_level(self) -> str:\n        s = self.score()\n        <span class="kw">if</span> s > <span class="st">40</span>: <span class="kw">return</span> <span class="st">"high -- budget decisions go your way"</span>\n        <span class="kw">if</span> s > <span class="st">10</span>: <span class="kw">return</span> <span class="st">"moderate -- scrutiny on estimates"</span>\n        <span class="kw">return</span> <span class="st">"low -- every decision challenged"</span>',
+  insight:'Trust asymmetry is the most important thing to internalise about stakeholder relationships in AI: it takes six months of consistent, honest communication to build moderate trust, and one major unannounced failure to destroy it. The trust events that carry the highest negative weight are not technical failures -- they are communication failures. A model that degrades and the team says nothing until a stakeholder notices costs 20 trust points. The same degradation, proactively disclosed with a mitigation plan, costs zero trust points and may even build trust. The practical implication: the communication response to a problem is often more important to the stakeholder relationship than the technical resolution. Fix the communication gap first, then fix the model.',
+  prompt:'How do I design a communication culture within my AI team that ensures problems are disclosed proactively to stakeholders before they are discovered externally?'
+}
+
+};
+
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  if(!silent){
+    document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active');});
+    if(btn) btn.classList.add('active');
+  }
+  var c=C[key];
+  var tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  var tagsHtml=c.tags.map(function(t,i){return '<span class="tag '+tm[t]+'">'+c.tn[i]+'</span>';}).join('');
+  document.getElementById('content').innerHTML=
+    '<div class="ctitle">'+c.title+'</div>'+
+    '<div style="margin:6px 0 14px">'+tagsHtml+'</div>'+
+    '<div class="ctag">'+c.tagline+'</div>'+
+    c.viz()+
+    '<div class="twocol">'+
+      '<div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>'+c.code+'</pre></div>'+
+      '<div>'+
+        '<div class="clabel" style="margin-bottom:8px">Architect insight</div>'+
+        '<div class="insight">'+c.insight+'</div>'+
+        '<button class="ask-btn" onclick="sendPrompt(\''+c.prompt.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')">Ask Claude: '+c.prompt.slice(0,42)+'... &#8599;</button>'+
+      '</div>'+
+    '</div>';
+}
+show('mapping',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

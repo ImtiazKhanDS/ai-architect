@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feature Engineering | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Feature Engineering</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive feature engineering reference for AI architects — seven topics covering numeric transformations, categorical encoding, temporal features, missing data, interaction features, feature selection, and feature stores</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('numeric',this)">Numeric transforms</button>
+  <button class="nb" onclick="show('categorical',this)">Categorical encoding</button>
+  <button class="nb" onclick="show('temporal',this)">Temporal features</button>
+  <button class="nb" onclick="show('missing',this)">Missing data</button>
+  <button class="nb" onclick="show('interactions',this)">Interaction features</button>
+  <button class="nb" onclick="show('selection',this)">Feature selection</button>
+  <button class="nb" onclick="show('store',this)">Feature stores</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+const SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axX(x0,x1,tks,h,fmt){h=h||SH;const b=h-SP;return`<line x1="${SP}" y1="${b}" x2="${SW-SP}" y2="${b}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`+tks.map(t=>`<text x="${lx(t,x0,x1).toFixed(1)}" y="${b+13}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">${fmt?fmt(t):t}</text><line x1="${lx(t,x0,x1).toFixed(1)}" y1="${b}" x2="${lx(t,x0,x1).toFixed(1)}" y2="${b+4}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`).join('');}
+function ls(a,b,n){return Array.from({length:n||200},(_,i)=>a+(b-a)*i/((n||200)-1));}
+function pth(xs,ys,x0,x1,yMin,yMax,h){h=h||SH;return'M'+xs.map((x,i)=>lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMin,yMax,h).toFixed(1)).join('L');}
+function rng(seed,n){let s=seed;return Array.from({length:n},()=>{s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;});}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+const C={
+
+numeric:{
+  title:"Numeric transforms — scaling, normalising, and reshaping distributions",
+  tagline:"Raw numeric features rarely have the distribution that models expect. Linear models and neural networks assume roughly similar scales — a salary feature ranging 0–500K alongside an age feature ranging 0–100 will cause the optimizer to over-weight salary gradients. Tree models are scale-invariant but benefit from log transforms on skewed distributions. Choosing the wrong transform is the most common source of silent model underperformance on numeric data.",
+  tags:['purple','blue','teal'],tn:['preprocessing','numeric','transforms'],
+  viz(){
+    const skew=parseFloat(document.getElementById('num-sk')?.value??2.5);
+    const transform=document.getElementById('num-tr')?.value??'log';
+    const H=SH+10;
+    const n=120;
+    const seed=42;
+    const rv=rng(seed,n);
+    const raw=rv.map(v=>Math.pow(-Math.log(1-v*0.999),1/skew)*50+1);
+    const transforms={
+      none:  raw,
+      log:   raw.map(v=>Math.log1p(v)),
+      sqrt:  raw.map(v=>Math.sqrt(v)),
+      zscore:raw.map(v=>{const m=raw.reduce((a,b)=>a+b,0)/n;const s=Math.sqrt(raw.map(x=>(x-m)**2).reduce((a,b)=>a+b,0)/n);return(v-m)/s;}),
+      minmax:raw.map(v=>{const mn=Math.min(...raw),mx=Math.max(...raw);return(v-mn)/(mx-mn);}),
+      boxcox:raw.map(v=>skew!==1?(Math.pow(v+1,1-skew)-1)/(1-skew):Math.log(v+1)),
+    };
+    const vals=transforms[transform]||raw;
+    const mn=Math.min(...vals),mx=Math.max(...vals);
+    const bins=20;
+    const binW=(mx-mn)/bins;
+    const counts=Array(bins).fill(0);
+    vals.forEach(v=>{const b=Math.min(bins-1,Math.floor((v-mn)/binW));counts[b]++;});
+    const rawMn=Math.min(...raw),rawMx=Math.max(...raw);
+    const rawBinW=(rawMx-rawMn)/bins;
+    const rawCounts=Array(bins).fill(0);
+    raw.forEach(v=>{const b=Math.min(bins-1,Math.floor((v-rawMn)/rawBinW));rawCounts[b]++;});
+    const maxC=Math.max(...counts,...rawCounts)*1.1;
+    const barW=(SW-2*SP)/(bins*2+1);
+    return`
+<div class="sr"><span style="width:72px">skewness</span><input type="range" id="num-sk" min="0.5" max="5" step="0.1" value="${skew}" oninput="refresh('numeric')"><span class="sv">skew=${skew.toFixed(1)}</span></div>
+<div class="sr"><span style="width:72px">transform</span>
+<select id="num-tr" onchange="refresh('numeric')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">
+<option value="none">none (raw)</option>
+<option value="log" ${transform==='log'?'selected':''}>log1p</option>
+<option value="sqrt" ${transform==='sqrt'?'selected':''}>sqrt</option>
+<option value="zscore" ${transform==='zscore'?'selected':''}>z-score</option>
+<option value="minmax" ${transform==='minmax'?'selected':''}>min-max</option>
+<option value="boxcox" ${transform==='boxcox'?'selected':''}>box-cox</option>
+</select></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${rawCounts.map((c,i)=>{
+    const x=SP+i*(barW+1);
+    const bh=(H-SP-20)*(c/maxC);
+    return`<rect x="${x}" y="${H-SP-20-bh}" width="${barW}" height="${bh}" rx="1" fill="#888780" opacity="0.4"/>`;
+  }).join('')}
+  ${counts.map((c,i)=>{
+    const x=SP+(bins+1)*barW+(bins+1)+i*(barW+1);
+    const bh=(H-SP-20)*(c/maxC);
+    return`<rect x="${x}" y="${H-SP-20-bh}" width="${barW}" height="${bh}" rx="1" fill="#7F77DD" opacity="0.75"/>`;
+  }).join('')}
+  <text x="${SP+bins*barW/2}" y="${H-SP-4}" text-anchor="middle" font-size="10" fill="#888780">raw (skew=${skew.toFixed(1)})</text>
+  <text x="${SP+(bins+1+bins/2)*(barW+1)}" y="${H-SP-4}" text-anchor="middle" font-size="10" fill="#7F77DD">${transform} transform</text>
+  <line x1="${(SP+(bins+0.5)*(barW+1)).toFixed(1)}" y1="${SP}" x2="${(SP+(bins+0.5)*(barW+1)).toFixed(1)}" y2="${H-SP}" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="4 3"/>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">raw range</div><div class="mcard-val">${Math.min(...raw).toFixed(0)} – ${Math.max(...raw).toFixed(0)}</div><div class="mcard-sub">long right tail at skew ${skew.toFixed(1)}</div></div>
+  <div class="mcard"><div class="mcard-label">after ${transform}</div><div class="mcard-val">${Math.min(...vals).toFixed(2)} – ${Math.max(...vals).toFixed(2)}</div><div class="mcard-sub">${transform==='zscore'?'mean=0, std=1':transform==='minmax'?'bounded 0–1':'reduced tail'}</div></div>
+  <div class="mcard"><div class="mcard-label">best for</div><div class="mcard-val" style="font-size:12px">${{none:'tree models',log:'revenue, counts',sqrt:'rates, areas',zscore:'neural nets, LR',minmax:'bounded inputs',boxcox:'general skew'}[transform]}</div><div class="mcard-sub">${{none:'scale invariant',log:'compresses outliers',sqrt:'milder than log',zscore:'gradient stability',minmax:'bounded range req',boxcox:'MLE-optimal lambda'}[transform]}</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> StandardScaler, MinMaxScaler, PowerTransformer
+<span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> Pipeline
+
+<span class="cm"># Always fit transforms on TRAIN only — then apply to val/test</span>
+<span class="cm"># Fitting on full dataset = data leakage</span>
+X_train, X_val = train_test_split(X, test_size=<span class="st">0.2</span>, random_state=<span class="st">42</span>)
+
+<span class="cm"># Log transform for right-skewed features (revenue, counts, durations)</span>
+X_train[<span class="st">"log_salary"</span>] = np.log1p(X_train[<span class="st">"salary"</span>])  <span class="cm"># log1p handles zero</span>
+X_val[<span class="st">"log_salary"</span>]   = np.log1p(X_val[<span class="st">"salary"</span>])
+
+<span class="cm"># Z-score for neural nets / linear models — fit on train only</span>
+scaler = StandardScaler()
+X_train[[<span class="st">"age"</span>,<span class="st">"log_salary"</span>]] = scaler.fit_transform(X_train[[<span class="st">"age"</span>,<span class="st">"log_salary"</span>]])
+X_val[[<span class="st">"age"</span>,<span class="st">"log_salary"</span>]]   = scaler.transform(X_val[[<span class="st">"age"</span>,<span class="st">"log_salary"</span>]])
+
+<span class="cm"># Box-Cox: MLE-optimal lambda — use PowerTransformer for this</span>
+pt = PowerTransformer(method=<span class="st">"box-cox"</span>)   <span class="cm"># requires strictly positive values</span>
+X_train[<span class="st">"income_bc"</span>] = pt.fit_transform(X_train[[<span class="st">"salary"</span>]])
+X_val[<span class="st">"income_bc"</span>]   = pt.transform(X_val[[<span class="st">"salary"</span>]])
+
+<span class="cm"># Wrap everything in a Pipeline to prevent leakage in cross-validation</span>
+pipe = Pipeline([(<span class="st">"scaler"</span>, StandardScaler()), (<span class="st">"model"</span>, LogisticRegression())])`,
+  insight:"The most common numeric feature mistake is fitting the scaler on the full dataset before splitting, which causes data leakage. The scaler learns statistics (mean, std) from validation and test data, giving the model indirect access to information it should not have. The fix is always fit transforms on training data only, then apply the fitted transform to validation and test sets. The sklearn Pipeline enforces this correctly in cross-validation — it re-fits the scaler on each fold's training split. This is not pedantry: on small datasets the leakage from fitting on the full set can inflate validation metrics by 2–5 points, and you only discover the real performance in production.",
+  prompt:"How do I audit my feature preprocessing pipeline for data leakage from transforms fitted on the full dataset before train/val/test splitting?"
+},
+
+categorical:{
+  title:"Categorical encoding — turning labels into numbers models can use",
+  tagline:"Categorical variables require encoding before most models can use them. The choice of encoding strategy directly affects model quality and training stability. Label encoding imposes ordinal structure that does not exist. One-hot encoding explodes dimensionality with high-cardinality features. Target encoding is powerful but leaks label information if not done with cross-fitting. Embeddings learned end-to-end are the best option for high-cardinality categoricals in neural networks.",
+  tags:['amber','purple','teal'],tn:['encoding','categorical','preprocessing'],
+  viz(){
+    const cardinality=parseInt(document.getElementById('cat-c')?.value??50);
+    const nRows=parseInt(document.getElementById('cat-r')?.value??10000);
+    const H=SH+10;
+    const encodings=[
+      {name:'label',dims:1,leakRisk:0.05,quality:(c)=>c<=5?0.7:0.3,col:'#888780'},
+      {name:'one-hot',dims:cardinality,leakRisk:0.0,quality:(c)=>c<=30?0.82:0.45,col:'#7F77DD'},
+      {name:'target enc',dims:1,leakRisk:0.7,quality:(c)=>0.88,col:'#E24B4A'},
+      {name:'target+CV',dims:1,leakRisk:0.05,quality:(c)=>0.87,col:'#1D9E75'},
+      {name:'hashing',dims:16,leakRisk:0.0,quality:(c)=>c>100?0.78:0.72,col:'#EF9F27'},
+      {name:'embedding',dims:8,leakRisk:0.0,quality:(c)=>Math.min(0.93,0.7+c*0.003),col:'#534AB7'},
+    ];
+    const barH=20,gap=7,startY=12;
+    const bw=SW-2*SP-140;
+    return`
+<div class="sr"><span style="width:88px">cardinality</span><input type="range" id="cat-c" min="2" max="10000" step="10" value="${cardinality}" oninput="refresh('categorical')"><span class="sv">${cardinality} categories</span></div>
+<div class="sr"><span style="width:88px">dataset rows</span><input type="range" id="cat-r" min="100" max="1000000" step="1000" value="${nRows}" oninput="refresh('categorical')"><span class="sv">${nRows>=1e6?(nRows/1e6).toFixed(1)+'M':(nRows/1000).toFixed(0)+'K'}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${encodings.map((e,i)=>{
+    const y=startY+i*(barH+gap);
+    const q=e.quality(cardinality);
+    const qW=(bw*0.5*q).toFixed(1);
+    const lrW=(bw*0.25*e.leakRisk).toFixed(1);
+    const dimW=(bw*0.25*Math.min(1,e.dims/(cardinality*2))).toFixed(1);
+    return`<text x="${SP}" y="${y+14}" font-size="10" fill="${e.leakRisk>0.3?'#E24B4A':'var(--color-text-secondary)'}">${e.leakRisk>0.3?'⚠ ':' '}${e.name}</text>
+    <rect x="${SP+140}" y="${y}" width="${(bw*0.5).toFixed(1)}" height="${barH}" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>
+    <rect x="${SP+140}" y="${y}" width="${qW}" height="${barH}" rx="3" fill="${e.col}" opacity="0.75"/>
+    <rect x="${SP+140+bw*0.52}" y="${y}" width="${(bw*0.25).toFixed(1)}" height="${barH}" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>
+    <rect x="${SP+140+bw*0.52}" y="${y}" width="${lrW}" height="${barH}" rx="3" fill="${e.leakRisk>0.3?'#E24B4A':'#888780'}" opacity="${e.leakRisk>0.3?0.8:0.3}"/>
+    <rect x="${SP+140+bw*0.77}" y="${y}" width="${(bw*0.23).toFixed(1)}" height="${barH}" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>
+    <rect x="${SP+140+bw*0.77}" y="${y}" width="${dimW}" height="${barH}" rx="3" fill="#378ADD" opacity="0.5"/>`;
+  }).join('')}
+  <text x="${SP+140+bw*0.25}" y="${H-2}" text-anchor="middle" font-size="9" fill="var(--color-text-tertiary)">quality</text>
+  <text x="${SP+140+bw*0.645}" y="${H-2}" text-anchor="middle" font-size="9" fill="var(--color-text-tertiary)">leak risk</text>
+  <text x="${SP+140+bw*0.885}" y="${H-2}" text-anchor="middle" font-size="9" fill="var(--color-text-tertiary)">dims</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">recommended (card=${cardinality})</div><div class="mcard-val" style="font-size:12px;color:#534AB7">${cardinality<=5?'one-hot':cardinality<=50?'one-hot or target+CV':cardinality<=1000?'target+CV or embedding':'embedding'}</div><div class="mcard-sub">${cardinality<=5?'low cardinality — OHE is fine':cardinality>1000?'high card — learned embeddings win':'target encoding with cross-fitting'}</div></div>
+  <div class="mcard"><div class="mcard-label">one-hot dimensions</div><div class="mcard-val" style="color:${cardinality>100?'var(--color-text-danger)':'var(--color-text-primary)'}">${cardinality}</div><div class="mcard-sub">${cardinality>100?'dimensionality explosion — avoid OHE':'manageable'}</div></div>
+  <div class="mcard"><div class="mcard-label">target enc leak risk</div><div class="mcard-val" style="color:var(--color-text-danger)">high without CV</div><div class="mcard-sub">always use cross-fitting — never fit on full train</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> KFold
+
+<span class="cm"># Target encoding with cross-fitting — prevents leakage</span>
+<span class="kw">def</span> target_encode_cv(train: pd.DataFrame, col: str, target: str,
+                      n_splits: int = <span class="st">5</span>) -> pd.Series:
+    encoded = pd.Series(np.nan, index=train.index)
+    global_mean = train[target].mean()
+    kf = KFold(n_splits=n_splits, shuffle=<span class="st">True</span>, random_state=<span class="st">42</span>)
+    <span class="kw">for</span> train_idx, val_idx <span class="kw">in</span> kf.split(train):
+        fold_mean = train.iloc[train_idx].groupby(col)[target].mean()
+        encoded.iloc[val_idx] = train.iloc[val_idx][col].map(fold_mean)
+    <span class="cm"># Fill unseen categories with global mean</span>
+    encoded = encoded.fillna(global_mean)
+    <span class="kw">return</span> encoded
+
+<span class="cm"># Learned embeddings for high-cardinality categoricals (PyTorch)</span>
+<span class="kw">import</span> torch.nn <span class="kw">as</span> nn
+
+<span class="kw">class</span> CatEmbedModel(nn.Module):
+    <span class="kw">def</span> __init__(self, n_categories: int, embed_dim: int = <span class="st">8</span>):
+        super().__init__()
+        self.embed = nn.Embedding(n_categories + <span class="st">1</span>, embed_dim,
+                                   padding_idx=<span class="st">0</span>)  <span class="cm"># 0 = unknown</span>
+    <span class="kw">def</span> forward(self, cat_ids):
+        <span class="kw">return</span> self.embed(cat_ids)   <span class="cm"># → (batch, embed_dim)</span>
+
+<span class="cm"># Rule of thumb for embedding dim: min(50, (n_categories+1)//2)</span>`,
+  insight:"Target encoding without cross-fitting is one of the most common forms of data leakage in Kaggle-style solutions that look great in CV but fail in production. When you compute the target mean for each category using the full training set, the encoded value for each row contains information about that row's own label — the encoding literally tells the model 'rows with this category tend to have this label'. With cross-fitting, each row's encoding is computed from folds that exclude that row, eliminating the leakage. The production implication: store the per-category means computed on the training set and apply them at serving time. Never recompute encodings on incoming data — that would require labels you do not have.",
+  prompt:"How do I implement and validate that my target encoding pipeline has no data leakage, and how do I store and apply the encoding correctly at serving time?"
+},
+
+temporal:{
+  title:"Temporal features — extracting signal from time",
+  tagline:"Time is one of the richest feature sources in real-world ML. Raw timestamps carry almost no signal — a model cannot learn that '2024-03-15 14:32:07' means 'Friday afternoon in Q1'. Temporal feature engineering decomposes timestamps into learnable components: cyclical encodings of hour/day/month, time since events, rolling window aggregations, and lag features. The critical failure mode is temporal leakage — using future information to predict the past, which inflates offline metrics and produces models that fail in production.",
+  tags:['teal','amber','purple'],tn:['temporal','time series','leakage'],
+  viz(){
+    const windowH=parseInt(document.getElementById('temp-w')?.value??24);
+    const lagH=parseInt(document.getElementById('temp-l')?.value??1);
+    const H=SH+20;
+    const n=72;
+    const seed=99;
+    const rv=rng(seed,n);
+    const signal=Array.from({length:n},(_,i)=>
+      0.5*Math.sin(2*Math.PI*i/24)+0.3*Math.sin(2*Math.PI*i/168)+rv[i]*0.2
+    );
+    const rollingMean=signal.map((_,i)=>{
+      if(i<windowH)return null;
+      return signal.slice(i-windowH,i).reduce((a,b)=>a+b,0)/windowH;
+    });
+    const lagFeat=signal.map((_,i)=>i>=lagH?signal[i-lagH]:null);
+    const xs=ls(0,n-1,n);
+    const validXs=xs.filter((_,i)=>rollingMean[i]!==null);
+    const validRM=rollingMean.filter(v=>v!==null);
+    const pathSig=pth(xs,signal,0,n-1,-1.2,1.2,H);
+    const pathRM=validXs.length>1?pth(validXs,validRM,0,n-1,-1.2,1.2,H):null;
+    const leakZoneX=lx(n-1,0,n-1);
+    return`
+<div class="sr"><span style="width:80px">rolling window</span><input type="range" id="temp-w" min="1" max="48" step="1" value="${windowH}" oninput="refresh('temporal')"><span class="sv">${windowH}h</span></div>
+<div class="sr"><span style="width:80px">lag hours</span><input type="range" id="temp-l" min="1" max="24" step="1" value="${lagH}" oninput="refresh('temporal')"><span class="sv">lag-${lagH}h</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(0,n-1,[0,24,48,72],H,v=>`t${v}h`)}
+  <path d="${pathSig}" fill="none" stroke="var(--color-border-secondary)" stroke-width="1"/>
+  ${pathRM?`<path d="${pathRM}" fill="none" stroke="#7F77DD" stroke-width="2"/>`:``}
+  <path d="${pth(xs.filter((_,i)=>lagFeat[i]!==null),signal.filter((_,i)=>lagFeat[i]!==null).map((_,i)=>lagFeat[xs.filter((_,j)=>lagFeat[j]!==null)[i]]),0,n-1,-1.2,1.2,H)}" fill="none" stroke="#EF9F27" stroke-width="1.5" stroke-dasharray="4 2"/>
+  <rect x="${(leakZoneX-40).toFixed(1)}" y="${SP}" width="40" height="${H-2*SP}" fill="#E24B4A" opacity="0.08"/>
+  <text x="${leakZoneX-20}" y="${SP+14}" text-anchor="middle" font-size="9" fill="#E24B4A">leak zone</text>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="10" fill="#888780">raw signal</text>
+  <text x="${SW-SP}" y="30" text-anchor="end" font-size="10" fill="#7F77DD">rolling mean (${windowH}h)</text>
+  <text x="${SW-SP}" y="42" text-anchor="end" font-size="10" fill="#EF9F27">lag-${lagH}h feature</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">rolling window</div><div class="mcard-val">${windowH}h lookback</div><div class="mcard-sub">must use only past data — never future</div></div>
+  <div class="mcard"><div class="mcard-label">lag feature</div><div class="mcard-val">t-${lagH}h value</div><div class="mcard-sub">autoregressive signal — common in churn, fraud</div></div>
+  <div class="mcard"><div class="mcard-label">leakage check</div><div class="mcard-val" style="color:var(--color-text-success)">window uses past only</div><div class="mcard-sub">${windowH}h window: no future data at serve time</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Cyclical encoding — hour of day, day of week retain circular structure</span>
+<span class="kw">def</span> cyclical_encode(series: pd.Series, period: int):
+    angle = <span class="st">2</span> * np.pi * series / period
+    <span class="kw">return</span> np.sin(angle), np.cos(angle)
+
+df[<span class="st">"hour_sin"</span>], df[<span class="st">"hour_cos"</span>] = cyclical_encode(df[<span class="st">"timestamp"</span>].dt.hour, <span class="st">24</span>)
+df[<span class="st">"dow_sin"</span>],  df[<span class="st">"dow_cos"</span>]  = cyclical_encode(df[<span class="st">"timestamp"</span>].dt.dayofweek, <span class="st">7</span>)
+
+<span class="cm"># Rolling features — MUST sort by time first, group by entity</span>
+df = df.sort_values([<span class="st">"user_id"</span>, <span class="st">"timestamp"</span>])
+df[<span class="st">"spend_24h"</span>] = (
+    df.groupby(<span class="st">"user_id"</span>)[<span class="st">"amount"</span>]
+    .transform(<span class="kw">lambda</span> x: x.rolling(<span class="st">"24h"</span>, on=df.loc[x.index, <span class="st">"timestamp"</span>]).sum())
+)
+
+<span class="cm"># Lag features — shift within each entity group</span>
+df[<span class="st">"prev_amount"</span>] = df.groupby(<span class="st">"user_id"</span>)[<span class="st">"amount"</span>].shift(<span class="st">1</span>)
+df[<span class="st">"days_since_last"</span>] = (
+    df[<span class="st">"timestamp"</span>] - df.groupby(<span class="st">"user_id"</span>)[<span class="st">"timestamp"</span>].shift(<span class="st">1</span>)
+).dt.total_seconds() / <span class="st">86400</span>
+
+<span class="cm"># Leakage prevention: temporal train/val split — never random split on time series</span>
+cutoff = df[<span class="st">"timestamp"</span>].quantile(<span class="st">0.8</span>)
+train = df[df[<span class="st">"timestamp"</span>] < cutoff]
+val   = df[df[<span class="st">"timestamp"</span>] >= cutoff]`,
+  insight:"Cyclical encoding is consistently under-used. Hour 23 and hour 0 are 1 hour apart, but if you encode hour as an integer, the model sees them as 23 apart. Sine/cosine encoding wraps the cycle correctly: sin(2π×23/24) and sin(2π×0/24) are close in value, reflecting their true temporal proximity. The same applies to day-of-week, month, and any other periodic feature. The second temporal discipline that teams get wrong is the train/val split: random splitting of time series data causes temporal leakage — validation rows from the past are used to evaluate predictions about the past, inflating metrics. Always split temporally: train on data before a cutoff, validate on data after it.",
+  prompt:"How do I design a temporal cross-validation strategy for a time series prediction problem that prevents leakage and gives reliable estimates of production performance?"
+},
+
+missing:{
+  title:"Missing data — imputation strategies and missingness as signal",
+  tagline:"Missing data is never random in real systems. A missing credit score usually means no credit history — highly predictive. A missing delivery timestamp usually means the order was cancelled — the missingness itself is the signal. Naive imputation with mean or median discards this signal and can introduce bias. The right strategy depends on the missingness mechanism: MCAR (missing completely at random), MAR (missing at random given other variables), or MNAR (missing not at random — the value itself causes the missingness).",
+  tags:['coral','purple','teal'],tn:['imputation','missing data','preprocessing'],
+  viz(){
+    const missRate=parseFloat(document.getElementById('miss-r')?.value??0.15);
+    const mechanism=document.getElementById('miss-m')?.value??'mnar';
+    const H=SH+10;
+    const n=80;
+    const seed=55;
+    const rv=rng(seed,n*3);
+    const trueVals=rv.map(v=>v*100+20);
+    const isMissing=rv.map((v,i)=>{
+      if(mechanism==='mcar')return rv[i+n]<missRate;
+      if(mechanism==='mar') return rv[i+n]<missRate*(1+trueVals[i]/100);
+      return trueVals[i]>80&&rv[i+n]<missRate*4;
+    });
+    const observed=trueVals.filter((_,i)=>!isMissing[i]);
+    const meanImp=observed.reduce((a,b)=>a+b,0)/observed.length;
+    const strategies={
+      mean:trueVals.map((v,i)=>isMissing[i]?meanImp:v),
+      median:trueVals.map((v,i)=>isMissing[i]?observed.sort((a,b)=>a-b)[Math.floor(observed.length/2)]:v),
+      indicator:trueVals.map((v,i)=>isMissing[i]?0:v),
+    };
+    const xs=Array.from({length:n},(_,i)=>i);
+    const pathTrue=pth(xs,trueVals,0,n-1,0,130,H);
+    const pathMean=pth(xs,strategies.mean,0,n-1,0,130,H);
+    const missX=xs.filter((_,i)=>isMissing[i]);
+    const missY=trueVals.filter((_,i)=>isMissing[i]);
+    return`
+<div class="sr"><span style="width:80px">missing rate</span><input type="range" id="miss-r" min="0.02" max="0.40" step="0.01" value="${missRate}" oninput="refresh('missing')"><span class="sv">${(missRate*100).toFixed(0)}%</span></div>
+<div class="sr"><span style="width:80px">mechanism</span>
+<select id="miss-m" onchange="refresh('missing')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">
+<option value="mcar" ${mechanism==='mcar'?'selected':''}>MCAR (truly random)</option>
+<option value="mar" ${mechanism==='mar'?'selected':''}>MAR (depends on other vars)</option>
+<option value="mnar" ${mechanism==='mnar'?'selected':''}>MNAR (value causes missing)</option>
+</select></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(0,n-1,[0,20,40,60,80],H)}
+  <path d="${pathTrue}" fill="none" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="3 2"/>
+  <path d="${pathMean}" fill="none" stroke="#7F77DD" stroke-width="1.5"/>
+  ${missX.map((x,i)=>`<circle cx="${lx(x,0,n-1).toFixed(1)}" cy="${ly(trueVals[xs.indexOf(x)],0,130,H).toFixed(1)}" r="3" fill="#E24B4A" opacity="0.6"/>
+  <line x1="${lx(x,0,n-1).toFixed(1)}" y1="${ly(trueVals[xs.indexOf(x)],0,130,H).toFixed(1)}" x2="${lx(x,0,n-1).toFixed(1)}" y2="${ly(meanImp,0,130,H).toFixed(1)}" stroke="#E24B4A" stroke-width="1" opacity="0.4"/>`).join('')}
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="10" fill="#888780">true values (dashed)</text>
+  <text x="${SW-SP}" y="30" text-anchor="end" font-size="10" fill="#7F77DD">mean imputed (purple)</text>
+  <text x="${SW-SP}" y="42" text-anchor="end" font-size="10" fill="#E24B4A">missing points (red) — ${isMissing.filter(Boolean).length} of ${n}</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">missingness type</div><div class="mcard-val" style="color:${mechanism==='mnar'?'var(--color-text-danger)':mechanism==='mar'?'var(--color-text-warning)':'var(--color-text-success)'}">  ${mechanism.toUpperCase()}</div><div class="mcard-sub">${{mcar:'safe to impute with mean/median',mar:'impute using correlated features',mnar:'missingness IS signal — add indicator'}[mechanism]}</div></div>
+  <div class="mcard"><div class="mcard-label">missing count</div><div class="mcard-val" style="color:${isMissing.filter(Boolean).length/n>0.2?'var(--color-text-danger)':'var(--color-text-primary)'}  ">${isMissing.filter(Boolean).length} / ${n}</div><div class="mcard-sub">${(missRate*100).toFixed(0)}% missing — ${mechanism==='mnar'?'biased if imputed naively':' imputation reasonable'}</div></div>
+  <div class="mcard"><div class="mcard-label">recommended strategy</div><div class="mcard-val" style="font-size:12px">${{mcar:'mean/median + no indicator',mar:'model-based imputation',mnar:'impute + add indicator col'}[mechanism]}</div><div class="mcard-sub">add was_missing binary feature for MNAR</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> sklearn.impute <span class="kw">import</span> SimpleImputer, KNNImputer
+<span class="kw">from</span> sklearn.experimental <span class="kw">import</span> enable_iterative_imputer
+<span class="kw">from</span> sklearn.impute <span class="kw">import</span> IterativeImputer
+
+<span class="cm"># Step 1: always add missingness indicator BEFORE imputing</span>
+<span class="cm"># Preserves the signal that the value was missing</span>
+<span class="kw">for</span> col <span class="kw">in</span> df.columns:
+    <span class="kw">if</span> df[col].isna().any():
+        df[<span class="st">f"{col}_was_missing"</span>] = df[col].isna().astype(<span class="st">int</span>)
+
+<span class="cm"># MCAR: simple mean/median imputation is unbiased</span>
+imp_mean = SimpleImputer(strategy=<span class="st">"median"</span>)
+df[[<span class="st">"age"</span>]] = imp_mean.fit_transform(df[[<span class="st">"age"</span>]])
+
+<span class="cm"># MAR: KNN imputation uses correlated features</span>
+imp_knn = KNNImputer(n_neighbors=<span class="st">5</span>)
+df[[<span class="st">"income"</span>,<span class="st">"age"</span>,<span class="st">"tenure"</span>]] = imp_knn.fit_transform(
+    df[[<span class="st">"income"</span>,<span class="st">"age"</span>,<span class="st">"tenure"</span>]]
+)
+
+<span class="cm"># MCAR/MAR: MICE (iterative) — best quality, most expensive</span>
+imp_iter = IterativeImputer(max_iter=<span class="st">10</span>, random_state=<span class="st">42</span>)
+df_imputed = pd.DataFrame(imp_iter.fit_transform(df), columns=df.columns)
+
+<span class="cm"># Serving: apply fitted imputer — never refit on incoming data</span>
+X_serve = imp_mean.transform(X_new)  <span class="cm"># use training-fitted imputer</span>`,
+  insight:"Adding a binary was_missing indicator column before imputing is the highest-ROI imputation technique and the most consistently skipped. For MNAR variables, the fact that a value is missing is often more predictive than the imputed value. Credit score missing means no credit history; income missing on a loan application means the applicant may be hiding something. The imputed value (filled with mean) carries almost no signal; the binary indicator carries substantial signal. The cost is one extra column per imputed feature. The second discipline: always fit your imputer on training data only and apply the fitted imputer to serving data — never compute imputation statistics on incoming data because you will not have enough samples and you will introduce serving skew.",
+  prompt:"How do I systematically identify which missing features in my dataset are MNAR versus MCAR, and design the appropriate imputation strategy for each?"
+},
+
+interactions:{
+  title:"Interaction features — encoding relationships between variables",
+  tagline:"Many real-world relationships are multiplicative rather than additive. A high debt-to-income ratio is more informative than debt and income separately. A feature like 'high engagement but low conversion' requires the interaction of two variables. Linear models and shallow trees cannot learn these relationships without explicit interaction features. Deep neural networks learn interactions implicitly, but providing explicit interactions as inputs often accelerates training and improves final quality on structured data.",
+  tags:['blue','purple','amber'],tn:['interactions','feature creation','modeling'],
+  viz(){
+    const n=400;
+    const seed=77;
+    const rv=rng(seed,n*3);
+    const showInteraction=document.getElementById('int-show')?.value??'product';
+    const H=SH+10;
+    const x1=rv.map(v=>v*4-2);
+    const x2=rv.map((_,i)=>rv[i+n]*4-2);
+    const label=x1.map((v,i)=>v*x2[i]>0?1:0);
+    const feat={
+      product:x1.map((v,i)=>v*x2[i]),
+      ratio:x1.map((v,i)=>x2[i]!==0?v/x2[i]:0),
+      diff:x1.map((v,i)=>v-x2[i]),
+      raw:x1,
+    }[showInteraction]||x1;
+    const posVals=feat.filter((_,i)=>label[i]===1);
+    const negVals=feat.filter((_,i)=>label[i]===0);
+    const mn=Math.min(...feat),mx=Math.max(...feat);
+    const bins=24;
+    const bw2=(mx-mn)/bins;
+    const posCounts=Array(bins).fill(0);
+    const negCounts=Array(bins).fill(0);
+    posVals.forEach(v=>{const b=Math.min(bins-1,Math.floor((v-mn)/bw2));posCounts[b]++;});
+    negVals.forEach(v=>{const b=Math.min(bins-1,Math.floor((v-mn)/bw2));negCounts[b]++;});
+    const maxC=Math.max(...posCounts,...negCounts)*1.1;
+    const barW=(SW-2*SP)/bins-1;
+    const overlap=feat.reduce((acc,v,i)=>{
+      const b=Math.min(bins-1,Math.floor((v-mn)/bw2));
+      const pct=posCounts[b]/(posCounts[b]+negCounts[b]+0.001);
+      return acc+(pct>0.3&&pct<0.7?1:0);
+    },0)/n;
+    const separation=1-overlap;
+    return`
+<div class="sr"><span style="width:72px">feature</span>
+<select id="int-show" onchange="refresh('interactions')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">
+<option value="raw" ${showInteraction==='raw'?'selected':''}>x1 alone (no interaction)</option>
+<option value="diff" ${showInteraction==='diff'?'selected':''}>x1 - x2 (difference)</option>
+<option value="ratio" ${showInteraction==='ratio'?'selected':''}>x1 / x2 (ratio)</option>
+<option value="product" ${showInteraction==='product'?'selected':''}>x1 × x2 (product)</option>
+</select></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(0,bins-1,[0,6,12,18,23],H,v=>(mn+v*bw2).toFixed(1))}
+  ${posCounts.map((c,i)=>{
+    const x=SP+i*(barW+1);
+    const bh=(H-SP-20)*(c/maxC);
+    return`<rect x="${x}" y="${H-SP-20-bh}" width="${barW/2}" height="${bh}" rx="1" fill="#1D9E75" opacity="0.7"/>`;
+  }).join('')}
+  ${negCounts.map((c,i)=>{
+    const x=SP+i*(barW+1)+barW/2;
+    const bh=(H-SP-20)*(c/maxC);
+    return`<rect x="${x}" y="${H-SP-20-bh}" width="${barW/2}" height="${bh}" rx="1" fill="#E24B4A" opacity="0.7"/>`;
+  }).join('')}
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="10" fill="#1D9E75">class 1 (green)</text>
+  <text x="${SW-SP}" y="30" text-anchor="end" font-size="10" fill="#E24B4A">class 0 (red)</text>
+  <text x="${SP}" y="${H-4}" font-size="10" fill="var(--color-text-tertiary)">class separation with ${showInteraction==='raw'?'x1 alone':showInteraction+' interaction'}</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">class separation</div><div class="mcard-val" style="color:${separation>0.6?'var(--color-text-success)':separation>0.35?'var(--color-text-warning)':'var(--color-text-danger)'}">${(separation*100).toFixed(0)}%</div><div class="mcard-sub">${showInteraction==='product'?'product interaction perfectly separates XOR':'try product interaction for this pattern'}</div></div>
+  <div class="mcard"><div class="mcard-label">feature type</div><div class="mcard-val" style="font-size:12px">${{raw:'single feature',diff:'additive contrast',ratio:'relative comparison',product:'multiplicative interaction'}[showInteraction]}</div><div class="mcard-sub">${{raw:'no interaction — misses XOR pattern',diff:'captures directional gap',ratio:'captures relative magnitude',product:'captures sign agreement'}[showInteraction]}</div></div>
+  <div class="mcard"><div class="mcard-label">when to create</div><div class="mcard-val" style="font-size:12px">domain-driven</div><div class="mcard-sub">debt/income, CTR×position, spend_velocity</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> PolynomialFeatures
+
+<span class="cm"># Domain-driven interactions — far better than automated polynomial</span>
+df[<span class="st">"debt_to_income"</span>] = df[<span class="st">"total_debt"</span>] / (df[<span class="st">"income"</span>] + <span class="st">1e-6</span>)
+df[<span class="st">"spend_velocity"</span>] = df[<span class="st">"spend_30d"</span>] / (df[<span class="st">"tenure_days"</span>] + <span class="st">1</span>)
+df[<span class="st">"ctr_x_position"</span>] = df[<span class="st">"click_rate"</span>] * df[<span class="st">"avg_position"</span>]
+
+<span class="cm"># Automated polynomial interactions (use sparingly — dimensionality explosion)</span>
+poly = PolynomialFeatures(degree=<span class="st">2</span>, interaction_only=<span class="st">True</span>, include_bias=<span class="st">False</span>)
+X_interact = poly.fit_transform(X[[<span class="st">"age"</span>, <span class="st">"income"</span>, <span class="st">"tenure"</span>]])
+<span class="cm"># 3 features → 3 + C(3,2) = 6 features</span>
+<span class="cm"># k features → k + C(k,2) — explodes quickly, prune with feature selection</span>
+
+<span class="cm"># Feature importance to validate interactions are useful</span>
+<span class="kw">from</span> sklearn.ensemble <span class="kw">import</span> GradientBoostingClassifier
+<span class="kw">import</span> shap
+
+model = GradientBoostingClassifier().fit(X_train, y_train)
+explainer = shap.TreeExplainer(model)
+shap_values = explainer.shap_values(X_val)
+<span class="cm"># Plot: interaction features should appear near top of SHAP importance</span>`,
+  insight:"Automated polynomial feature generation is a trap on high-dimensional tabular data. k features produce k + C(k,2) pairwise interactions — 50 features produce 1275 interaction terms, most of which are noise. The dimensionality explosion overwhelms regularization and inflates overfitting risk. Domain-driven interactions are almost always better: think about the ratio that a domain expert would use (debt-to-income, click-through-rate × position, days-since-last-purchase × purchase-frequency), create those specifically, and validate with SHAP that they have meaningful importance. When you do use automated interactions, always follow with aggressive feature selection — retain only those interactions that pass a permutation importance threshold on held-out validation data.",
+  prompt:"How do I systematically discover high-value interaction features using SHAP interaction values rather than exhaustive polynomial expansion?"
+},
+
+selection:{
+  title:"Feature selection — removing noise, reducing dimensionality",
+  tagline:"More features is not always better. Irrelevant features add noise to gradient estimates, slow training, complicate serving infrastructure, and can worsen generalisation — especially in linear models and KNN. Feature selection removes features that carry no signal, are redundant with others, or cause overfitting. The three families are filter methods (statistical correlation, independent of the model), wrapper methods (recursive elimination using model performance), and embedded methods (regularisation within the model, like L1).",
+  tags:['green','purple','blue'],tn:['selection','dimensionality','model quality'],
+  viz(){
+    const nFeats=parseInt(document.getElementById('sel-n')?.value??30);
+    const topK=parseInt(document.getElementById('sel-k')?.value??10);
+    const H=SH+10;
+    const seed=88;
+    const rv=rng(seed,nFeats*2);
+    const importances=Array.from({length:nFeats},(_,i)=>
+      Math.max(0.001,rv[i]*rv[i+nFeats]*(1-i*0.03))
+    ).sort((a,b)=>b-a);
+    const cumVar=importances.reduce((acc,v,i)=>{acc.push((acc[i-1]||0)+v);return acc;},[]);
+    const total=cumVar[cumVar.length-1];
+    const cumPct=cumVar.map(v=>v/total);
+    const xs=Array.from({length:nFeats},(_,i)=>i);
+    const pathCum=pth(xs,cumPct,0,nFeats-1,0,1,H);
+    const pathImp=pth(xs,importances.map(v=>v/importances[0]),0,nFeats-1,0,1,H);
+    const cutX=lx(topK-1,0,nFeats-1);
+    const coveredPct=cumPct[topK-1];
+    return`
+<div class="sr"><span style="width:80px">total features</span><input type="range" id="sel-n" min="10" max="100" step="5" value="${nFeats}" oninput="refresh('selection')"><span class="sv">${nFeats}</span></div>
+<div class="sr"><span style="width:80px">keep top-K</span><input type="range" id="sel-k" min="1" max="${nFeats}" step="1" value="${Math.min(topK,nFeats)}" oninput="refresh('selection')"><span class="sv">K=${Math.min(topK,nFeats)}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(0,nFeats-1,[0,Math.floor(nFeats/4),Math.floor(nFeats/2),Math.floor(3*nFeats/4),nFeats-1],H,v=>`f${v+1}`)}
+  <path d="${pathImp}" fill="none" stroke="#888780" stroke-width="1.5" stroke-dasharray="4 2"/>
+  <path d="${pathCum}" fill="none" stroke="#7F77DD" stroke-width="2"/>
+  <line x1="${cutX.toFixed(1)}" y1="${SP}" x2="${cutX.toFixed(1)}" y2="${H-SP}" stroke="#EF9F27" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <rect x="${SP}" y="${SP}" width="${(cutX-SP).toFixed(1)}" height="${H-2*SP}" fill="#1D9E75" opacity="0.05"/>
+  <text x="${SP+4}" y="${SP+12}" font-size="9" fill="#1D9E75">kept (top-${Math.min(topK,nFeats)})</text>
+  <text x="${cutX+4}" y="${SP+12}" font-size="9" fill="#888780">dropped</text>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#7F77DD">cumulative importance: ${(coveredPct*100).toFixed(0)}% with top-${Math.min(topK,nFeats)}</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="10" fill="#888780">individual importance (dashed)</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">variance explained</div><div class="mcard-val" style="color:${coveredPct>0.85?'var(--color-text-success)':coveredPct>0.7?'var(--color-text-warning)':'var(--color-text-danger)'}">${(coveredPct*100).toFixed(0)}%</div><div class="mcard-sub">top-${Math.min(topK,nFeats)} of ${nFeats} features</div></div>
+  <div class="mcard"><div class="mcard-label">features dropped</div><div class="mcard-val">${nFeats-Math.min(topK,nFeats)}</div><div class="mcard-sub">${(100-coveredPct*100).toFixed(0)}% importance discarded</div></div>
+  <div class="mcard"><div class="mcard-label">recommended method</div><div class="mcard-val" style="font-size:12px">${nFeats>50?'L1 reg + SHAP':nFeats>20?'RFECV + SHAP':'permutation importance'}</div><div class="mcard-sub">always validate on held-out data</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> sklearn.feature_selection <span class="kw">import</span> RFECV, SelectFromModel
+<span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> LassoCV
+<span class="kw">from</span> sklearn.inspection <span class="kw">import</span> permutation_importance
+<span class="kw">import</span> shap
+
+<span class="cm"># Method 1: L1 (Lasso) — embedded, drives irrelevant coefficients to zero</span>
+lasso = LassoCV(cv=<span class="st">5</span>, random_state=<span class="st">42</span>).fit(X_train, y_train)
+selector = SelectFromModel(lasso, prefit=<span class="st">True</span>)
+X_train_sel = selector.transform(X_train)
+print(<span class="st">f"Selected {X_train_sel.shape[1]} of {X_train.shape[1]} features"</span>)
+
+<span class="cm"># Method 2: RFECV — recursive elimination with cross-validation</span>
+rfecv = RFECV(estimator=GradientBoostingClassifier(), cv=<span class="st">5</span>, scoring=<span class="st">"roc_auc"</span>)
+rfecv.fit(X_train, y_train)
+selected_cols = X_train.columns[rfecv.support_].tolist()
+
+<span class="cm"># Method 3: SHAP — model-agnostic, catches non-linear importance</span>
+model = GradientBoostingClassifier().fit(X_train, y_train)
+explainer = shap.TreeExplainer(model)
+shap_vals = np.abs(explainer.shap_values(X_val)).mean(axis=<span class="st">0</span>)
+top_k = pd.Series(shap_vals, index=X_train.columns).nlargest(<span class="st">20</span>).index.tolist()
+
+<span class="cm"># Always validate: compare model with all features vs selected subset</span>
+<span class="cm"># If AUC drops >1pp, revisit selection threshold</span>`,
+  insight:"The selection mistake that causes the most production problems is selecting features on the full training set before cross-validation — the same leakage problem as imputation and scaling. If you compute SHAP importances on the full training set and then cross-validate a model using only the top-K features, your CV score is optimistically biased because feature selection used labels from the entire training set. The correct approach is nested cross-validation: the inner fold selects features, the outer fold evaluates performance on data that was not used for selection. In practice, the simplest safe approach is to select features on a separate held-out selection set, validate on a truly held-out test set, and never reuse data across these steps.",
+  prompt:"How do I implement nested cross-validation for feature selection that prevents selection bias from inflating my validation metrics?"
+},
+
+store:{
+  title:"Feature stores — single source of truth for training and serving",
+  tagline:"A feature store solves the most persistent and expensive problem in production ML: training-serving skew. When feature computation logic lives in two separate codebases — one for the training pipeline and one for the serving API — they diverge over time. Feature stores enforce a single feature definition that computes identically for historical training data (via time-travel queries) and real-time serving (via low-latency online lookup). They also solve feature sharing across teams and discoverability.",
+  tags:['purple','teal','coral'],tn:['feature store','MLOps','production'],
+  viz(){
+    const teams=parseInt(document.getElementById('fs-t')?.value??4);
+    const features=parseInt(document.getElementById('fs-f')?.value??40);
+    const H=SH+20;
+    const withoutStore={
+      duplication:Math.round(features*0.45),
+      skewRisk:Math.min(0.98,0.3+teams*0.15),
+      discoverability:0.2,
+      reuse:0.15,
+    };
+    const withStore={
+      duplication:Math.round(features*0.05),
+      skewRisk:0.04,
+      discoverability:0.9,
+      reuse:Math.min(0.95,0.5+teams*0.1),
+    };
+    const metrics=['skew risk','duplication','discoverability','reuse rate'];
+    const withoutVals=[withoutStore.skewRisk,withoutStore.duplication/features,1-withoutStore.discoverability,1-withoutStore.reuse];
+    const withVals=[withStore.skewRisk,withStore.duplication/features,1-withStore.discoverability,1-withStore.reuse];
+    const barH=22,gap=8,startY=14;
+    const bw=(SW-2*SP-160)/2-6;
+    return`
+<div class="sr"><span style="width:72px">teams</span><input type="range" id="fs-t" min="1" max="10" step="1" value="${teams}" oninput="refresh('store')"><span class="sv">${teams} teams</span></div>
+<div class="sr"><span style="width:72px">feature count</span><input type="range" id="fs-f" min="10" max="200" step="10" value="${features}" oninput="refresh('store')"><span class="sv">${features} features</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${metrics.map((m,i)=>{
+    const y=startY+i*(barH+gap);
+    const wov=withoutVals[i];
+    const wv=withVals[i];
+    return`<text x="${SP}" y="${y+15}" font-size="10" fill="var(--color-text-secondary)">${m}</text>
+    <rect x="${SP+160}" y="${y}" width="${bw}" height="${barH}" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>
+    <rect x="${SP+160}" y="${y}" width="${(bw*wov).toFixed(1)}" height="${barH}" rx="3" fill="#E24B4A" opacity="0.65"/>
+    <text x="${SP+164+bw*wov}" y="${y+15}" font-size="8" fill="#E24B4A">no store: ${(wov*100).toFixed(0)}%</text>
+    <rect x="${SP+160+bw+8}" y="${y}" width="${bw}" height="${barH}" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>
+    <rect x="${SP+160+bw+8}" y="${y}" width="${(bw*wv).toFixed(1)}" height="${barH}" rx="3" fill="#1D9E75" opacity="0.65"/>
+    <text x="${SP+164+bw+8+bw*wv}" y="${y+15}" font-size="8" fill="#1D9E75">with store: ${(wv*100).toFixed(0)}%</text>`;
+  }).join('')}
+  <text x="${SW/2}" y="${H-4}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">lower is better for all metrics  |  ${teams} teams × ${features} features</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">skew risk reduction</div><div class="mcard-val" style="color:var(--color-text-success)">${((withoutStore.skewRisk-withStore.skewRisk)*100).toFixed(0)}pp</div><div class="mcard-sub">single definition eliminates divergence</div></div>
+  <div class="mcard"><div class="mcard-label">duplicate features removed</div><div class="mcard-val">${withoutStore.duplication}</div><div class="mcard-sub">same feature computed by ${teams} teams independently</div></div>
+  <div class="mcard"><div class="mcard-label">recommended tool</div><div class="mcard-val" style="font-size:12px">${teams<=2?'Feast (open source)':teams<=5?'Feast or Hopsworks':'Tecton or Hopsworks'}</div><div class="mcard-sub">${teams<=2?'low ops overhead, good for small teams':'managed option worth cost at this scale'}</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> feast <span class="kw">import</span> FeatureStore, Entity, FeatureView, Field
+<span class="kw">from</span> feast.types <span class="kw">import</span> Float64, Int64
+<span class="kw">from</span> feast <span class="kw">import</span> FileSource
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="cm"># Define feature once — used for both training and serving</span>
+user_source = FileSource(path=<span class="st">"s3://data/user_stats.parquet"</span>,
+                          timestamp_field=<span class="st">"event_timestamp"</span>)
+
+user_stats_view = FeatureView(
+    name=<span class="st">"user_stats"</span>,
+    entities=[Entity(name=<span class="st">"user_id"</span>, join_keys=[<span class="st">"user_id"</span>])],
+    schema=[
+        Field(name=<span class="st">"avg_spend_30d"</span>, dtype=Float64),
+        Field(name=<span class="st">"count_logins_7d"</span>, dtype=Int64),
+        Field(name=<span class="st">"days_since_last_purchase"</span>, dtype=Float64),
+    ],
+    source=user_source,
+    ttl=timedelta(days=<span class="st">1</span>),
+)
+
+store = FeatureStore(repo_path=<span class="st">"."</span>)
+
+<span class="cm"># Training: historical features with time travel (prevents leakage)</span>
+training_df = store.get_historical_features(
+    entity_df=entity_df,   <span class="cm"># contains user_id + timestamp per training example</span>
+    features=[<span class="st">"user_stats:avg_spend_30d"</span>, <span class="st">"user_stats:count_logins_7d"</span>],
+).to_df()
+
+<span class="cm"># Serving: online lookup — identical feature definition, different backend</span>
+features = store.get_online_features(
+    features=[<span class="st">"user_stats:avg_spend_30d"</span>, <span class="st">"user_stats:count_logins_7d"</span>],
+    entity_rows=[{<span class="st">"user_id"</span>: <span class="st">"u_123"</span>}],
+).to_dict()`,
+  insight:"The feature store investment pays off fastest when you have multiple teams computing the same features independently. The canonical symptom: team A builds a churn model using 'average spend in the last 30 days' computed with a pandas rolling window in their training pipeline and a Redis LRANGE in their serving code; team B builds a lifetime value model using the same feature but with a 29-day window because someone miscounted. Both models appear to work. A year later, an audit reveals 15 slightly different versions of the same feature across 6 models, each with subtly different definitions. A feature store with a single authoritative definition and time-travel retrieval eliminates this entire class of problem. The integration cost is one sprint; the debugging time it saves is measured in months.",
+  prompt:"How do I migrate an existing production model from ad-hoc feature computation to a Feast feature store without disrupting serving while retraining?"
+}
+
+};
+
+let cur='numeric';
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  cur=key;
+  if(!silent){document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+  const c=C[key];
+  const tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  document.getElementById('content').innerHTML=`
+    <div class="ctitle">${c.title}</div>
+    <div style="margin:6px 0 14px">${c.tags.map((t,i)=>`<span class="tag ${tm[t]}">${c.tn[i]}</span>`).join('')}</div>
+    <div class="ctag">${c.tagline}</div>
+    ${c.viz()}
+    <div class="twocol">
+      <div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>${c.code}</pre></div>
+      <div><div class="clabel" style="margin-bottom:8px">Architect insight</div><div class="insight">${c.insight}</div>
+      <button class="ask-btn" onclick="sendPrompt('${c.prompt}')">Ask Claude: ${c.prompt.slice(0,42)}... ↗</button></div>
+    </div>`;
+}
+show('numeric',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

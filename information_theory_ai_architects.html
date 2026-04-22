@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Theory | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Information Theory</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#FBEAF0;border-color:#D4537E;color:#4B1528}
+@media(prefers-color-scheme:dark){.nb.active{background:#4B1528;border-color:#D4537E;color:#F4C0D1}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#993556}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #D4537E;padding:10px 14px;border-radius:0 8px 8px 0;background:#FBEAF0;font-size:13px;color:#4B1528;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#4B1528;color:#F4C0D1;border-color:#D4537E}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:52px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-pink{background:#FBEAF0;color:#72243E}.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}
+@media(prefers-color-scheme:dark){.t-pink{background:#4B1528;color:#F4C0D1}.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+</style>
+<h2 class="sr-only">Interactive information theory for AI architects</h2>
+<div class="nav">
+  <button class="nb active" onclick="show('entropy',this)">Entropy</button>
+  <button class="nb" onclick="show('crossentropy',this)">Cross-entropy loss</button>
+  <button class="nb" onclick="show('kl',this)">KL divergence</button>
+  <button class="nb" onclick="show('mi',this)">Mutual information</button>
+  <button class="nb" onclick="show('perplexity',this)">Perplexity</button>
+  <button class="nb" onclick="show('compression',this)">Compression & coding</button>
+</div>
+<div class="panel" id="content"></div>
+<script>
+const SW=580,SH=175,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMax,h){h=h||SH;return h-SP-Math.max(0,Math.min(1.08,y/yMax))*(h-2*SP);}
+function axX(x0,x1,tks,h){h=h||SH;const b=h-SP;return '<line x1="'+SP+'" y1="'+b+'" x2="'+(SW-SP)+'" y2="'+b+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>'+tks.map(t=>'<text x="'+lx(t,x0,x1).toFixed(1)+'" y="'+(b+13)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">'+t+'</text><line x1="'+lx(t,x0,x1).toFixed(1)+'" y1="'+b+'" x2="'+lx(t,x0,x1).toFixed(1)+'" y2="'+(b+4)+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>').join('');}
+function ls(a,b,n){return Array.from({length:n||200},(_,i)=>a+(b-a)*i/((n||200)-1));}
+function pth(xs,ys,x0,x1,yMax,h){h=h||SH;return 'M'+xs.map((x,i)=>lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMax,h).toFixed(1)).join('L');}
+
+const C={
+entropy:{
+  title:"Entropy — the average surprise in a distribution",
+  tagline:"H(X) measures how unpredictable a random variable is. Zero entropy = perfectly predictable. Max entropy = uniform distribution. It's the theoretical floor on how many bits you need to encode a message.",
+  tags:['pink','pink','purple'],tn:['core','information','intuition'],
+  viz(){
+    const p=parseFloat(document.getElementById('e-p')?.value??0.5),q=1-p,e=1e-9;
+    const H=-(p<e?0:p*Math.log2(p+e))-(q<e?0:q*Math.log2(q+e));
+    const xs=ls(0.001,0.999),hs=xs.map(pp=>-(pp*Math.log2(pp))-(1-pp)*Math.log2(1-pp));
+    const pd=pth(xs,hs,0,1,1.05);
+    const cx=lx(p,0,1),cy=ly(H,1.05);
+    return `<div class="sr"><span style="width:60px">P(event)</span><input type="range" id="e-p" min="0.01" max="0.99" step="0.01" value="${p}" oninput="refresh('entropy')"><span class="sv">${p.toFixed(2)}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${SH}" style="overflow:visible">${axX(0,1,[0,.25,.5,.75,1])}
+<path d="${pd}" fill="#FBEAF044" stroke="#D4537E" stroke-width="2"/>
+<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="#D4537E"/>
+<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${SH-SP}" stroke="#D4537E" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="${(cx+9).toFixed(1)}" y="${(cy-8).toFixed(1)}" font-size="12" font-weight="500" fill="#D4537E">H = ${H.toFixed(3)} bits</text>
+<text x="${SP}" y="18" font-size="11" fill="var(--color-text-tertiary)">H(p) = −p log₂p − (1−p) log₂(1−p)   max = 1 bit at p=0.5</text></svg>`;
+  },
+  code:`<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Entropy of a discrete distribution (in bits)</span>
+<span class="kw">def</span> entropy_bits(probs):
+    p = np.array(probs); p = p[p > 0]
+    <span class="kw">return</span> -np.sum(p * np.log2(p))
+
+<span class="cm"># Uniform over 50k-token vocab: maximum entropy</span>
+print(entropy_bits(np.ones(50257)/50257))   <span class="cm"># ≈ 15.6 bits</span>
+
+<span class="cm"># Peaked distribution: low entropy = confident model</span>
+peaked = np.array([0.9] + [0.1/50256]*50256)
+print(entropy_bits(peaked))                 <span class="cm"># ≈ 0.47 bits</span>
+
+<span class="cm"># Live token entropy during generation (PyTorch)</span>
+probs = logits.softmax(-1)                  <span class="cm"># (B, vocab)</span>
+token_entropy = -(probs*probs.log()).sum(-1) / np.log(2)
+<span class="cm"># High entropy → uncertain → potential hallucination signal</span>`,
+  insight:"Token-level entropy is a free real-time uncertainty signal. When entropy spikes mid-generation, the model is in territory it doesn't know well — exactly where hallucinations cluster. Log p99 entropy per request in production and route high-entropy completions to a larger model or human review. This costs nothing extra at inference time and gives you a principled confidence filter far cheaper than a separate uncertainty model.",
+  prompt:"How do I use token-level entropy as a real-time hallucination signal in a production LLM serving system?"
+},
+crossentropy:{
+  title:"Cross-entropy — the loss function that trains every language model",
+  tagline:"H(P,Q) = the bits needed to encode events from P using a code designed for Q. Minimising it is mathematically identical to maximum likelihood training — it's the reason 'next token prediction' works.",
+  tags:['pink','pink','teal'],tn:['core','loss','training'],
+  viz(){
+    const temp=parseFloat(document.getElementById('ce-t')?.value??1.0);
+    const rawL=[0.5,1.2,3.1,0.8,0.3,2.0,0.1,1.5],trueIdx=2;
+    const sc=rawL.map(l=>l/temp),mx=Math.max(...sc);
+    const ex=sc.map(l=>Math.exp(l-mx)),s=ex.reduce((a,b)=>a+b,0),pr=ex.map(e=>e/s);
+    const ce=-Math.log2(pr[trueIdx]);
+    const labels=['the','cat','sat','on','mat','a','big','tree'];
+    const bW=(SW-2*SP-10)/8,barH=100,barY=22;
+    return `<div class="sr"><span style="width:70px">temperature</span><input type="range" id="ce-t" min="0.1" max="3" step="0.05" value="${temp}" oninput="refresh('crossentropy')"><span class="sv">${temp.toFixed(2)}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} 160">
+${pr.map((p,i)=>{const x=SP+i*(bW+1.5),bh=barH*p,col=i===trueIdx?'#D4537E':'#AFA9EC',tc=i===trueIdx?'#72243E':'#534AB7';
+  return `<rect x="${x.toFixed(1)}" y="${(barY+barH-bh).toFixed(1)}" width="${bW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${col}" opacity="0.8"/><text x="${(x+bW/2).toFixed(1)}" y="${barY+barH+13}" text-anchor="middle" font-size="10" fill="${tc}">${labels[i]}</text><text x="${(x+bW/2).toFixed(1)}" y="${(barY+barH-bh-4).toFixed(1)}" text-anchor="middle" font-size="9" fill="${tc}">${(p*100).toFixed(0)}%</text>`;}).join('')}
+<text x="${SP}" y="152" font-size="11" fill="#D4537E" font-weight="500">CE loss = −log₂ P("sat") = ${ce.toFixed(3)} bits  [true token highlighted]</text></svg>`;
+  },
+  code:`<span class="kw">import</span> torch.nn.functional <span class="kw">as</span> F
+
+<span class="cm"># The core of all LLM training — next-token prediction</span>
+logits  = model(input_ids)          <span class="cm"># (B, T, vocab)</span>
+targets = input_ids[:, 1:]          <span class="cm"># shift: predict next token</span>
+loss = F.cross_entropy(
+    logits[:, :-1].reshape(-1, vocab_size),
+    targets.reshape(-1),
+    ignore_index=pad_token_id
+)
+<span class="cm"># loss = avg bits of surprise at the true next token</span>
+<span class="cm"># CE(P,Q) = H(P) + KL(P‖Q) → minimising CE minimises KL to data</span>
+
+<span class="cm"># Label smoothing: soft targets, prevents overconfidence</span>
+loss = F.cross_entropy(logits, targets, label_smoothing=0.1)
+<span class="cm"># True target gets 0.9 mass; 0.1 spread across vocab</span>
+<span class="cm"># Caps max logit magnitude → improves calibration for free</span>`,
+  insight:"Label smoothing is an information-theoretic regulariser that deserves to be on by default. Without it the model pushes the true-token logit toward infinity, producing overconfident probabilities. Smoothing at ε=0.1 caps peak confidence at ~90%, prevents extreme logits, and consistently improves calibration without hurting accuracy. It's equivalent to mixing your training targets with a small uniform distribution — adding a tiny amount of entropy to the targets to keep the model honest.",
+  prompt:"How does label smoothing improve calibration and when should I tune the epsilon value?"
+},
+kl:{
+  title:"KL divergence — the directed distance between two distributions",
+  tagline:"KL(P‖Q) is the extra bits wasted using code Q to compress data from P. Always non-negative, zero only when P=Q, and critically asymmetric. The direction you choose in RLHF and distillation changes model behaviour fundamentally.",
+  tags:['pink','teal','amber'],tn:['core','RLHF','distillation'],
+  viz(){
+    const sh=parseFloat(document.getElementById('kl-s')?.value??1.5),wi=parseFloat(document.getElementById('kl-w')?.value??1.0);
+    const e=1e-9,dx=10/299,xs=ls(-5,5,300);
+    const pf=x=>Math.exp(-0.5*x**2)/Math.sqrt(2*Math.PI);
+    const qf=x=>Math.exp(-0.5*((x-sh)/wi)**2)/(wi*Math.sqrt(2*Math.PI));
+    const klPQ=xs.reduce((s,x)=>{const p=pf(x),q=qf(x);return s+(p>e&&q>e?p*Math.log(p/(q+e))*dx:p>e?p*20*dx:0);},0);
+    const klQP=xs.reduce((s,x)=>{const p=pf(x),q=qf(x);return s+(q>e&&p>e?q*Math.log(q/(p+e))*dx:q>e?q*20*dx:0);},0);
+    const yM=0.55,pp=pth(xs,xs.map(pf),-5,5,yM),qp=pth(xs,xs.map(qf),-5,5,yM);
+    return `<div class="sr"><span style="width:60px">Q mean</span><input type="range" id="kl-s" min="-3" max="3" step="0.1" value="${sh}" oninput="refresh('kl')"><span class="sv">${sh.toFixed(1)}</span></div>
+<div class="sr"><span style="width:60px">Q std</span><input type="range" id="kl-w" min="0.3" max="3" step="0.05" value="${wi}" oninput="refresh('kl')"><span class="sv">${wi.toFixed(2)}×</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${SH}">${axX(-5,5,[-4,-2,0,2,4])}
+<path d="${pp}" fill="#FBEAF044" stroke="#D4537E" stroke-width="2"/>
+<path d="${qp}" fill="#EEEDFE44" stroke="#7F77DD" stroke-width="2"/>
+<text x="${SP}" y="18" font-size="11" fill="#D4537E">P = N(0,1)  reference / data</text>
+<text x="${SP}" y="32" font-size="11" fill="#7F77DD">Q = N(${sh.toFixed(1)}, ${wi.toFixed(2)}²)  model</text>
+<text x="${SW-SP}" y="18" text-anchor="end" font-size="12" font-weight="500" fill="#D4537E">KL(P‖Q) = ${klPQ.toFixed(3)}</text>
+<text x="${SW-SP}" y="34" text-anchor="end" font-size="12" font-weight="500" fill="#7F77DD">KL(Q‖P) = ${klQP.toFixed(3)}</text></svg>`;
+  },
+  code:`<span class="kw">import</span> torch.nn.functional <span class="kw">as</span> F
+
+<span class="cm"># RLHF: penalise policy for drifting from reference model</span>
+log_ref = ref_model(tokens).log_softmax(-1).detach()
+log_rl  = rl_model(tokens).log_softmax(-1)
+kl_pen  = F.kl_div(log_ref, log_rl.exp(), reduction=<span class="st">'batchmean'</span>)
+reward  = task_reward - beta * kl_pen      <span class="cm"># β ≈ 0.01–0.1</span>
+
+<span class="cm"># Knowledge distillation: student matches teacher's soft distribution</span>
+T = 4.0
+soft_t = F.softmax(teacher_logits/T, dim=-1)
+log_s  = F.log_softmax(student_logits/T, dim=-1)
+loss   = F.kl_div(log_s, soft_t, reduction=<span class="st">'batchmean'</span>) * T**2
+
+<span class="cm"># Direction note:</span>
+<span class="cm"># KL(P‖Q) = forward = mean-seeking → Q spreads to cover all of P</span>
+<span class="cm"># KL(Q‖P) = reverse = mode-seeking → Q collapses onto P's peak</span>
+<span class="cm"># Cross-entropy minimises forward KL → good for language models</span>`,
+  insight:"The direction of KL is one of the most practically consequential choices in AI architecture. Forward KL, which cross-entropy minimises, is mean-seeking: the model tries to cover all probable outcomes. Reverse KL is mode-seeking: the model commits to one high-probability region and ignores the rest. In RLHF, accidentally flipping the direction produces a model that hedges everything and gives vague answers, because mean-seeking under the RL objective averages over all plausible responses instead of committing. Know the direction before you write the loss.",
+  prompt:"What is the practical difference between forward and reverse KL in language model training and RLHF?"
+},
+mi:{
+  title:"Mutual information — what one variable tells you about another",
+  tagline:"I(X;Y) measures how much knowing X reduces your uncertainty about Y. Symmetric, non-negative, zero only when X and Y are independent. It's the foundation of representation learning theory and contrastive objectives.",
+  tags:['pink','purple','teal'],tn:['core','representations','contrastive learning'],
+  viz(){
+    const ov=parseFloat(document.getElementById('mi-o')?.value??0.5),ns=parseFloat(document.getElementById('mi-n')?.value??0.2);
+    const cx1=170,cx2=170+110*(1-ov),cy=80,r=75,svgH=170;
+    const hX=1.5,hY=1.5,hXY=hX+hY-ov*(1-ns)*Math.min(hX,hY);
+    const mi=Math.max(0,hX+hY-hXY).toFixed(3);
+    return `<div class="sr"><span style="width:60px">overlap</span><input type="range" id="mi-o" min="0.05" max="0.99" step="0.01" value="${ov}" oninput="refresh('mi')"><span class="sv">${ov.toFixed(2)}</span></div>
+<div class="sr"><span style="width:60px">noise</span><input type="range" id="mi-n" min="0" max="0.85" step="0.01" value="${ns}" oninput="refresh('mi')"><span class="sv">${ns.toFixed(2)}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${svgH}">
+<defs><clipPath id="cL"><circle cx="${cx1}" cy="${cy}" r="${r}"/></clipPath></defs>
+<circle cx="${cx1}" cy="${cy}" r="${r}" fill="#FBEAF055" stroke="#D4537E" stroke-width="1.5"/>
+<circle cx="${cx2}" cy="${cy}" r="${r}" fill="#EEEDFE55" stroke="#7F77DD" stroke-width="1.5"/>
+<circle cx="${cx2}" cy="${cy}" r="${r}" clip-path="url(#cL)" fill="#D4537E44"/>
+<text x="${cx1-r/2}" y="${cy+5}" text-anchor="middle" font-size="13" font-weight="500" fill="#D4537E">H(X)</text>
+<text x="${cx2+r/2}" y="${cy+5}" text-anchor="middle" font-size="13" font-weight="500" fill="#7F77DD">H(Y)</text>
+<text x="${(cx1+cx2)/2}" y="${cy+5}" text-anchor="middle" font-size="11" fill="#993556">I(X;Y)</text>
+<text x="${SW/2}" y="${svgH-38}" text-anchor="middle" font-size="13" font-weight="500" fill="#D4537E">I(X;Y) = H(X) + H(Y) − H(X,Y) ≈ ${mi}</text>
+<text x="${SW/2}" y="${svgH-20}" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">shared information = overlap area = reduction in uncertainty</text></svg>`;
+  },
+  code:`<span class="kw">from</span> sklearn.feature_selection <span class="kw">import</span> mutual_info_classif
+<span class="kw">import</span> torch, torch.nn.functional <span class="kw">as</span> F
+
+<span class="cm"># Feature selection: rank inputs by MI with the target</span>
+mi = mutual_info_classif(X_train, y_train)
+top_features = mi.argsort()[::-1][:20]
+
+<span class="cm"># InfoNCE: a lower bound on I(image; caption)</span>
+<span class="cm"># Used by CLIP, SimCLR — contrastive learning = MI maximisation</span>
+<span class="kw">def</span> infonce(z_a, z_b, tau=0.07):
+    z_a = F.normalize(z_a, dim=-1)       <span class="cm"># (N, d)</span>
+    z_b = F.normalize(z_b, dim=-1)
+    logits = z_a @ z_b.T / tau           <span class="cm"># (N, N) similarity matrix</span>
+    labels = torch.arange(len(z_a))
+    <span class="kw">return</span> F.cross_entropy(logits, labels) <span class="cm"># yes — CE again!</span>
+
+<span class="cm"># Information Bottleneck objective:</span>
+<span class="cm"># min  I(Z;X) - β·I(Z;Y)</span>
+<span class="cm"># Compress input X, keep only what predicts label Y</span>
+<span class="cm"># β-VAE is a practical instantiation of this principle</span>`,
+  insight:"The Information Bottleneck principle explains why good representations are compressed ones. Your encoder should discard everything in X that is irrelevant to predicting Y — background textures, writing style, sentence syntax — and retain only the bits that matter. This is why dropout, data augmentation, and contrastive learning all improve generalisation: they all force the network to build representations that ignore irrelevant variation. CLIP's InfoNCE loss maximises I(image; text caption) — it is doing information theory, not just metric learning.",
+  prompt:"How does the Information Bottleneck principle explain why contrastive learning produces transferable representations?"
+},
+perplexity:{
+  title:"Perplexity — the effective branching factor of a language model",
+  tagline:"Perplexity = 2^(cross-entropy). If perplexity is 10, the model behaves as if it's uniformly choosing between 10 equally likely tokens at each step. It's the standard LLM quality metric — with important blind spots.",
+  tags:['pink','teal','coral'],tn:['core','evaluation','monitoring'],
+  viz(){
+    const ce=parseFloat(document.getElementById('pp-ce')?.value??3.0),ppl=Math.pow(2,ce);
+    const xs=ls(0.5,6.5),ppls=xs.map(x=>Math.min(Math.pow(2,x),90));
+    const yM=90,pd=pth(xs,ppls,0.5,6.5,yM);
+    const benchmarks=[[1.55,Math.pow(2,1.55),'GPT-4 class'],[2.3,Math.pow(2,2.3),'GPT-2 (125M)'],[3.5,Math.pow(2,3.5),'3-gram LM'],[5.0,Math.pow(2,5.0),'random bigram']];
+    return `<div class="sr"><span style="width:90px">CE loss (bits)</span><input type="range" id="pp-ce" min="0.5" max="6.5" step="0.05" value="${ce}" oninput="refresh('perplexity')"><span class="sv">${ce.toFixed(2)} bits</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${SH}" style="overflow:visible">${axX(0.5,6.5,[1,2,3,4,5,6])}
+<path d="${pd}" fill="none" stroke="#D4537E" stroke-width="2"/>
+<line x1="${lx(ce,0.5,6.5).toFixed(1)}" y1="${SP}" x2="${lx(ce,0.5,6.5).toFixed(1)}" y2="${SH-SP}" stroke="#D4537E" stroke-width="1" stroke-dasharray="3 2"/>
+<circle cx="${lx(ce,0.5,6.5).toFixed(1)}" cy="${ly(ppl,yM).toFixed(1)}" r="5" fill="#D4537E"/>
+<text x="${(lx(ce,0.5,6.5)+9).toFixed(1)}" y="${(ly(ppl,yM)-7).toFixed(1)}" font-size="12" font-weight="500" fill="#D4537E">PPL = ${ppl.toFixed(1)}</text>
+${benchmarks.map(([cx,cy,lb])=>`<circle cx="${lx(cx,0.5,6.5).toFixed(1)}" cy="${ly(Math.min(cy,yM),yM).toFixed(1)}" r="3" fill="#7F77DD"/><text x="${(lx(cx,0.5,6.5)+7).toFixed(1)}" y="${(ly(Math.min(cy,yM),yM)+4).toFixed(1)}" font-size="10" fill="#534AB7">${lb}</text>`).join('')}
+<text x="${SP}" y="${SH-8}" font-size="10" fill="var(--color-text-tertiary)">x-axis: cross-entropy bits per token  |  PPL = 2^CE</text></svg>`;
+  },
+  code:`<span class="kw">import</span> torch, math
+
+<span class="kw">def</span> compute_ppl(model, dataloader):
+    model.eval(); nll=0; n=0
+    <span class="kw">with</span> torch.no_grad():
+        <span class="kw">for</span> batch <span class="kw">in</span> dataloader:
+            ids = batch[<span class="st">'input_ids'</span>]
+            nll += F.cross_entropy(
+                model(ids).logits[:,:-1].reshape(-1,V),
+                ids[:,1:].reshape(-1), reduction=<span class="st">'sum'</span>
+            ).item()
+            n += (ids[:,1:] != pad_id).sum().item()
+    <span class="kw">return</span> math.exp(nll/n)            <span class="cm"># nats → PPL</span>
+
+<span class="cm"># Perplexity is tokeniser-dependent — different vocab sizes</span>
+<span class="cm"># make cross-model comparison invalid. Use bits-per-byte instead:</span>
+bpb = ce_nats / (math.log(2) * avg_bytes_per_token)
+<span class="cm"># Normalises by UTF-8 bytes → fair comparison across tokenisers</span>
+
+<span class="cm"># Domain PPL as a fit diagnostic:</span>
+<span class="cm"># PPL on medical corpus >> PPL on web text → model poorly suited</span>
+<span class="cm"># → consider domain-adaptive fine-tuning or retrieval augmentation</span>`,
+  insight:"Perplexity has a critical flaw that vendors exploit: it's tokeniser-dependent. A model with a larger vocabulary can achieve lower perplexity on the same text just by encoding it in fewer tokens. The correct cross-model comparison metric is bits-per-byte (BPB), which normalises by UTF-8 bytes. Always ask for BPB when comparing models from different labs. The second flaw: perplexity measures next-token prediction, not instruction-following, factual accuracy, or calibration. Treat it as a necessary floor check, not a sufficient quality signal.",
+  prompt:"Why is bits-per-byte a better cross-model comparison than perplexity, and what does perplexity systematically miss?"
+},
+compression:{
+  title:"Compression & coding — every language model is a compressor",
+  tagline:"The lower a model's perplexity, the better it compresses data. This isn't a metaphor: arithmetic coding turns any language model into a lossless compressor at exactly its theoretical bit rate. Scaling laws are compression laws.",
+  tags:['pink','purple','amber'],tn:['core','theory','data quality'],
+  viz(){
+    const mq=parseFloat(document.getElementById('c-q')?.value??0.7);
+    const items=[
+      {l:'Random bytes',b:8.0,c:'#E24B4A'},
+      {l:'English text (entropy)',b:1.3,c:'#1D9E75'},
+      {l:'3-gram language model',b:3.5,c:'#BA7517'},
+      {l:'GPT-2 (125M params)',b:2.3,c:'#7F77DD'},
+      {l:'GPT-4 class model',b:1.55,c:'#534AB7'},
+      {l:`Your model  (${(mq*8).toFixed(1)} bpb)`,b:mq*8,c:'#D4537E'},
+    ];
+    const bH=22,gap=5,mx=8.5,W2=SW-2*SP-140,totalH=items.length*(bH+gap)+44;
+    return `<div class="sr"><span style="width:90px">your model BPB</span><input type="range" id="c-q" min="0.15" max="1" step="0.01" value="${mq}" oninput="refresh('compression')"><span class="sv">${(mq*8).toFixed(2)}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${totalH}">
+${items.map((it,i)=>{const y=i*(bH+gap)+10,bw=(it.b/mx)*W2;
+  return `<text x="${SP+134}" y="${(y+bH/2+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--color-text-primary)">${it.l}</text><rect x="${SP+140}" y="${y}" width="${bw.toFixed(1)}" height="${bH}" rx="3" fill="${it.c}" opacity="0.75"/><text x="${(SP+140+bw+6).toFixed(1)}" y="${(y+bH/2+4).toFixed(1)}" font-size="11" fill="${it.c}">${it.b.toFixed(2)}</text>`;}).join('')}
+<text x="${SP+140}" y="${totalH-4}" font-size="10" fill="var(--color-text-tertiary)">bits per byte — lower = better compression = better model</text></svg>`;
+  },
+  code:`<span class="kw">import</span> zlib
+
+<span class="cm"># Data quality check: high compressibility = low diversity = risk</span>
+<span class="kw">def</span> compression_ratio(text: str) -> float:
+    raw = text.encode(<span class="st">'utf-8'</span>)
+    <span class="kw">return</span> len(zlib.compress(raw, 9)) / len(raw)
+<span class="cm"># ratio < 0.3 → very repetitive → likely boilerplate or near-duplicate</span>
+
+<span class="cm"># Arithmetic coding: the direct model ↔ compressor link</span>
+<span class="cm"># To compress token t: allocate code interval of width P(t|context)</span>
+<span class="cm"># Compressed length = −log₂ P(t|context) bits = CE loss contribution</span>
+<span class="cm"># → your training loss IS the compression rate. Not a metaphor.</span>
+
+<span class="cm"># gzip perplexity: baseline — is your LLM better than gzip?</span>
+<span class="kw">def</span> gzip_bpb(text):
+    raw = text.encode(<span class="st">'utf-8'</span>)
+    <span class="kw">return</span> len(zlib.compress(raw))*8 / len(raw)
+<span class="cm"># A model that can't beat gzip isn't learning much</span>
+
+<span class="cm"># MinHash LSH deduplication (at scale: use text-dedup library)</span>
+<span class="cm"># pip install text-dedup</span>
+<span class="cm"># Removes near-duplicate documents before training</span>`,
+  insight:"The compression framing has two concrete architectural payoffs. First, it gives you a free data quality audit: segments of your training corpus with compression ratio below 0.3 are likely duplicates or boilerplate that will cause memorisation rather than generalisation — deduplicate before training, as the Llama and RedPajama datasets did. Second, it explains why scaling laws exist at all: more parameters give the model capacity to model longer-range dependencies, which enables better compression of real-world text, which directly reduces cross-entropy loss. Scaling laws are compression laws.",
+  prompt:"How does training data deduplication affect model quality, and what tools are used at production scale?"
+}
+};
+
+let cur='entropy';
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  cur=key;
+  if(!silent){document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+  const c=C[key];
+  const tm={pink:'t-pink',purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral'};
+  document.getElementById('content').innerHTML=`
+    <div class="ctitle">${c.title}</div>
+    <div style="margin:6px 0 14px">${c.tags.map((t,i)=>`<span class="tag ${tm[t]}">${c.tn[i]}</span>`).join('')}</div>
+    <div class="ctag">${c.tagline}</div>
+    ${c.viz()}
+    <div class="twocol">
+      <div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>${c.code}</pre></div>
+      <div><div class="clabel" style="margin-bottom:8px">Architect insight</div><div class="insight">${c.insight}</div>
+      <button class="ask-btn" onclick="sendPrompt('${c.prompt}')">Ask Claude: ${c.prompt.slice(0,42)}... ↗</button></div>
+    </div>`;
+}
+show('entropy',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

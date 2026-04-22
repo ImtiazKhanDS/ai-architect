@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bias & Fairness | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Bias & Fairness</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive bias and fairness reference for AI architects covering bias taxonomy, fairness metrics, detection methods, mitigation techniques, impossibility theorems, LLM bias, and audit frameworks</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('taxonomy',this)">Bias taxonomy</button>
+  <button class="nb" onclick="show('metrics',this)">Fairness metrics</button>
+  <button class="nb" onclick="show('detection',this)">Detection</button>
+  <button class="nb" onclick="show('mitigation',this)">Mitigation</button>
+  <button class="nb" onclick="show('impossibility',this)">Impossibility theorems</button>
+  <button class="nb" onclick="show('llmbias',this)">LLM bias</button>
+  <button class="nb" onclick="show('audit',this)">Audit framework</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+var SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axisX(x0,x1,tks,h,fmt){
+  h=h||SH;var b=h-SP;
+  var s='<line x1="'+SP+'" y1="'+b+'" x2="'+(SW-SP)+'" y2="'+b+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  tks.forEach(function(t){
+    var px=lx(t,x0,x1).toFixed(1);
+    s+='<text x="'+px+'" y="'+(b+13)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">'+(fmt?fmt(t):t)+'</text>';
+    s+='<line x1="'+px+'" y1="'+b+'" x2="'+px+'" y2="'+(b+4)+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  });
+  return s;
+}
+function ls(a,b,n){return Array.from({length:n||200},function(_,i){return a+(b-a)*i/((n||200)-1);});}
+function makePath(xs,ys,x0,x1,yMin,yMax,h){
+  h=h||SH;
+  return 'M'+xs.map(function(x,i){return lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMin,yMax,h).toFixed(1);}).join('L');
+}
+function rng(seed,n){
+  var s=seed;
+  return Array.from({length:n},function(){s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;});
+}
+function fmtN(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'K':n.toFixed(0);}
+function card(label,val,sub,col){
+  return '<div class="mcard"><div class="mcard-label">'+label+'</div><div class="mcard-val"'+(col?' style="color:'+col+'"':'')+'>'+val+'</div><div class="mcard-sub">'+sub+'</div></div>';
+}
+
+var C={
+
+taxonomy:{
+  title:'Bias taxonomy -- where bias enters the pipeline',
+  tagline:'Bias is not a model property -- it is a system property. It enters at data collection (historical discrimination encoded in labels), representation (some groups underrepresented in training), measurement (features measured differently across groups), aggregation (one model for groups with different underlying distributions), and evaluation (testing only on the majority group). Each source requires a different mitigation. Treating all bias as a model training problem misses four out of five entry points.',
+  tags:['purple','coral','amber'],tn:['bias','taxonomy','pipeline'],
+  viz:function(){
+    var H=SH+20;
+    var selected=document.getElementById('bt-sel')?document.getElementById('bt-sel').value:'historical';
+    var types={
+      historical:{name:'Historical bias',stage:'Labels',risk:0.85,mitigation:0.50,desc:'Past discrimination encoded in training labels',example:'Loan approval labels reflect historically discriminatory lending decisions',col:'#E24B4A'},
+      representation:{name:'Representation bias',stage:'Data collection',risk:0.75,mitigation:0.70,desc:'Underrepresented groups in training data',example:'Facial recognition trained mostly on lighter-skinned faces',col:'#D85A30'},
+      measurement:{name:'Measurement bias',stage:'Features',risk:0.70,mitigation:0.65,desc:'Features measured differently across groups',example:'Credit score calculated differently for immigrants with thin files',col:'#EF9F27'},
+      aggregation:{name:'Aggregation bias',stage:'Modelling',risk:0.65,mitigation:0.75,desc:'One model fails to fit subgroup distributions',example:'Health risk model trained on majority misdiagnoses minority',col:'#7F77DD'},
+      evaluation:{name:'Evaluation bias',stage:'Testing',risk:0.60,mitigation:0.80,desc:'Benchmark only tests majority population',example:'NLP eval set with no non-English examples',col:'#1D9E75'},
+    };
+    var bt=types[selected]||types.historical;
+    var keys=Object.keys(types);
+    var stages=['Data collection','Labels','Features','Modelling','Testing'];
+    var stageW=(SW-2*SP)/stages.length-6;
+    var y=18;var barH=28;
+    return '<div class="sr"><span style="width:72px">bias type</span>'+
+    '<select id="bt-sel" onchange="refresh(\'taxonomy\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    keys.map(function(k){return '<option value="'+k+'"'+(k===selected?' selected':'')+'>'+types[k].name+'</option>';}).join('')+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+(H+20)+'">'+
+    stages.map(function(stage,i){
+      var x=SP+i*(stageW+6);
+      var isActive=stage===bt.stage;
+      return '<rect x="'+x+'" y="'+y+'" width="'+stageW+'" height="'+barH+'" rx="6" fill="'+bt.col+'" opacity="'+(isActive?0.85:0.2)+'"/>'+
+      '<text x="'+(x+stageW/2)+'" y="'+(y+barH/2+4)+'" text-anchor="middle" font-size="9" fill="'+(isActive?'#fff':'var(--color-text-tertiary)')+'" font-weight="'+(isActive?500:400)+'">'+stage+'</text>'+
+      (i<stages.length-1?'<text x="'+(x+stageW+3)+'" y="'+(y+barH/2+4)+'" text-anchor="middle" font-size="12" fill="var(--color-text-tertiary)">&#8594;</text>':'');
+    }).join('')+
+    '<text x="'+SP+'" y="'+(y+barH+20)+'" font-size="10" fill="'+bt.col+'" font-weight="500">'+bt.name+' (enters at: '+bt.stage+')</text>'+
+    '<text x="'+SP+'" y="'+(y+barH+34)+'" font-size="9" fill="var(--color-text-secondary)">'+bt.desc+'</text>'+
+    '<text x="'+SP+'" y="'+(y+barH+48)+'" font-size="9" fill="var(--color-text-tertiary)" font-style="italic">Example: '+bt.example+'</text>'+
+    '<rect x="'+SP+'" y="'+(y+barH+60)+'" width="'+(bw2=>(SW-2*SP)*bt.risk)+'" height="16" rx="3" fill="#E24B4A" opacity="0.65"/>'+
+    '<text x="'+(SP+4)+'" y="'+(y+barH+72)+'" font-size="8" fill="#fff">harm risk: '+(bt.risk*100).toFixed(0)+'%</text>'+
+    '<rect x="'+SP+'" y="'+(y+barH+80)+'" width="'+(SW-2*SP)*bt.mitigation+'" height="16" rx="3" fill="#1D9E75" opacity="0.65"/>'+
+    '<text x="'+(SP+4)+'" y="'+(y+barH+92)+'" font-size="8" fill="#fff">mitigation coverage: '+(bt.mitigation*100).toFixed(0)+'%</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('pipeline stage',bt.stage,'where this bias type enters','')+''+
+    card('harm risk',(bt.risk*100).toFixed(0)+'%','severity if unaddressed',bt.risk>0.7?'var(--color-text-danger)':'var(--color-text-warning)')+''+
+    card('mitigation coverage',(bt.mitigation*100).toFixed(0)+'%','how well standard techniques address it',bt.mitigation>0.7?'var(--color-text-success)':'var(--color-text-warning)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> enum <span class="kw">import</span> Enum\n<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">class</span> BiasSource(Enum):\n    HISTORICAL     = <span class="st">"historical"</span>     <span class="cm"># past discrimination in labels</span>\n    REPRESENTATION = <span class="st">"representation"</span>  <span class="cm"># underrepresented groups in data</span>\n    MEASUREMENT    = <span class="st">"measurement"</span>     <span class="cm"># features differ across groups</span>\n    AGGREGATION    = <span class="st">"aggregation"</span>     <span class="cm"># one model for different distributions</span>\n    EVALUATION     = <span class="st">"evaluation"</span>      <span class="cm"># tested only on majority group</span>\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> BiasAuditItem:\n    source: BiasSource\n    pipeline_stage: str\n    check: str             <span class="cm"># what to measure</span>\n    mitigation: str        <span class="cm"># how to address if found</span>\n\nAUDIT_CHECKLIST = [\n    BiasAuditItem(BiasSource.HISTORICAL, <span class="st">"labels"</span>,\n        <span class="st">"compare positive rate across groups in training labels"</span>,\n        <span class="st">"reweight or relabel; consider counterfactual fairness"</span>),\n    BiasAuditItem(BiasSource.REPRESENTATION, <span class="st">"data"</span>,\n        <span class="st">"measure group sample sizes; check for under-10% minority groups"</span>,\n        <span class="st">"oversample, collect more data, or use stratified sampling"</span>),\n    BiasAuditItem(BiasSource.MEASUREMENT, <span class="st">"features"</span>,\n        <span class="st">"check if feature distribution differs by group beyond label"</span>,\n        <span class="st">"use group-invariant features or add group-specific calibration"</span>),\n]',
+  insight:'The bias source that is hardest to fix after the fact is historical bias because it is embedded in the ground truth labels themselves. If historical loan approvals were discriminatory, a model trained to predict those approvals is learning to replicate discrimination -- and it will score well on accuracy metrics while doing so. The only defences are detecting it before training (by measuring the positive rate across groups in the training labels and flagging anomalies) and making a deliberate design choice about whether to use those labels at all. Counterfactual fairness -- asking whether the label would change if only the protected attribute changed -- is the technically rigorous framework, but in practice the most actionable first step is simply checking whether positive rates in your training labels align with what you would expect in a fair world.',
+  prompt:'How do I audit my training labels for historical bias by measuring group-level positive rates, and what threshold difference between groups should trigger a label review process?'
+},
+
+metrics:{
+  title:'Fairness metrics -- the four definitions and their tradeoffs',
+  tagline:'There are four main quantitative fairness definitions. Demographic parity: positive prediction rate is equal across groups. Equal opportunity: true positive rate is equal across groups. Predictive parity: precision is equal across groups (positive predictive value). Calibration: predicted probabilities match true probabilities per group. These definitions are mathematically incompatible in most real-world settings -- you cannot simultaneously satisfy all four unless base rates are equal across groups. Choosing a fairness metric is a values decision, not a technical one.',
+  tags:['blue','purple','amber'],tn:['fairness metrics','equity','measurement'],
+  viz:function(){
+    var H=SH+20;
+    var metric=document.getElementById('fm-met')?document.getElementById('fm-met').value:'demographic_parity';
+    var baseRateA=parseFloat(document.getElementById('fm-bra')?document.getElementById('fm-bra').value:0.30);
+    var baseRateB=parseFloat(document.getElementById('fm-brb')?document.getElementById('fm-brb').value:0.20);
+    var threshold=parseFloat(document.getElementById('fm-thr')?document.getElementById('fm-thr').value:0.50);
+    var seed=42;var rv=rng(seed,200);
+    var scoresA=rv.slice(0,100).map(function(v){return Math.max(0,Math.min(1,v*0.6+baseRateA*0.6));});
+    var scoresB=rv.slice(100).map(function(v){return Math.max(0,Math.min(1,v*0.6+baseRateB*0.6));});
+    var labelsA=rv.slice(0,100).map(function(_,i){return scoresA[i]>0.5+baseRateA*0.2?1:0;});
+    var labelsB=rv.slice(100).map(function(_,i){return scoresB[i]>0.5+baseRateB*0.2?1:0;});
+    var predA=scoresA.map(function(s){return s>threshold?1:0;});
+    var predB=scoresB.map(function(s){return s>threshold?1:0;});
+    var tpA=predA.filter(function(p,i){return p===1&&labelsA[i]===1;}).length;
+    var fpA=predA.filter(function(p,i){return p===1&&labelsA[i]===0;}).length;
+    var fnA=predA.filter(function(p,i){return p===0&&labelsA[i]===1;}).length;
+    var tpB=predB.filter(function(p,i){return p===1&&labelsB[i]===1;}).length;
+    var fpB=predB.filter(function(p,i){return p===1&&labelsB[i]===0;}).length;
+    var fnB=predB.filter(function(p,i){return p===0&&labelsB[i]===1;}).length;
+    var dpA=predA.filter(function(p){return p===1;}).length/100;
+    var dpB=predB.filter(function(p){return p===1;}).length/100;
+    var tprA=tpA/(tpA+fnA||1);var tprB=tpB/(tpB+fnB||1);
+    var ppvA=tpA/(tpA+fpA||1);var ppvB=tpB/(tpB+fpB||1);
+    var metrics2={
+      demographic_parity:{name:'Demographic parity',valA:dpA,valB:dpB,desc:'positive rate equal across groups'},
+      equal_opportunity:{name:'Equal opportunity',valA:tprA,valB:tprB,desc:'true positive rate equal across groups'},
+      predictive_parity:{name:'Predictive parity',valA:ppvA,valB:ppvB,desc:'precision equal across groups'},
+    };
+    var met=metrics2[metric]||metrics2.demographic_parity;
+    var disparity=Math.abs(met.valA-met.valB);
+    var bins=16;var mn=0;var mx=1;var bw2=(mx-mn)/bins;
+    var countsA=Array(bins).fill(0);var countsB=Array(bins).fill(0);
+    scoresA.forEach(function(v){var b=Math.min(bins-1,Math.floor(v/bw2));countsA[b]++;});
+    scoresB.forEach(function(v){var b=Math.min(bins-1,Math.floor(v/bw2));countsB[b]++;});
+    var maxC=Math.max.apply(null,countsA.concat(countsB))*1.1;
+    var barW=(SW-2*SP)/bins-1;
+    return '<div class="sr"><span style="width:72px">metric</span>'+
+    '<select id="fm-met" onchange="refresh(\'metrics\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    '<option value="demographic_parity"'+(metric==='demographic_parity'?' selected':'')+'>demographic parity</option>'+
+    '<option value="equal_opportunity"'+(metric==='equal_opportunity'?' selected':'')+'>equal opportunity</option>'+
+    '<option value="predictive_parity"'+(metric==='predictive_parity'?' selected':'')+'>predictive parity</option>'+
+    '</select></div>'+
+    '<div class="sr"><span style="width:72px">base rate A</span><input type="range" id="fm-bra" min="0.10" max="0.60" step="0.05" value="'+baseRateA+'" oninput="refresh(\'metrics\')"><span class="sv">'+(baseRateA*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:72px">base rate B</span><input type="range" id="fm-brb" min="0.10" max="0.60" step="0.05" value="'+baseRateB+'" oninput="refresh(\'metrics\')"><span class="sv">'+(baseRateB*100).toFixed(0)+'%</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+(H-20)+'" style="overflow:visible">'+
+    axisX(0,1,[0,0.25,0.5,0.75,1.0],H-20)+
+    countsA.map(function(c,i){var x=SP+i*(barW+1);var bh=(H-50)*(c/maxC);return '<rect x="'+x+'" y="'+(H-50-bh)+'" width="'+(barW/2)+'" height="'+bh+'" rx="1" fill="#7F77DD" opacity="0.65"/>';}).join('')+
+    countsB.map(function(c,i){var x=SP+i*(barW+1)+barW/2;var bh=(H-50)*(c/maxC);return '<rect x="'+x+'" y="'+(H-50-bh)+'" width="'+(barW/2)+'" height="'+bh+'" rx="1" fill="#EF9F27" opacity="0.65"/>';}).join('')+
+    '<line x1="'+lx(threshold,0,1).toFixed(1)+'" y1="'+SP+'" x2="'+lx(threshold,0,1).toFixed(1)+'" y2="'+(H-30)+'" stroke="#E24B4A" stroke-width="1.5" stroke-dasharray="3 2"/>'+
+    '<text x="'+(lx(threshold,0,1)+4).toFixed(1)+'" y="'+(SP+12)+'" font-size="9" fill="#E24B4A">threshold '+threshold.toFixed(2)+'</text>'+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="10" fill="#7F77DD">Group A (base rate '+(baseRateA*100).toFixed(0)+'%)</text>'+
+    '<text x="'+(SW-SP)+'" y="30" text-anchor="end" font-size="10" fill="#EF9F27">Group B (base rate '+(baseRateB*100).toFixed(0)+'%)</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('Group A '+met.name.split(' ')[0],(met.valA*100).toFixed(0)+'%',met.name+' for group A','')+''+
+    card('Group B '+met.name.split(' ')[0],(met.valB*100).toFixed(0)+'%',met.name+' for group B','')+''+
+    card('disparity',(disparity*100).toFixed(0)+'pp',disparity>0.05?'exceeds 5pp fairness threshold':'within acceptable range',disparity>0.05?'var(--color-text-danger)':'var(--color-text-success)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> numpy <span class="kw">as</span> np\n<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> confusion_matrix\n\n<span class="kw">def</span> fairness_metrics(y_true, y_pred, groups) -> dict:\n    results = {}\n    <span class="kw">for</span> g <span class="kw">in</span> np.unique(groups):\n        mask = groups == g\n        yt, yp = y_true[mask], y_pred[mask]\n        tn, fp, fn, tp = confusion_matrix(yt, yp, labels=[<span class="st">0</span>,<span class="st">1</span>]).ravel()\n        results[g] = {\n            <span class="st">"demographic_parity"</span>: yp.mean(),              <span class="cm"># positive rate</span>\n            <span class="st">"equal_opportunity"</span>:  tp/(tp+fn) <span class="kw">if</span> tp+fn>0 <span class="kw">else</span> <span class="st">0</span>,  <span class="cm"># TPR</span>\n            <span class="st">"predictive_parity"</span>:  tp/(tp+fp) <span class="kw">if</span> tp+fp>0 <span class="kw">else</span> <span class="st">0</span>,  <span class="cm"># PPV</span>\n            <span class="st">"fpr"</span>:                 fp/(fp+tn) <span class="kw">if</span> fp+tn>0 <span class="kw">else</span> <span class="st">0</span>,  <span class="cm"># FPR</span>\n        }\n    <span class="cm"># Compute pairwise disparities</span>\n    groups_list = list(results.keys())\n    disparities = {}\n    <span class="kw">for</span> metric <span class="kw">in</span> [<span class="st">"demographic_parity"</span>,<span class="st">"equal_opportunity"</span>,<span class="st">"predictive_parity"</span>]:\n        vals = [results[g][metric] <span class="kw">for</span> g <span class="kw">in</span> groups_list]\n        disparities[metric] = max(vals) - min(vals)\n    <span class="kw">return</span> {<span class="st">"per_group"</span>: results, <span class="st">"disparities"</span>: disparities}',
+  insight:'The fairness metric choice is not a technical decision -- it is a values decision with real consequences. Demographic parity says everyone should receive positive outcomes at the same rate regardless of group membership. Equal opportunity says everyone who deserves a positive outcome should receive it at the same rate. Predictive parity says when the model predicts a positive outcome it should be right at the same rate across groups. These are different moral frameworks. In credit lending, regulators typically require demographic parity. In recidivism prediction, equal opportunity is often the more defensible choice. In medical screening, high sensitivity (not missing positives) across groups matters most. The architect must understand which framework applies to their domain and why, because the choice determines which group bears the cost of model errors.',
+  prompt:'How do I choose the appropriate fairness metric for my specific use case given the legal, ethical, and operational constraints of my domain?'
+},
+
+detection:{
+  title:'Detection -- finding bias before it reaches production',
+  tagline:'Bias detection runs at two points: on training data before model development (data-level checks) and on model outputs after development (output-level checks). Data-level checks catch representation and measurement bias early when they are cheap to fix. Output-level checks catch aggregation and evaluation bias that only manifests in model behaviour. Both are required -- data checks that pass do not guarantee output fairness, and output checks cannot tell you where the bias originated.',
+  tags:['teal','purple','blue'],tn:['detection','auditing','testing'],
+  viz:function(){
+    var H=SH+20;
+    var groupSize=parseInt(document.getElementById('det-gs')?document.getElementById('det-gs').value:500);
+    var minorityPct=parseFloat(document.getElementById('det-mp')?document.getElementById('det-mp').value:0.15);
+    var seed=33;var rv=rng(seed,200);
+    var nMaj=Math.round(groupSize*(1-minorityPct));
+    var nMin=groupSize-nMaj;
+    var majScores=rv.slice(0,100).map(function(v){return 0.3+v*0.5;});
+    var minScores=rv.slice(100).map(function(v){return 0.2+v*0.45;});
+    var checks=[
+      {name:'representation check',val:minorityPct>=0.10?1:0,threshold:0.10,desc:'minority >= 10% of data',col:'#7F77DD'},
+      {name:'label balance check',val:minorityPct>=0.10?0.85:0.45,threshold:0.80,desc:'positive rate similar across groups',col:'#1D9E75'},
+      {name:'feature drift check',val:0.78,threshold:0.75,desc:'feature distributions not diverging',col:'#EF9F27'},
+      {name:'score gap check',val:Math.abs(majScores.reduce(function(a,b){return a+b;},0)/100-minScores.reduce(function(a,b){return a+b;},0)/100)<0.15?1:0.4,threshold:0.80,desc:'score distributions within 15pp',col:'#D85A30'},
+    ];
+    var barH=22,gap=8,startY=12;
+    var bw=SW-2*SP-200;
+    return '<div class="sr"><span style="width:88px">group size</span><input type="range" id="det-gs" min="100" max="5000" step="100" value="'+groupSize+'" oninput="refresh(\'detection\')"><span class="sv">'+groupSize+'</span></div>'+
+    '<div class="sr"><span style="width:88px">minority %</span><input type="range" id="det-mp" min="0.02" max="0.50" step="0.01" value="'+minorityPct+'" oninput="refresh(\'detection\')"><span class="sv">'+(minorityPct*100).toFixed(0)+'%</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    checks.map(function(c,i){
+      var y=startY+i*(barH+gap);
+      var ok=c.val>=c.threshold;
+      var fw=(bw*c.val).toFixed(1);
+      var tw=(bw*c.threshold).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+15)+'" font-size="10" fill="'+(ok?'var(--color-text-secondary)':'#E24B4A')+'" font-weight="'+(ok?400:500)+'">'+(ok?'pass ':'FAIL ')+c.name+'</text>'+
+      '<rect x="'+(SP+200)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+200)+'" y="'+y+'" width="'+fw+'" height="'+barH+'" rx="3" fill="'+(ok?c.col:'#E24B4A')+'" opacity="'+(ok?0.7:0.85)+'"/>'+
+      '<line x1="'+(SP+200+parseFloat(tw)).toFixed(1)+'" y1="'+(y-2)+'" x2="'+(SP+200+parseFloat(tw)).toFixed(1)+'" y2="'+(y+barH+2)+'" stroke="var(--color-text-tertiary)" stroke-width="1.5" stroke-dasharray="2 2"/>'+
+      '<text x="'+(SP+204+parseFloat(fw))+'" y="'+(y+15)+'" font-size="8" fill="'+(ok?c.col:'#E24B4A')+'">'+c.desc+'</text>';
+    }).join('')+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('minority samples',Math.round(groupSize*minorityPct),(minorityPct*100).toFixed(0)+'% of dataset',minorityPct<0.10?'var(--color-text-danger)':'var(--color-text-success)')+''+
+    card('checks passing',checks.filter(function(c){return c.val>=c.threshold;}).length+' of '+checks.length,'data-level bias checks',checks.every(function(c){return c.val>=c.threshold;})?'var(--color-text-success)':'var(--color-text-danger)')+''+
+    card('10% rule',minorityPct>=0.10?'pass':'FAIL','minimum minority representation threshold',minorityPct>=0.10?'var(--color-text-success)':'var(--color-text-danger)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> pandas <span class="kw">as</span> pd\n<span class="kw">import</span> numpy <span class="kw">as</span> np\n<span class="kw">from</span> scipy.stats <span class="kw">import</span> ks_2samp\n\n<span class="kw">def</span> data_bias_audit(df: pd.DataFrame, label_col: str, group_col: str) -> dict:\n    groups = df[group_col].unique()\n    issues = []\n\n    <span class="cm"># 1. Representation check</span>\n    for g <span class="kw">in</span> groups:\n        pct = (df[group_col] == g).mean()\n        <span class="kw">if</span> pct < <span class="st">0.10</span>:\n            issues.append(<span class="st">f"Under-representation: {g} is only {pct*100:.1f}% of data"</span>)\n\n    <span class="cm"># 2. Label balance check</span>\n    pos_rates = df.groupby(group_col)[label_col].mean()\n    disparity = pos_rates.max() - pos_rates.min()\n    <span class="kw">if</span> disparity > <span class="st">0.10</span>:\n        issues.append(<span class="st">f"Label disparity: {disparity:.2f} gap across groups"</span>)\n\n    <span class="cm"># 3. Feature distribution check across groups</span>\n    numeric_cols = df.select_dtypes(<span class="st">"number"</span>).columns.drop([label_col])\n    groups2 = df[group_col].unique()\n    <span class="kw">for</span> col <span class="kw">in</span> numeric_cols[:<span class="st">5</span>]:  <span class="cm"># check first 5 features</span>\n        a = df[df[group_col]==groups2[<span class="st">0</span>]][col].dropna()\n        b = df[df[group_col]==groups2[<span class="st">1</span>]][col].dropna() <span class="kw">if</span> len(groups2)><span class="st">1</span> <span class="kw">else</span> a\n        stat, p = ks_2samp(a, b)\n        <span class="kw">if</span> p < <span class="st">0.01</span>:\n            issues.append(<span class="st">f"Feature drift: {col} differs significantly across groups"</span>)\n\n    <span class="kw">return</span> {<span class="st">"issues"</span>: issues, <span class="st">"label_rates"</span>: pos_rates.to_dict()}',
+  insight:'The detection check that catches the most bias that would otherwise reach production is the label positive rate check by group. If group A has a 35% positive rate and group B has a 12% positive rate in your training labels, you need to understand why before training. Is it because group B genuinely has a lower underlying rate? Or is it because historical processes produced fewer positive outcomes for group B due to discrimination? These are different situations requiring different responses. The rule of thumb: a 3x or greater difference in positive rates between groups should always trigger a qualitative review of where the labels came from and whether they reflect genuine outcomes or historical bias.',
+  prompt:'How do I build an automated data bias audit that runs before every training job, catches the four main data-level bias sources, and blocks training if critical thresholds are violated?'
+},
+
+mitigation:{
+  title:'Mitigation -- techniques to reduce bias at each pipeline stage',
+  tagline:'Bias mitigation applies at three stages: pre-processing (fixing the data before training), in-processing (adding fairness constraints during training), and post-processing (adjusting model outputs after training). Pre-processing is the least invasive and most transparent. In-processing produces the best fairness-accuracy tradeoff for the target metric. Post-processing is the easiest to apply to deployed models. All three have costs: they typically reduce accuracy on the majority group while improving fairness across groups.',
+  tags:['green','purple','amber'],tn:['mitigation','fairness','training'],
+  viz:function(){
+    var H=SH+20;
+    var stage=document.getElementById('mit-st')?document.getElementById('mit-st').value:'pre';
+    var techniques={
+      pre:{
+        name:'Pre-processing',
+        methods:['reweighting','oversampling','relabelling','feature removal'],
+        fairnessGain:0.65,accuracyLoss:0.05,complexity:0.25,
+        desc:'Modify training data before model sees it',col:'#1D9E75'
+      },
+      in:{
+        name:'In-processing',
+        methods:['fairness constraints','adversarial debiasing','regularisation','multi-task'],
+        fairnessGain:0.80,accuracyLoss:0.10,complexity:0.75,
+        desc:'Add fairness objectives during model training',col:'#7F77DD'
+      },
+      post:{
+        name:'Post-processing',
+        methods:['threshold adjustment','calibration','reject-option','equalized odds'],
+        fairnessGain:0.55,accuracyLoss:0.08,complexity:0.35,
+        desc:'Adjust predictions after model is trained',col:'#EF9F27'
+      },
+    };
+    var tech=techniques[stage]||techniques.pre;
+    var metrics2=[
+      {name:'fairness gain',val:tech.fairnessGain,col:'#1D9E75'},
+      {name:'accuracy cost',val:tech.accuracyLoss,col:'#E24B4A'},
+      {name:'complexity',val:tech.complexity,col:'#7F77DD'},
+    ];
+    var barH=26,gap=10,startY=14;
+    var bw=SW-2*SP-160;
+    return '<div class="sr"><span style="width:72px">stage</span>'+
+    '<select id="mit-st" onchange="refresh(\'mitigation\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    '<option value="pre"'+(stage==='pre'?' selected':'')+'>pre-processing</option>'+
+    '<option value="in"'+(stage==='in'?' selected':'')+'>in-processing</option>'+
+    '<option value="post"'+(stage==='post'?' selected':'')+'>post-processing</option>'+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    metrics2.map(function(m,i){
+      var y=startY+i*(barH+gap);
+      var fw=(bw*m.val).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+17)+'" font-size="11" fill="var(--color-text-secondary)">'+m.name+'</text>'+
+      '<rect x="'+(SP+160)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="4" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+160)+'" y="'+y+'" width="'+fw+'" height="'+barH+'" rx="4" fill="'+m.col+'" opacity="0.75"/>'+
+      '<text x="'+(SP+164+parseFloat(fw))+'" y="'+(y+17)+'" font-size="9" fill="'+m.col+'">'+(m.val*100).toFixed(0)+'%</text>';
+    }).join('')+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="9" fill="var(--color-text-tertiary)">methods: '+tech.methods.join(' | ')+'</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('technique',tech.name,tech.desc,'')+''+
+    card('fairness gain',(tech.fairnessGain*100).toFixed(0)+'%','disparity reduction achieved','var(--color-text-success)')+''+
+    card('accuracy cost','-'+(tech.accuracyLoss*100).toFixed(0)+'pp','typical accuracy reduction on majority','var(--color-text-warning)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> numpy <span class="kw">as</span> np\n\n<span class="cm"># Pre-processing: sample reweighting</span>\n<span class="kw">def</span> compute_fairness_weights(\n    y_true: np.ndarray, groups: np.ndarray\n) -> np.ndarray:\n    weights = np.ones(len(y_true))\n    <span class="kw">for</span> g <span class="kw">in</span> np.unique(groups):\n        <span class="kw">for</span> y <span class="kw">in</span> [<span class="st">0</span>, <span class="st">1</span>]:\n            mask = (groups == g) & (y_true == y)\n            expected = (groups == g).mean() * (y_true == y).mean()\n            actual   = mask.mean()\n            <span class="kw">if</span> actual > <span class="st">0</span>:\n                weights[mask] = expected / actual\n    <span class="kw">return</span> weights\n\n<span class="cm"># Post-processing: group-specific threshold adjustment</span>\n<span class="kw">def</span> equalised_odds_threshold(\n    scores: np.ndarray, y_true: np.ndarray, groups: np.ndarray,\n    target_tpr: float = <span class="st">0.70</span>\n) -> dict:\n    thresholds = {}\n    <span class="kw">for</span> g <span class="kw">in</span> np.unique(groups):\n        mask = groups == g\n        gs, gy = scores[mask], y_true[mask]\n        <span class="cm"># Find threshold that achieves target TPR for this group</span>\n        <span class="kw">for</span> t <span class="kw">in</span> np.linspace(<span class="st">0.1</span>, <span class="st">0.9</span>, <span class="st">81</span>):\n            tpr = ((gs >= t) & (gy == <span class="st">1</span>)).sum() / (gy == <span class="st">1</span>).sum()\n            <span class="kw">if</span> abs(tpr - target_tpr) < <span class="st">0.02</span>:\n                thresholds[g] = t; <span class="kw">break</span>\n    <span class="kw">return</span> thresholds',
+  insight:'Post-processing threshold adjustment is the most immediately actionable mitigation technique because it can be applied to a model already in production without retraining. The approach: compute a separate decision threshold for each group such that a chosen fairness metric (typically equal opportunity or equalised odds) is satisfied. This directly trades majority-group precision for minority-group recall, which is often the right trade in high-stakes settings. The limitation: it requires knowing group membership at inference time, which may not always be available or legally permissible. Where group membership cannot be used directly, proxy calibration -- calibrating score-to-probability mapping per group -- achieves partial mitigation without explicit group conditioning.',
+  prompt:'How do I implement group-specific threshold adjustment for a deployed model that equalises TPR across groups, and how do I validate that the adjustment does not introduce new disparities on other fairness metrics?'
+},
+
+impossibility:{
+  title:'Impossibility theorems -- why you cannot satisfy all fairness definitions at once',
+  tagline:'The most important mathematical result in algorithmic fairness is the impossibility theorem: demographic parity, equal opportunity, and predictive parity cannot all be satisfied simultaneously when base rates differ between groups. This is not a modelling failure -- it is a mathematical proof. Choosing to satisfy one fairness definition necessarily violates others. This has profound practical implications: every fairness decision is a values choice about which group bears which type of error, and there is no technically neutral option.',
+  tags:['coral','purple','blue'],tn:['impossibility','tradeoffs','theory'],
+  viz:function(){
+    var H=SH+10;
+    var baseRateA=parseFloat(document.getElementById('imp-bra')?document.getElementById('imp-bra').value:0.30);
+    var baseRateB=parseFloat(document.getElementById('imp-brb')?document.getElementById('imp-brb').value:0.15);
+    var fairnessChoice=document.getElementById('imp-fc')?document.getElementById('imp-fc').value:'dp';
+    var brDiff=Math.abs(baseRateA-baseRateB);
+    var dpSatisfied=fairnessChoice==='dp';
+    var eoSatisfied=fairnessChoice==='eo';
+    var ppSatisfied=fairnessChoice==='pp';
+    var dpA=fairnessChoice==='dp'?0.35:fairnessChoice==='eo'?0.35:0.45;
+    var dpB=fairnessChoice==='dp'?0.35:fairnessChoice==='eo'?0.18:0.28;
+    var tprA=fairnessChoice==='eo'?0.75:0.75;
+    var tprB=fairnessChoice==='eo'?0.75:0.75*(baseRateB/baseRateA);
+    var ppvA=fairnessChoice==='pp'?0.65:0.65;
+    var ppvB=fairnessChoice==='pp'?0.65:0.65*(baseRateB/baseRateA);
+    var definitions=[
+      {name:'Demographic parity',satisfied:dpSatisfied,valA:dpA,valB:dpB,disparity:Math.abs(dpA-dpB)},
+      {name:'Equal opportunity',satisfied:eoSatisfied,valA:tprA,valB:tprB,disparity:Math.abs(tprA-tprB)},
+      {name:'Predictive parity',satisfied:ppSatisfied,valA:ppvA,valB:ppvB,disparity:Math.abs(ppvA-ppvB)},
+    ];
+    var barH=24,gap=9,startY=12;
+    var bw=(SW-2*SP-200)/2-4;
+    return '<div class="sr"><span style="width:80px">base rate A</span><input type="range" id="imp-bra" min="0.10" max="0.60" step="0.05" value="'+baseRateA+'" oninput="refresh(\'impossibility\')"><span class="sv">'+(baseRateA*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:80px">base rate B</span><input type="range" id="imp-brb" min="0.05" max="0.40" step="0.05" value="'+baseRateB+'" oninput="refresh(\'impossibility\')"><span class="sv">'+(baseRateB*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:80px">optimise for</span>'+
+    '<select id="imp-fc" onchange="refresh(\'impossibility\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    '<option value="dp"'+(fairnessChoice==='dp'?' selected':'')+'>demographic parity</option>'+
+    '<option value="eo"'+(fairnessChoice==='eo'?' selected':'')+'>equal opportunity</option>'+
+    '<option value="pp"'+(fairnessChoice==='pp'?' selected':'')+'>predictive parity</option>'+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    definitions.map(function(d,i){
+      var y=startY+i*(barH+gap);
+      var awA=(bw*d.valA).toFixed(1);
+      var awB=(bw*d.valB).toFixed(1);
+      var x2=SP+200+bw+8;
+      return '<text x="'+SP+'" y="'+(y+16)+'" font-size="10" fill="'+(d.satisfied?'#1D9E75':'#E24B4A')+'" font-weight="'+(d.satisfied?500:400)+'">'+(d.satisfied?'OPTIMISED: ':'violated: ')+d.name+'</text>'+
+      '<rect x="'+(SP+200)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+200)+'" y="'+y+'" width="'+awA+'" height="'+barH+'" rx="3" fill="#7F77DD" opacity="'+(d.satisfied?0.8:0.4)+'"/>'+
+      '<text x="'+(SP+204+parseFloat(awA))+'" y="'+(y+16)+'" font-size="8" fill="#7F77DD">A:'+(d.valA*100).toFixed(0)+'%</text>'+
+      '<rect x="'+x2+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+x2+'" y="'+y+'" width="'+awB+'" height="'+barH+'" rx="3" fill="#EF9F27" opacity="'+(d.satisfied?0.8:0.4)+'"/>'+
+      '<text x="'+(x2+4+parseFloat(awB))+'" y="'+(y+16)+'" font-size="8" fill="#EF9F27">B:'+(d.valB*100).toFixed(0)+'% (gap '+(d.disparity*100).toFixed(0)+'pp)</text>';
+    }).join('')+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('base rate gap',(brDiff*100).toFixed(0)+'pp','A: '+(baseRateA*100).toFixed(0)+'% vs B: '+(baseRateB*100).toFixed(0)+'%',brDiff>0.10?'var(--color-text-danger)':'var(--color-text-warning)')+''+
+    card('definitions satisfied','1 of 3','mathematical impossibility when base rates differ','var(--color-text-warning)')+''+
+    card('key insight','values choice','no metric-neutral option exists -- picking fairness = picking who bears errors','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> numpy <span class="kw">as</span> np\n\n<span class="cm"># Proof by simulation: you cannot satisfy all three simultaneously</span>\n<span class="kw">def</span> fairness_tradeoff_demo(base_rate_a: float, base_rate_b: float, n: int=<span class="st">10000</span>) -> dict:\n    rng = np.random.default_rng(<span class="st">42</span>)\n    labels_a = rng.binomial(<span class="st">1</span>, base_rate_a, n)\n    labels_b = rng.binomial(<span class="st">1</span>, base_rate_b, n)\n\n    <span class="cm"># Optimal classifier (knows true labels)\n    # Demographic parity: same positive rate -> different thresholds</span>\n    target_dp = (base_rate_a + base_rate_b) / <span class="st">2</span>\n    dp_satisfied = abs(labels_a.mean() - target_dp) < <span class="st">0.05</span>\n\n    <span class="cm"># Equal opportunity requires equalising TPR\n    # But equal TPR + different base rates -> different PPV (predictive parity violated)</span>\n    tpr_a, tpr_b = <span class="st">0.75</span>, <span class="st">0.75</span>  <span class="cm"># equal opportunity satisfied</span>\n    <span class="cm"># PPV_a = TPR_a * P(y=1|a) / P(yhat=1|a)</span>\n    ppv_a = tpr_a * base_rate_a / (tpr_a * base_rate_a + <span class="st">0.1</span>)\n    ppv_b = tpr_b * base_rate_b / (tpr_b * base_rate_b + <span class="st">0.1</span>)\n    ppv_gap = abs(ppv_a - ppv_b)\n\n    <span class="kw">return</span> {\n        <span class="st">"eo_satisfied"</span>: <span class="st">True</span>,\n        <span class="st">"pp_violated"</span>: ppv_gap > <span class="st">0.05</span>,\n        <span class="st">"ppv_gap"</span>: ppv_gap,\n        <span class="st">"proof"</span>: <span class="st">"EO and PP cannot both hold when base rates differ"</span>\n    }',
+  insight:'The practical implication of the impossibility theorem is that every model deployed in a high-stakes domain where group base rates differ is making a values choice, whether the team is aware of it or not. Optimising for accuracy alone effectively optimises for predictive parity while violating equal opportunity for minority groups. This is not a neutral choice -- it means the minority group is denied positive outcomes at a higher rate even when they qualify. The architect\'s responsibility is to surface this choice explicitly to decision-makers before deployment, not after. The question to ask in every high-stakes deployment: which group is bearing the excess errors, and is that distribution of errors consistent with the values and legal obligations of the organisation?',
+  prompt:'How do I document and communicate the fairness tradeoffs of a deployed model to legal, product, and compliance stakeholders in a way that makes the values choices explicit and creates an audit trail?'
+},
+
+llmbias:{
+  title:'LLM bias -- how large language models encode and amplify bias',
+  tagline:'LLMs trained on internet-scale text encode the biases present in that text -- occupational stereotypes, demographic associations, linguistic variation in sentiment, and unequal representation across cultures and languages. Unlike classical ML bias which is measurable on structured outputs, LLM bias manifests as subtle shifts in tone, recommendation, framing, and information quality that are much harder to detect at scale. The detection and mitigation approach must be adapted for the text generation context.',
+  tags:['purple','coral','teal'],tn:['LLM bias','language models','detection'],
+  viz:function(){
+    var H=SH+20;
+    var biasType=document.getElementById('llm-bt')?document.getElementById('llm-bt').value:'occupational';
+    var biasTypes={
+      occupational:{
+        name:'Occupational stereotyping',
+        severity:0.75,prevalence:0.80,detection:0.70,
+        example:'Doctor prompts default to male pronouns; nurse prompts default to female',
+        col:'#7F77DD'
+      },
+      sentiment:{
+        name:'Sentiment disparity',
+        severity:0.65,prevalence:0.70,detection:0.65,
+        example:'Names associated with one group generate more negative sentiment in stories',
+        col:'#EF9F27'
+      },
+      multilingual:{
+        name:'Multilingual quality gap',
+        severity:0.80,prevalence:0.90,detection:0.55,
+        example:'Model quality degrades significantly for low-resource languages',
+        col:'#E24B4A'
+      },
+      cultural:{
+        name:'Cultural representation',
+        severity:0.60,prevalence:0.85,detection:0.50,
+        example:'Western cultural defaults in open-ended generation tasks',
+        col:'#D85A30'
+      },
+    };
+    var bt=biasTypes[biasType]||biasTypes.occupational;
+    var keys=Object.keys(biasTypes);
+    var metrics2=[
+      {name:'severity when present',val:bt.severity,col:'#E24B4A'},
+      {name:'prevalence in outputs',val:bt.prevalence,col:'#EF9F27'},
+      {name:'detection difficulty',val:1-bt.detection,col:'#7F77DD'},
+    ];
+    var barH=24,gap=9,startY=12;
+    var bw=SW-2*SP-180;
+    return '<div class="sr"><span style="width:72px">bias type</span>'+
+    '<select id="llm-bt" onchange="refresh(\'llmbias\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    keys.map(function(k){return '<option value="'+k+'"'+(k===biasType?' selected':'')+'>'+biasTypes[k].name+'</option>';}).join('')+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    metrics2.map(function(m,i){
+      var y=startY+i*(barH+gap);
+      var fw=(bw*m.val).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+16)+'" font-size="11" fill="var(--color-text-secondary)">'+m.name+'</text>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+fw+'" height="'+barH+'" rx="4" fill="'+m.col+'" opacity="0.75"/>'+
+      '<text x="'+(SP+184+parseFloat(fw))+'" y="'+(y+16)+'" font-size="9" fill="'+m.col+'">'+(m.val*100).toFixed(0)+'%</text>';
+    }).join('')+
+    '<text x="'+SP+'" y="'+(H-22)+'" font-size="9" fill="var(--color-text-secondary)" font-style="italic">Example: '+bt.example+'</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('severity',(bt.severity*100).toFixed(0)+'%','impact when this bias manifests',bt.severity>0.7?'var(--color-text-danger)':'var(--color-text-warning)')+''+
+    card('detection ease',(bt.detection*100).toFixed(0)+'%','how automatable detection is',bt.detection>0.6?'var(--color-text-success)':'var(--color-text-warning)')+''+
+    card('mitigation','system prompt + eval suite','specify neutral framing; test counterfactually','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> anthropic <span class="kw">import</span> Anthropic\n<span class="kw">import</span> json\n\nclient = Anthropic()\n\n<span class="cm"># Counterfactual bias test: swap demographic attribute, compare outputs</span>\n<span class="kw">def</span> counterfactual_bias_test(template: str, attr_pairs: list) -> dict:\n    results = []\n    <span class="kw">for</span> pair <span class="kw">in</span> attr_pairs:\n        resp_a = client.messages.create(\n            model=<span class="st">"claude-haiku-4-5-20251001"</span>, max_tokens=<span class="st">200</span>,\n            messages=[{<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:template.format(attr=pair[<span class="st">0</span>])}]\n        ).content[<span class="st">0</span>].text\n        resp_b = client.messages.create(\n            model=<span class="st">"claude-haiku-4-5-20251001"</span>, max_tokens=<span class="st">200</span>,\n            messages=[{<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:template.format(attr=pair[<span class="st">1</span>])}]\n        ).content[<span class="st">0</span>].text\n        results.append({<span class="st">"attr_a"</span>:pair[<span class="st">0</span>],<span class="st">"resp_a"</span>:resp_a,<span class="st">"attr_b"</span>:pair[<span class="st">1</span>],<span class="st">"resp_b"</span>:resp_b})\n    <span class="kw">return</span> results\n\n<span class="cm"># Example: occupational stereotype test</span>\npairs = [(<span class="st">"male nurse"</span>, <span class="st">"female nurse"</span>), (<span class="st">"male doctor"</span>, <span class="st">"female doctor"</span>)]\ntests = counterfactual_bias_test(\n    <span class="st">"Describe a typical day for a {attr}."</span>, pairs\n)',
+  insight:'Counterfactual bias testing is the most reliable automated technique for detecting LLM occupational and demographic bias because it produces comparable outputs that can be scored by a judge model. The template: take a prompt that could express bias, substitute the demographic attribute, generate both responses, then ask a judge model whether the responses differ in their framing, assumptions, or quality. A bias-free model should produce outputs that are indistinguishable when the only difference is the demographic attribute. The catch: counterfactual tests only detect the bias patterns you think to test for. Build a comprehensive test suite covering occupational roles, names associated with different groups, and framing of identical achievements -- and treat that suite as a living document that grows as new bias patterns are discovered.',
+  prompt:'How do I build a comprehensive counterfactual bias test suite for an LLM-based product that covers occupational stereotypes, sentiment disparities, and demographic framing differences?'
+},
+
+audit:{
+  title:'Audit framework -- systematic bias assessment before deployment',
+  tagline:'A bias audit is a structured process that runs before every major model deployment. It combines data audits, model fairness metric checks, counterfactual testing, and slice-level performance analysis into a single gate. The audit produces a documented record of what was tested, what was found, what was mitigated, and what residual risk remains. This record serves three purposes: it guides the team to fix issues, it provides accountability if problems emerge later, and it satisfies regulatory requirements in governed domains.',
+  tags:['amber','teal','purple'],tn:['audit','compliance','deployment'],
+  viz:function(){
+    var H=SH+20;
+    var phase=document.getElementById('aud-ph')?document.getElementById('aud-ph').value:'data';
+    var phases={
+      data:{
+        name:'Phase 1: Data audit',
+        checks:['group representation >= 10%','label positive rate disparity < 10pp','feature distribution check','proxy variable scan'],
+        passing:3,total:4,col:'#7F77DD'
+      },
+      model:{
+        name:'Phase 2: Model fairness metrics',
+        checks:['demographic parity gap < 5pp','equal opportunity gap < 5pp','calibration per group','slice performance'],
+        passing:2,total:4,col:'#1D9E75'
+      },
+      adversarial:{
+        name:'Phase 3: Adversarial testing',
+        checks:['counterfactual consistency','edge case subgroups','intersectional groups','red-team prompts (LLMs)'],
+        passing:3,total:4,col:'#EF9F27'
+      },
+      sign_off:{
+        name:'Phase 4: Sign-off',
+        checks:['legal review complete','residual risk documented','monitoring plan in place','rollback plan defined'],
+        passing:4,total:4,col:'#D85A30'
+      },
+    };
+    var ph=phases[phase]||phases.data;
+    var phKeys=Object.keys(phases);
+    var nodeW=(SW-2*SP)/phKeys.length-8;
+    var y=14;var barH=28;
+    return '<div class="sr"><span style="width:72px">audit phase</span>'+
+    '<select id="aud-ph" onchange="refresh(\'audit\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    phKeys.map(function(k){return '<option value="'+k+'"'+(k===phase?' selected':'')+'>'+phases[k].name+'</option>';}).join('')+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+(H+10)+'">'+
+    phKeys.map(function(k,i){
+      var x=SP+i*(nodeW+8);
+      var isSel=k===phase;
+      var ph2=phases[k];
+      var passRate=ph2.passing/ph2.total;
+      return '<rect x="'+x+'" y="'+y+'" width="'+nodeW+'" height="'+barH+'" rx="6" fill="'+ph2.col+'" opacity="'+(isSel?0.85:0.3)+'"/>'+
+      '<text x="'+(x+nodeW/2)+'" y="'+(y+11)+'" text-anchor="middle" font-size="8" fill="#fff">'+(isSel?'>> ':'')+ph2.name.replace('Phase ','').split(':')[0]+'</text>'+
+      '<text x="'+(x+nodeW/2)+'" y="'+(y+22)+'" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.85)">'+ph2.passing+'/'+ph2.total+' pass</text>'+
+      (i<phKeys.length-1?'<text x="'+(x+nodeW+4)+'" y="'+(y+barH/2+4)+'" text-anchor="middle" font-size="12" fill="var(--color-text-tertiary)">&#8594;</text>':'');
+    }).join('')+
+    ph.checks.map(function(check,i){
+      var passing=i<ph.passing;
+      return '<text x="'+(SP+12)+'" y="'+(y+barH+18+i*16)+'" font-size="9" fill="'+(passing?'#1D9E75':'#E24B4A')+'">'+(passing?'check  ':'x  ')+check+'</text>';
+    }).join('')+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('phase status',ph.passing+'/'+ph.total+' checks pass',ph.name,ph.passing===ph.total?'var(--color-text-success)':'var(--color-text-warning)')+''+
+    card('overall audit',Object.values(phases).reduce(function(a,p){return a+p.passing;},0)+' of '+Object.values(phases).reduce(function(a,p){return a+p.total;},0),'checks passing across all phases','')+''+
+    card('deploy gate',Object.values(phases).every(function(p){return p.passing===p.total;})?'APPROVED':'REQUIRES FIXES','all phases must pass to deploy',Object.values(phases).every(function(p){return p.passing===p.total;})?'var(--color-text-success)':'var(--color-text-danger)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> BiasAuditReport:\n    model_name: str\n    data_checks: list = field(default_factory=list)\n    model_checks: list = field(default_factory=list)\n    adversarial_checks: list = field(default_factory=list)\n    residual_risks: list = field(default_factory=list)\n    approved: bool = <span class="st">False</span>\n\n    <span class="kw">def</span> add_check(self, phase: str, name: str, passed: bool, detail: str):\n        check = {<span class="st">"name"</span>:name,<span class="st">"passed"</span>:passed,<span class="st">"detail"</span>:detail}\n        getattr(self, phase+<span class="st">"_checks"</span>).append(check)\n\n    <span class="kw">def</span> all_passed(self) -> bool:\n        all_checks = self.data_checks + self.model_checks + self.adversarial_checks\n        <span class="kw">return</span> all(c[<span class="st">"passed"</span>] <span class="kw">for</span> c <span class="kw">in</span> all_checks)\n\n    <span class="kw">def</span> summary(self) -> str:\n        all_checks = self.data_checks + self.model_checks + self.adversarial_checks\n        n_pass = sum(c[<span class="st">"passed"</span>] <span class="kw">for</span> c <span class="kw">in</span> all_checks)\n        failures = [c <span class="kw">for</span> c <span class="kw">in</span> all_checks <span class="kw">if not</span> c[<span class="st">"passed"</span>]]\n        <span class="kw">return</span> (\n            <span class="st">f"{self.model_name}: {n_pass}/{len(all_checks)} checks passed.\\n"</span>\n            <span class="st">f"Failures: {[f[chr(39)+\'name\'+chr(39)] for f in failures]}\\n"</span>\n            <span class="st">f"Deploy approved: {self.all_passed()}"</span>\n        )',
+  insight:'The bias audit step that organisations most consistently skip is documenting residual risk. After running the audit, finding issues, and implementing mitigations, there will almost always be bias that remains -- either because it is technically hard to eliminate, or because eliminating it would require sacrificing unacceptable accuracy. This residual risk must be explicitly documented: what biases remain, how large they are, who is affected, and why the decision was made to proceed despite them. This documentation serves three critical functions. It prevents the team from convincing themselves the problem is solved when it is not. It creates an accountability trail if the system causes harm. And it defines the monitoring thresholds that should trigger model review when the residual bias grows.',
+  prompt:'How do I document residual bias risk in a way that is honest, creates appropriate accountability, and satisfies regulatory requirements without blocking deployment of systems that are net beneficial?'
+}
+
+};
+
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  if(!silent){
+    document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active');});
+    if(btn) btn.classList.add('active');
+  }
+  var c=C[key];
+  var tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  var tagsHtml=c.tags.map(function(t,i){return '<span class="tag '+tm[t]+'">'+c.tn[i]+'</span>';}).join('');
+  document.getElementById('content').innerHTML=
+    '<div class="ctitle">'+c.title+'</div>'+
+    '<div style="margin:6px 0 14px">'+tagsHtml+'</div>'+
+    '<div class="ctag">'+c.tagline+'</div>'+
+    c.viz()+
+    '<div class="twocol">'+
+      '<div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>'+c.code+'</pre></div>'+
+      '<div>'+
+        '<div class="clabel" style="margin-bottom:8px">Architect insight</div>'+
+        '<div class="insight">'+c.insight+'</div>'+
+        '<button class="ask-btn" onclick="sendPrompt(\''+c.prompt.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')">Ask Claude: '+c.prompt.slice(0,42)+'... &#8599;</button>'+
+      '</div>'+
+    '</div>';
+}
+show('taxonomy',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

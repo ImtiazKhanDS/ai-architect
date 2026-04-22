@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multimodal Models | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Multimodal Models</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#FAECE7;border-color:#D85A30;color:#4A1B0C}
+@media(prefers-color-scheme:dark){.nb.active{background:#4A1B0C;border-color:#D85A30;color:#F5C4B3}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#993C1D}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #D85A30;padding:10px 14px;border-radius:0 8px 8px 0;background:#FAECE7;font-size:13px;color:#4A1B0C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#4A1B0C;color:#F5C4B3;border-color:#D85A30}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-coral{background:#FAECE7;color:#712B13}.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-coral{background:#4A1B0C;color:#F5C4B3}.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive multimodal models for AI architects — seven topics covering vision encoders, cross-modal fusion, CLIP, diffusion, audio, video, and deployment</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('vision',this)">Vision encoders</button>
+  <button class="nb" onclick="show('fusion',this)">Cross-modal fusion</button>
+  <button class="nb" onclick="show('clip',this)">CLIP & contrastive</button>
+  <button class="nb" onclick="show('diffusion',this)">Diffusion models</button>
+  <button class="nb" onclick="show('audio',this)">Audio & speech</button>
+  <button class="nb" onclick="show('video',this)">Video understanding</button>
+  <button class="nb" onclick="show('deployment',this)">Deployment tradeoffs</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+const SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function lyS(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axX(x0,x1,tks,h){h=h||SH;const b=h-SP;return`<line x1="${SP}" y1="${b}" x2="${SW-SP}" y2="${b}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`+tks.map(t=>`<text x="${lx(t,x0,x1).toFixed(1)}" y="${b+13}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">${t}</text><line x1="${lx(t,x0,x1).toFixed(1)}" y1="${b}" x2="${lx(t,x0,x1).toFixed(1)}" y2="${b+4}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`).join('');}
+function ls(a,b,n){return Array.from({length:n||200},(_,i)=>a+(b-a)*i/((n||200)-1));}
+function pthS(xs,ys,x0,x1,yMin,yMax,h){h=h||SH;return'M'+xs.map((x,i)=>lx(x,x0,x1).toFixed(1)+' '+lyS(ys[i],yMin,yMax,h).toFixed(1)).join('L');}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function softmax(a){const m=Math.max(...a);const e=a.map(x=>Math.exp(x-m));const s=e.reduce((a,b)=>a+b,0);return e.map(x=>x/s);}
+
+const C={
+
+vision:{
+  title:"Vision encoders — converting pixels to tokens the LLM understands",
+  tagline:"A vision encoder transforms a raw image into a sequence of visual tokens that a language model can attend to. The architecture choice — patch size, resolution, number of tokens — determines the tradeoff between detail and context budget consumed.",
+  tags:['coral','coral','teal'],tn:['core','architecture','tradeoffs'],
+  viz(){
+    const patchSize=parseInt(document.getElementById('vis-p')?.value??16);
+    const imgSize=parseInt(document.getElementById('vis-i')?.value??224);
+    const nPatches=Math.pow(Math.floor(imgSize/patchSize),2);
+    const dVit=768;
+    const tokensConsumed=nPatches;
+    const H=220;const W=SW;
+    const gridN=Math.floor(imgSize/patchSize);
+    const cellW=Math.min(Math.floor(140/gridN)-1,22);
+    const gridX=SP+10;const gridY=20;
+    const gridTotal=gridN*cellW+(gridN-1)*1;
+    const cols=['#D85A30','#993C1D','#712B13','#F0997B','#D85A30','#F5C4B3'];
+    return`
+<div class="sr"><span style="width:70px">patch size</span><input type="range" id="vis-p" min="8" max="32" step="4" value="${patchSize}" oninput="refresh('vision')"><span class="sv">${patchSize}×${patchSize}px</span></div>
+<div class="sr"><span style="width:70px">image size</span><input type="range" id="vis-i" min="112" max="448" step="112" value="${imgSize}" oninput="refresh('vision')"><span class="sv">${imgSize}×${imgSize}</span></div>
+<svg width="100%" viewBox="0 0 ${W} ${H}">
+  <defs><marker id="arr-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  ${Array.from({length:Math.min(gridN,10)},(_,r)=>Array.from({length:Math.min(gridN,10)},(_,c)=>{
+    const x=gridX+c*(cellW+1),y=gridY+r*(cellW+1);
+    const col=cols[(r*gridN+c)%cols.length];
+    return`<rect x="${x}" y="${y}" width="${cellW}" height="${cellW}" rx="1" fill="${col}" opacity="${0.2+0.15*(r+c)%3}"/>`;
+  }).join('')).join('')}
+  ${gridN>10?`<text x="${gridX+gridTotal/2}" y="${gridY+Math.min(gridN,10)*(cellW+1)+14}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">…${gridN}×${gridN} grid shown (first 10×10)</text>`:''}
+  <text x="${gridX+gridTotal/2}" y="${gridY-8}" text-anchor="middle" font-size="11" font-weight="500" fill="#D85A30">${imgSize}×${imgSize} image</text>
+  <line x1="${gridX+gridTotal+10}" y1="${gridY+Math.min(gridN,10)*(cellW+1)/2}" x2="${gridX+gridTotal+36}" y2="${gridY+Math.min(gridN,10)*(cellW+1)/2}" stroke="#D85A30" stroke-width="1.5" marker-end="url(#arr-v)"/>
+  <text x="${gridX+gridTotal+80}" y="${gridY+18}" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">flatten + embed</text>
+  <text x="${gridX+gridTotal+80}" y="${gridY+32}" text-anchor="middle" font-size="11" fill="#D85A30">${nPatches} patches</text>
+  <text x="${gridX+gridTotal+80}" y="${gridY+46}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">each → ${dVit}d vector</text>
+  <line x1="${gridX+gridTotal+120}" y1="${gridY+Math.min(gridN,10)*(cellW+1)/2}" x2="${gridX+gridTotal+146}" y2="${gridY+Math.min(gridN,10)*(cellW+1)/2}" stroke="#534AB7" stroke-width="1.5" marker-end="url(#arr-v)"/>
+  <rect x="${gridX+gridTotal+150}" y="${gridY+4}" width="80" height="${Math.min(gridN,10)*(cellW+1)-8}" rx="6" fill="#534AB7" opacity="0.15" stroke="#534AB7" stroke-width="0.8"/>
+  <text x="${gridX+gridTotal+190}" y="${gridY+Math.min(gridN,10)*(cellW+1)/2-6}" text-anchor="middle" font-size="11" fill="#534AB7">LLM</text>
+  <text x="${gridX+gridTotal+190}" y="${gridY+Math.min(gridN,10)*(cellW+1)/2+8}" text-anchor="middle" font-size="10" fill="#534AB7">context</text>
+  <text x="${gridX+gridTotal+190}" y="${gridY+Math.min(gridN,10)*(cellW+1)/2+20}" text-anchor="middle" font-size="10" fill="#534AB7">${nPatches} slots</text>
+  <text x="${SP}" y="${H-32}" font-size="11" fill="var(--color-text-secondary)">context budget: ${nPatches} visual tokens + text tokens</text>
+  <text x="${SP}" y="${H-18}" font-size="10" fill="var(--color-text-tertiary)">smaller patches → more detail → more tokens consumed  |  224px/16px = ${Math.pow(Math.floor(224/16),2)} tokens (ViT-B/16 default)</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> torch
+<span class="kw">from</span> transformers <span class="kw">import</span> CLIPVisionModel, AutoProcessor
+
+<span class="cm"># Vision encoder: ViT-L/14 as used in LLaVA, GPT-4V-style architectures</span>
+vision_encoder = CLIPVisionModel.from_pretrained(<span class="st">"openai/clip-vit-large-patch14"</span>)
+processor = AutoProcessor.from_pretrained(<span class="st">"openai/clip-vit-large-patch14"</span>)
+
+<span class="cm"># 224×224 image, patch_size=14 → (224/14)² = 256 patch tokens</span>
+<span class="cm"># 336×336 image, patch_size=14 → (336/14)² = 576 patch tokens</span>
+image = processor(images=pil_image, return_tensors=<span class="st">"pt"</span>)[<span class="st">"pixel_values"</span>]
+visual_features = vision_encoder(image).last_hidden_state  <span class="cm"># (1, 257, 1024)</span>
+<span class="cm"># 257 = 256 patches + 1 CLS token  |  1024 = ViT-L hidden dim</span>
+
+<span class="cm"># High-resolution strategies: tile the image into sub-images</span>
+<span class="cm"># LLaVA-1.6 / InternVL: split 1344×1344 into 6×336 tiles + 1 thumbnail</span>
+<span class="cm"># Each tile = 576 tokens → 7 tiles = 4032 visual tokens per image</span>
+<span class="cm"># Trade: much better OCR and fine detail, much larger context</span>
+
+<span class="cm"># Dynamic resolution (InternVL2, Qwen-VL): adapt tile count to image aspect</span>
+<span class="cm"># Portrait image: 2×4 tiles; landscape: 4×2 tiles; square: 2×2 tiles</span>
+<span class="cm"># Saves tokens vs always using max tiles</span>`,
+  insight:"The patch size / resolution tradeoff is the primary context budget decision in vision-language systems. A 336px image at 14px patches gives 576 tokens — that is 576 context window slots consumed before a single text token appears. For a model with 4096 context limit, one image consumes 14% of the budget. For a model processing 10 images per conversation, you've consumed 57% of context on visuals alone. High-resolution tiling (LLaVA-1.6 style) gives dramatically better OCR and fine-grained recognition but at 4-8× the token cost. Always instrument your average tokens-per-image and cap it in your API contract before users discover they can exhaust your context with a single high-res screenshot.",
+  prompt:"How do I manage context budget when building a vision-language system that handles variable resolution images?"
+},
+
+fusion:{
+  title:"Cross-modal fusion — connecting vision to language inside the model",
+  tagline:"Once an image is encoded into patch tokens, they must be connected to the language model. Three architectural strategies dominate: projection (cheap, effective), cross-attention (richer integration, higher cost), and native multimodal pretraining (best quality, most expensive). The choice determines quality ceiling, training cost, and inference latency.",
+  tags:['coral','coral','purple'],tn:['architecture','design','tradeoffs'],
+  viz(){
+    const archType=document.getElementById('fus-a')?.value??'projection';
+    const H=230;const W=SW;
+    const archs={
+      projection:{
+        desc:'Linear projection maps visual features to LLM embedding space. Simple, fast, works surprisingly well.',
+        steps:[
+          {x:60,y:30,w:90,h:36,label:'Vision encoder',sub:'ViT-L/14',col:'#D85A30'},
+          {x:200,y:30,w:80,h:36,label:'MLP projector',sub:'2-layer linear',col:'#BA7517'},
+          {x:330,y:30,w:90,h:36,label:'Visual tokens',sub:'in LLM space',col:'#534AB7'},
+          {x:470,y:30,w:70,h:36,label:'LLM',sub:'sees all tokens',col:'#1D9E75'},
+        ],
+        note:'Used by: LLaVA, MoE-LLaVA, ShareGPT4V'
+      },
+      cross_attention:{
+        desc:'Dedicated cross-attention layers let text tokens query visual features directly at each transformer layer.',
+        steps:[
+          {x:60,y:30,w:90,h:36,label:'Vision encoder',sub:'Perceiver resampler',col:'#D85A30'},
+          {x:200,y:30,w:80,h:36,label:'Cross-attn',sub:'per LLM layer',col:'#BA7517'},
+          {x:330,y:30,w:90,h:36,label:'Text tokens',sub:'query visual KV',col:'#534AB7'},
+          {x:470,y:30,w:70,h:36,label:'Output',sub:'rich fusion',col:'#1D9E75'},
+        ],
+        note:'Used by: Flamingo, Emu2, Idefics2'
+      },
+      native:{
+        desc:'Visual and text tokens are interleaved in a single sequence from the start. Trained jointly from scratch.',
+        steps:[
+          {x:60,y:30,w:90,h:36,label:'Image patches',sub:'tokenised pixels',col:'#D85A30'},
+          {x:200,y:30,w:80,h:36,label:'Interleave',sub:'with text tokens',col:'#BA7517'},
+          {x:330,y:30,w:90,h:36,label:'Joint attn',sub:'full sequence',col:'#534AB7'},
+          {x:470,y:30,w:70,h:36,label:'Native MM',sub:'best quality',col:'#1D9E75'},
+        ],
+        note:'Used by: Gemini, Chameleon, Fuyu'
+      },
+    };
+    const arch=archs[archType]||archs.projection;
+    const costs={projection:'low training cost, no new params',cross_attention:'medium cost, cross-attn params added',native:'high — must pretrain from scratch multimodally'};
+    return`
+<div class="sr"><span style="width:50px">strategy</span>
+<select id="fus-a" onchange="refresh('fusion')" style="flex:1;font-size:13px;padding:4px 8px;border:0.5px solid var(--color-border-secondary);border-radius:6px;background:var(--color-background-primary);color:var(--color-text-primary)">
+  <option value="projection" ${archType==='projection'?'selected':''}>Projection (LLaVA-style)</option>
+  <option value="cross_attention" ${archType==='cross_attention'?'selected':''}>Cross-attention (Flamingo-style)</option>
+  <option value="native" ${archType==='native'?'selected':''}>Native multimodal (Gemini-style)</option>
+</select></div>
+<svg width="100%" viewBox="0 0 ${W} ${H}">
+  <defs><marker id="arr-f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  ${arch.steps.map((s,i)=>`
+    <rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="6" fill="${s.col}" opacity="0.18" stroke="${s.col}" stroke-width="0.8"/>
+    <text x="${s.x+s.w/2}" y="${s.y+s.h/2-4}" text-anchor="middle" font-size="11" font-weight="500" fill="${s.col}">${s.label}</text>
+    <text x="${s.x+s.w/2}" y="${s.y+s.h/2+9}" text-anchor="middle" font-size="9" fill="var(--color-text-secondary)">${s.sub}</text>
+    ${i>0?`<line x1="${arch.steps[i-1].x+arch.steps[i-1].w}" y1="${s.y+s.h/2}" x2="${s.x}" y2="${s.y+s.h/2}" stroke="${s.col}" stroke-width="1.2" marker-end="url(#arr-f)"/>`:''}
+  `).join('')}
+  <text x="${W/2}" y="90" text-anchor="middle" font-size="12" font-weight="500" fill="#D85A30">${arch.note}</text>
+  <text x="${SP}" y="110" font-size="13" fill="var(--color-text-primary)">${arch.desc}</text>
+  <text x="${SP}" y="135" font-size="11" fill="var(--color-text-secondary)">cost: ${costs[archType]}</text>
+  <text x="${SP}" y="${H-40}" font-size="11" font-weight="500" fill="var(--color-text-primary)">Quality ranking: native > cross-attention > projection</text>
+  <text x="${SP}" y="${H-24}" font-size="11" fill="var(--color-text-secondary)">Cost ranking: native > cross-attention > projection (reversed)</text>
+  <text x="${SP}" y="${H-8}" font-size="10" fill="var(--color-text-tertiary)">For most production use cases, projection (LLaVA-style) is the right starting point</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> torch.nn <span class="kw">as</span> nn
+<span class="kw">from</span> transformers <span class="kw">import</span> CLIPVisionModel, AutoModelForCausalLM
+
+<span class="cm"># Strategy 1: MLP Projector (LLaVA-style) — simplest, production default</span>
+<span class="kw">class</span> VisionLanguageModel(nn.Module):
+    <span class="kw">def</span> __init__(self):
+        super().__init__()
+        self.vision_encoder = CLIPVisionModel.from_pretrained(<span class="st">"openai/clip-vit-large-patch14-336"</span>)
+        self.projector = nn.Sequential(
+            nn.Linear(1024, 4096),   <span class="cm"># ViT dim → LLM dim</span>
+            nn.GELU(),
+            nn.Linear(4096, 4096),
+        )
+        self.llm = AutoModelForCausalLM.from_pretrained(<span class="st">"meta-llama/Meta-Llama-3-8B-Instruct"</span>)
+
+    <span class="kw">def</span> forward(self, pixel_values, input_ids, attention_mask):
+        visual_feats = self.vision_encoder(pixel_values).last_hidden_state  <span class="cm"># (B, 577, 1024)</span>
+        visual_tokens = self.projector(visual_feats[:, 1:])                 <span class="cm"># drop CLS, project</span>
+        text_embeds = self.llm.get_input_embeddings()(input_ids)
+        <span class="cm"># Interleave: [visual_tokens, text_embeds] at image placeholder positions</span>
+        combined = self._merge(text_embeds, visual_tokens, input_ids)
+        <span class="kw">return</span> self.llm(inputs_embeds=combined, attention_mask=attention_mask)
+
+<span class="cm"># Strategy 2: Perceiver resampler (Flamingo) — compresses variable visual tokens</span>
+<span class="cm"># N patch tokens → fixed M learned query tokens (e.g. 64)</span>
+<span class="cm"># More parameter-efficient for high-res images</span>`,
+  insight:"The MLP projector in LLaVA-style architectures is deceptively powerful because it leverages a key insight: CLIP's vision encoder and the LLM were both trained on internet data, so their internal representations are already partially aligned. The projector just needs to learn a mapping between two already-meaningful spaces — it doesn't need to teach the LLM what visual concepts are. This is why 2-layer MLP projectors work almost as well as complex cross-attention architectures at a fraction of the cost. When building a custom vision-language model, always start with this approach before investing in more complex fusion strategies.",
+  prompt:"Why does the LLaVA MLP projector work so well despite being simple, and when is cross-attention fusion actually worth the added complexity?"
+},
+
+clip:{
+  title:"CLIP & contrastive learning — aligning vision and language without labels",
+  tagline:"CLIP (Contrastive Language-Image Pretraining) trains an image encoder and text encoder jointly to agree on which images match which captions — using 400M image-text pairs scraped from the internet. The result is a shared embedding space where semantic similarity is geometric proximity.",
+  tags:['coral','teal','purple'],tn:['core','pretraining','embeddings'],
+  viz(){
+    const temp=parseFloat(document.getElementById('clip-t')?.value??0.07);
+    const N=5;
+    const captions=['a cat on a mat','a dog in a park','a sunset over the ocean','a red sports car','a bowl of pasta'];
+    const imgCols=['#D85A30','#1D9E75','#185FA5','#E24B4A','#BA7517'];
+    const simMatrix=[
+      [2.8,0.4,0.3,0.2,0.1],
+      [0.3,2.9,0.4,0.2,0.2],
+      [0.2,0.3,3.1,0.1,0.3],
+      [0.1,0.2,0.2,3.0,0.1],
+      [0.2,0.3,0.3,0.1,2.7],
+    ];
+    const H=SH+30;const cellS=Math.floor((SW-2*SP-80)/N);
+    const probs=simMatrix.map(row=>{
+      const scaled=row.map(s=>s/temp);
+      const m=Math.max(...scaled);
+      const e=scaled.map(x=>Math.exp(x-m));
+      const s=e.reduce((a,b)=>a+b,0);
+      return e.map(x=>x/s);
+    });
+    return`
+<div class="sr"><span style="width:80px">temperature τ</span><input type="range" id="clip-t" min="0.01" max="0.3" step="0.005" value="${temp}" oninput="refresh('clip')"><span class="sv">τ=${temp.toFixed(3)}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${Array.from({length:N},(_,i)=>{
+    const x=SP+80+i*cellS;
+    return`<rect x="${x+2}" y="8" width="${cellS-4}" height="20" rx="3" fill="${imgCols[i]}" opacity="0.3"/>
+    <text x="${x+cellS/2}" y="22" text-anchor="middle" font-size="9" fill="${imgCols[i]}">img${i+1}</text>`;
+  }).join('')}
+  ${Array.from({length:N},(_,i)=>{
+    const y=36+i*28;
+    return`<text x="${SP+74}" y="${y+14}" text-anchor="end" font-size="9" fill="${imgCols[i]}">${captions[i].slice(0,14)}…</text>
+    ${Array.from({length:N},(_,j)=>{
+      const x=SP+80+j*cellS;
+      const p=probs[i][j];
+      const isMatch=i===j;
+      const col=isMatch?'#1D9E75':'#D85A30';
+      const opacity=isMatch?0.8:p*0.5+0.05;
+      return`<rect x="${x+2}" y="${y}" width="${cellS-4}" height="22" rx="3" fill="${col}" opacity="${opacity}"/>
+      <text x="${x+cellS/2}" y="${y+14}" text-anchor="middle" font-size="9" fill="white">${(p*100).toFixed(0)}%</text>`;
+    }).join('')}`;
+  }).join('')}
+  <text x="${SP}" y="${H-8}" font-size="10" fill="var(--color-text-tertiary)">diagonal = correct image-caption pairs  |  off-diagonal = negative pairs pushed apart  |  τ controls sharpness</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> torch, torch.nn.functional <span class="kw">as</span> F
+<span class="kw">from</span> transformers <span class="kw">import</span> CLIPModel, CLIPProcessor
+
+<span class="cm"># CLIP: joint image+text encoder trained with InfoNCE contrastive loss</span>
+clip = CLIPModel.from_pretrained(<span class="st">"openai/clip-vit-large-patch14"</span>)
+processor = CLIPProcessor.from_pretrained(<span class="st">"openai/clip-vit-large-patch14"</span>)
+
+<span class="cm"># Zero-shot image classification (no fine-tuning needed)</span>
+class_names = [<span class="st">"cat"</span>, <span class="st">"dog"</span>, <span class="st">"car"</span>, <span class="st">"airplane"</span>]
+texts = [f<span class="st">f"a photo of a {c}"</span> <span class="kw">for</span> c <span class="kw">in</span> class_names]
+inputs = processor(text=texts, images=image, return_tensors=<span class="st">"pt"</span>)
+outputs = clip(**inputs)
+probs = outputs.logits_per_image.softmax(dim=1)   <span class="cm"># (1, 4)</span>
+
+<span class="cm"># CLIP loss: InfoNCE on a batch of N image-text pairs</span>
+<span class="kw">def</span> clip_loss(img_emb, txt_emb, temperature=0.07):
+    img_emb = F.normalize(img_emb, dim=-1)  <span class="cm"># (N, d)</span>
+    txt_emb = F.normalize(txt_emb, dim=-1)
+    logits = img_emb @ txt_emb.T / temperature  <span class="cm"># (N, N)</span>
+    labels = torch.arange(len(img_emb))
+    loss_i = F.cross_entropy(logits, labels)
+    loss_t = F.cross_entropy(logits.T, labels)
+    <span class="kw">return</span> (loss_i + loss_t) / 2
+
+<span class="cm"># CLIP is the backbone for: image search, zero-shot classification,</span>
+<span class="cm"># vision encoder in LLaVA, reranking in DALL-E, safety classifiers</span>`,
+  insight:"CLIP's temperature parameter τ is one of the most consequential hyperparameters in multimodal AI and it is almost never discussed at the architecture level. At τ=0.07 (OpenAI's setting), the softmax over similarity scores is very sharp — the model is extremely confident about which image matches which caption. At τ=0.3, it is much softer. The reason τ=0.07 works well: with 400M training pairs and large batch sizes (32k pairs per step at OpenAI scale), there are many hard negatives in each batch. A sharp distribution is needed to push genuinely similar but incorrect pairs apart. When training CLIP-style models at smaller scale (< 10M pairs), you often need to increase τ to prevent the loss from vanishing on easy negatives.",
+  prompt:"How does CLIP's temperature parameter affect training dynamics, and how should I tune it for smaller-scale contrastive training?"
+},
+
+diffusion:{
+  title:"Diffusion models — generative modelling via iterative denoising",
+  tagline:"Diffusion models generate images by learning to reverse a noise process. They do not generate in one shot — they iterate, each step refining a noisy image by predicting and removing a small amount of noise. The transformer-based variant (DiT) is now the dominant architecture.",
+  tags:['coral','coral','amber'],tn:['generative','architecture','production'],
+  viz(){
+    const steps=parseInt(document.getElementById('diff-s')?.value??20);
+    const cfg=parseFloat(document.getElementById('diff-c')?.value??7.5);
+    const totalSteps=1000;
+    const H=SH;
+    const schedule=Array.from({length:totalSteps+1},(_,t)=>Math.pow(1-t/totalSteps,2));
+    const denoisingPath=Array.from({length:steps+1},(_,i)=>{
+      const t=totalSteps-Math.round(i*(totalSteps/steps));
+      return{t,noise:schedule[t]};
+    });
+    const qualVsSteps=(s,g)=>Math.min(0.95,0.4+0.5*(1-Math.exp(-s/8))+0.05*Math.min(g/7.5,1));
+    const qual=qualVsSteps(steps,cfg).toFixed(3);
+    const xs=ls(1,50,100);
+    const qualCurve=xs.map(s=>qualVsSteps(s,cfg));
+    const H2=80;
+    const pathQ=pthS(xs,qualCurve,1,50,0.3,1.0,H2);
+    return`
+<div class="sr"><span style="width:90px">denoising steps</span><input type="range" id="diff-s" min="1" max="50" step="1" value="${steps}" oninput="refresh('diffusion')"><span class="sv">${steps} steps</span></div>
+<div class="sr"><span style="width:90px">CFG scale</span><input type="range" id="diff-c" min="1" max="20" step="0.5" value="${cfg}" oninput="refresh('diffusion')"><span class="sv">${cfg.toFixed(1)}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${SH}" style="overflow:visible">
+  <defs><marker id="arr-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  ${denoisingPath.map((p,i)=>{
+    const x=SP+i*(SW-2*SP)/steps;const bH=Math.max(p.noise*(SH-2*SP-30),2);
+    const col=i===0?'#888780':i===steps?'#1D9E75':'#D85A30';
+    return`<rect x="${(x-4).toFixed(1)}" y="${(SH-SP-30-bH).toFixed(1)}" width="8" height="${bH.toFixed(1)}" rx="2" fill="${col}" opacity="${0.3+0.7*(1-i/steps)}"/>
+    ${i>0?`<line x1="${(x-(SW-2*SP)/steps+4).toFixed(1)}" y1="${(SH-SP-30-denoisingPath[i-1].noise*(SH-2*SP-30)/2).toFixed(1)}" x2="${(x-4).toFixed(1)}" y2="${(SH-SP-30-p.noise*(SH-2*SP-30)/2).toFixed(1)}" stroke="#D85A30" stroke-width="0.8" marker-end="url(#arr-d)"/>`:''}`;
+  }).join('')}
+  <text x="${SP}" y="${SH-SP-30+16}" font-size="10" fill="var(--color-text-tertiary)">pure noise (t=1000) ──────────────────────────────────────────── clean image (t=0)</text>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#D85A30">quality ≈ ${qual}  |  steps=${steps}, cfg=${cfg}</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="10" fill="var(--color-text-tertiary)">CFG: score = uncond + cfg×(cond−uncond)</text>
+</svg>`;
+  },
+  code:`<span class="kw">from</span> diffusers <span class="kw">import</span> StableDiffusionPipeline, DPMSolverMultistepScheduler
+<span class="kw">import</span> torch
+
+<span class="cm"># SDXL / SD3 pipeline with fast sampler</span>
+pipe = StableDiffusionPipeline.from_pretrained(
+    <span class="st">"stabilityai/stable-diffusion-xl-base-1.0"</span>,
+    torch_dtype=torch.float16)
+pipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config)
+pipe = pipe.to(<span class="st">"cuda"</span>)
+
+image = pipe(
+    prompt=<span class="st">"a photo of a cat sitting on a mat, photorealistic"</span>,
+    negative_prompt=<span class="st">"blurry, low quality, cartoon"</span>,
+    num_inference_steps=20,   <span class="cm"># DPM-Solver needs only 20 vs 50 for DDPM</span>
+    guidance_scale=7.5,       <span class="cm"># CFG: higher = more prompt adherence, less diversity</span>
+    height=1024, width=1024,
+).images[0]
+
+<span class="cm"># DiT (Diffusion Transformer): replaces U-Net with Transformer blocks</span>
+<span class="cm"># Used in: SD3, Flux, PixArt-Σ</span>
+<span class="cm"># Advantage: scales with standard transformer scaling laws (more params = better)</span>
+<span class="cm"># U-Net did not scale as predictably with size</span>
+
+<span class="cm"># CFG (Classifier-Free Guidance): run model twice per step</span>
+<span class="cm"># noise_pred = uncond_pred + scale × (cond_pred - uncond_pred)</span>
+<span class="cm"># Higher scale → sharper, more prompt-faithful but less diverse</span>`,
+  insight:"Classifier-Free Guidance (CFG) is the most important inference-time knob in diffusion models and it is routinely misconfigured. At CFG=1, you get the unconditional distribution — the model ignores your prompt. At CFG=7-8, you get strong prompt adherence with reasonable diversity. At CFG=15+, images become oversaturated and artefact-prone because you are extrapolating far outside the learned distribution. The architectural insight: CFG costs two forward passes per denoising step (one conditioned, one unconditioned). Distillation techniques like LCM (Latency Consistency Models) and Turbo/Flash SDXL bake CFG guidance into the model weights, reducing generation to 1-4 steps at one forward pass — a 10-50× inference speedup with modest quality tradeoff.",
+  prompt:"How do distillation techniques like LCM and Turbo reduce diffusion inference steps, and what quality tradeoffs do they make?"
+},
+
+audio:{
+  title:"Audio & speech — encoding sound for language models",
+  tagline:"Audio modality introduces temporal structure that images lack. Speech recognition (Whisper), audio understanding (AudioLM), and text-to-speech (VALL-E) each require different architectural approaches to handle the continuous, high-dimensional, temporally-ordered nature of sound.",
+  tags:['coral','teal','blue'],tn:['architecture','audio','multimodal'],
+  viz(){
+    const windowMs=parseInt(document.getElementById('aud-w')?.value??25);
+    const hopMs=parseInt(document.getElementById('aud-h')?.value??10);
+    const durationS=parseFloat(document.getElementById('aud-d')?.value??5);
+    const nFrames=Math.floor((durationS*1000-windowMs)/hopMs)+1;
+    const nMelBins=80;
+    const whisperTokens=Math.ceil(nFrames/2);
+    const H=165;
+    const frameW=Math.min((SW-2*SP)/Math.min(nFrames,80)-0.5,10);
+    let seed=7;const rng=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/0xffffffff;};
+    const spectrogram=Array.from({length:Math.min(nFrames,80)},(_,t)=>
+      Array.from({length:20},(_,f)=>rng()*0.7+Math.exp(-Math.abs(f-8+Math.sin(t/5)*3)*0.3)*0.8)
+    );
+    return`
+<div class="sr"><span style="width:80px">window (ms)</span><input type="range" id="aud-w" min="10" max="50" step="5" value="${windowMs}" oninput="refresh('audio')"><span class="sv">${windowMs}ms</span></div>
+<div class="sr"><span style="width:80px">hop (ms)</span><input type="range" id="aud-h" min="5" max="20" step="5" value="${hopMs}" oninput="refresh('audio')"><span class="sv">${hopMs}ms</span></div>
+<div class="sr"><span style="width:80px">duration (s)</span><input type="range" id="aud-d" min="1" max="30" step="0.5" value="${durationS}" oninput="refresh('audio')"><span class="sv">${durationS}s</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${spectrogram.map((frame,t)=>frame.map((v,f)=>{
+    const x=SP+t*(frameW+0.5);const y=30+f*5;
+    return`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(frameW,1).toFixed(1)}" height="4" rx="0" fill="#D85A30" opacity="${clamp(v,0.05,0.95)}"/>`;
+  }).join('')).join('')}
+  <text x="${SP}" y="22" font-size="11" fill="var(--color-text-secondary)">mel spectrogram (80 bins, ${nFrames} frames for ${durationS}s)</text>
+  <text x="${SW-SP}" y="22" text-anchor="end" font-size="11" fill="#D85A30">→ ${whisperTokens} Whisper tokens</text>
+  <text x="${SP}" y="${H-32}" font-size="11" fill="var(--color-text-secondary)">${durationS}s audio → ${nFrames} mel frames → ${whisperTokens} audio tokens (Whisper 2× stride)</text>
+  <text x="${SP}" y="${H-16}" font-size="10" fill="var(--color-text-tertiary)">Whisper limit: 30s clip = 1500 tokens. For longer audio: chunk + stitch with overlap.</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> torch
+<span class="kw">from</span> transformers <span class="kw">import</span> WhisperProcessor, WhisperForConditionalGeneration
+<span class="kw">import</span> librosa
+
+<span class="cm"># Whisper: speech → text via encoder-decoder transformer</span>
+<span class="cm"># Input: 30s audio clips → 80-channel log-mel spectrogram → 1500 audio tokens</span>
+processor = WhisperProcessor.from_pretrained(<span class="st">"openai/whisper-large-v3"</span>)
+model = WhisperForConditionalGeneration.from_pretrained(<span class="st">"openai/whisper-large-v3"</span>)
+
+audio, sr = librosa.load(<span class="st">"audio.wav"</span>, sr=16000)
+inputs = processor(audio, sampling_rate=sr, return_tensors=<span class="st">"pt"</span>)
+predicted_ids = model.generate(inputs.input_features)
+transcript = processor.batch_decode(predicted_ids, skip_special_tokens=<span class="st">True</span>)
+
+<span class="cm"># Long audio: chunk into 25-30s segments with 1-2s overlap</span>
+<span class="kw">def</span> transcribe_long(audio, sr=16000, chunk_s=28, overlap_s=2):
+    chunk_len = chunk_s * sr; hop_len = (chunk_s - overlap_s) * sr
+    chunks = [audio[i:i+chunk_len] <span class="kw">for</span> i <span class="kw">in</span> range(0, len(audio), hop_len)]
+    <span class="kw">return</span> <span class="st">" "</span>.join(transcribe(c) <span class="kw">for</span> c <span class="kw">in</span> chunks)
+
+<span class="cm"># Audio-Language Models: encode audio into tokens for LLM consumption</span>
+<span class="cm"># Qwen-Audio, Gemini: process audio tokens alongside text tokens</span>
+<span class="cm"># Audio codec models (EnCodec, DAC): quantise audio waveform into discrete tokens</span>
+<span class="cm"># VALL-E: TTS by predicting audio codec tokens given text + speaker prompt</span>`,
+  insight:"Whisper's hard 30-second context limit is one of the most commonly hit production constraints and it is baked into the architecture at the mel spectrogram level — 30 seconds maps to exactly 3000 mel frames, which the encoder processes as a fixed-size input. Beyond 30 seconds, you must chunk. The overlap strategy matters enormously: insufficient overlap causes words at chunk boundaries to be dropped or duplicated. The right overlap is 1-2 seconds, with the stitching logic using fuzzy string matching to find the junction. In production, this chunking logic is almost always underengineered — model the entire long-audio pipeline as an explicit architectural component, not an afterthought.",
+  prompt:"How do I build a production-grade long-form audio transcription system on top of Whisper, handling chunking, stitching, and speaker diarisation?"
+},
+
+video:{
+  title:"Video understanding — the hardest multimodal challenge",
+  tagline:"Video adds time to the spatial challenge of images. A 1-minute video at 30fps is 1800 frames — each frame might produce 196 visual tokens, for a total of 352,800 tokens. No current context window can handle this. Every video understanding system is a compression and sampling strategy.",
+  tags:['coral','coral','amber'],tn:['architecture','systems','scaling'],
+  viz(){
+    const fps=parseFloat(document.getElementById('vid-fps')?.value??1);
+    const duration=parseInt(document.getElementById('vid-dur')?.value??60);
+    const tokensPerFrame=parseInt(document.getElementById('vid-tok')?.value??196);
+    const totalFrames=fps*duration;
+    const totalTokens=totalFrames*tokensPerFrame;
+    const ctxLimit=128000;
+    const fitsIn=totalTokens<=ctxLimit;
+    const xs=ls(0,300,200);
+    const H=SH;
+    const strategies=[
+      {name:'uniform sampling',tokens:fps*duration*tokensPerFrame,fps,col:'#D85A30'},
+      {name:'keyframe only (1fps)',tokens:1*duration*tokensPerFrame,fps:1,col:'#1D9E75'},
+      {name:'event-driven (adaptive)',tokens:Math.min(fps*duration*tokensPerFrame*0.3,ctxLimit),fps:'adaptive',col:'#534AB7'},
+    ];
+    return`
+<div class="sr"><span style="width:70px">sample rate</span><input type="range" id="vid-fps" min="0.5" max="8" step="0.5" value="${fps}" oninput="refresh('video')"><span class="sv">${fps} fps</span></div>
+<div class="sr"><span style="width:70px">duration (s)</span><input type="range" id="vid-dur" min="10" max="300" step="10" value="${duration}" oninput="refresh('video')"><span class="sv">${duration}s</span></div>
+<div class="sr"><span style="width:70px">tokens/frame</span><input type="range" id="vid-tok" min="64" max="576" step="64" value="${tokensPerFrame}" oninput="refresh('video')"><span class="sv">${tokensPerFrame}</span></div>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">total tokens</div><div class="mcard-val" style="color:${fitsIn?'var(--color-text-success)':'var(--color-text-danger)'}">${totalTokens>=1e6?(totalTokens/1e6).toFixed(1)+'M':totalTokens>=1e3?(totalTokens/1e3).toFixed(0)+'K':totalTokens}</div><div class="mcard-sub">${fitsIn?'fits in 128k context':'exceeds 128k — must compress'}</div></div>
+  <div class="mcard"><div class="mcard-label">frames sampled</div><div class="mcard-val">${totalFrames.toFixed(0)}</div><div class="mcard-sub">${fps}fps × ${duration}s</div></div>
+  <div class="mcard"><div class="mcard-label">compression needed</div><div class="mcard-val">${fitsIn?'none':(totalTokens/ctxLimit).toFixed(1)+'×'}</div><div class="mcard-sub">${fitsIn?'current settings fit':'reduce fps or tokens/frame'}</div></div>
+</div>
+<svg width="100%" viewBox="0 0 ${SW} 80}">
+  ${strategies.map((s,i)=>{const y=i*26+8;const bw=Math.min(s.tokens/ctxLimit,1)*(SW-2*SP-130);return`
+  <text x="${SP+124}" y="${y+16}" text-anchor="end" font-size="11" fill="${s.col}">${s.name}</text>
+  <rect x="${SP+130}" y="${y}" width="${bw.toFixed(1)}" height="20" rx="3" fill="${s.col}" opacity="0.5"/>
+  <text x="${(SP+130+bw+6).toFixed(1)}" y="${y+14}" font-size="10" fill="${s.col}">${s.tokens>=1e6?(s.tokens/1e6).toFixed(1)+'M':s.tokens>=1e3?(s.tokens/1e3).toFixed(0)+'K':s.tokens} tok</text>
+  <line x1="${SP+130+Math.min(ctxLimit/ctxLimit,1)*(SW-2*SP-130)}" y1="${y}" x2="${SP+130+Math.min(ctxLimit/ctxLimit,1)*(SW-2*SP-130)}" y2="${y+20}" stroke="#E24B4A" stroke-width="1" stroke-dasharray="3 2"/>`;}).join('')}
+</svg>`;
+  },
+  code:`<span class="kw">from</span> transformers <span class="kw">import</span> Qwen2VLForConditionalGeneration, AutoProcessor
+<span class="kw">import</span> cv2
+
+<span class="cm"># Qwen2-VL: supports video via temporal visual tokens</span>
+<span class="cm"># Applies 3D RoPE (spatial x, spatial y, temporal t) to video tokens</span>
+model = Qwen2VLForConditionalGeneration.from_pretrained(<span class="st">"Qwen/Qwen2-VL-7B-Instruct"</span>)
+processor = AutoProcessor.from_pretrained(<span class="st">"Qwen/Qwen2-VL-7B-Instruct"</span>)
+
+<span class="cm"># Frame sampling: key architectural decision</span>
+<span class="kw">def</span> sample_frames(video_path, target_frames=32, strategy=<span class="st">"uniform"</span>):
+    cap = cv2.VideoCapture(video_path)
+    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    fps = cap.get(cv2.CAP_PROP_FPS)
+    duration = total / fps
+
+    <span class="kw">if</span> strategy == <span class="st">"uniform"</span>:
+        indices = [int(i * total / target_frames) <span class="kw">for</span> i <span class="kw">in</span> range(target_frames)]
+    <span class="kw">elif</span> strategy == <span class="st">"scene_change"</span>:
+        indices = detect_scene_changes(cap, threshold=30)[:target_frames]
+    frames = [read_frame(cap, i) <span class="kw">for</span> i <span class="kw">in</span> indices]
+    <span class="kw">return</span> frames, duration
+
+<span class="cm"># For long videos (>5min): hierarchical approach</span>
+<span class="cm"># 1. Dense sample at low res → get coarse summary</span>
+<span class="cm"># 2. Identify salient segments from summary</span>
+<span class="cm"># 3. High-res sample only salient segments</span>`,
+  insight:"The fundamental architectural problem in video understanding is that temporal compression is lossless for some tasks and catastrophic for others. For 'what is the overall theme of this cooking video?' — 8 uniformly sampled frames are sufficient. For 'at what exact moment does the chef add salt?' — you need dense temporal coverage around action transitions. This means the right architecture for general video understanding is adaptive sampling guided by a fast lightweight model that identifies salient moments — not uniform sampling. This is the design gap between current open-source video LLMs (which mostly uniform-sample) and production-grade video understanding systems.",
+  prompt:"What is the right architectural approach for video question answering that requires precise temporal localization versus global understanding?"
+},
+
+deployment:{
+  title:"Deployment tradeoffs — serving multimodal models in production",
+  tagline:"Multimodal models add new dimensions to every serving decision: image preprocessing latency, variable visual token counts, mixed modality batching, and the token-cost asymmetry between modalities. Each must be explicitly designed for.",
+  tags:['coral','teal','amber'],tn:['production','systems','cost'],
+  viz(){
+    const imgRes=parseInt(document.getElementById('dep-r')?.value??336);
+    const batchSize=parseInt(document.getElementById('dep-b')?.value??4);
+    const textTokens=parseInt(document.getElementById('dep-t')?.value??512);
+    const patchSize=14;
+    const visualTokens=Math.pow(Math.floor(imgRes/patchSize),2);
+    const totalTokens=(visualTokens+textTokens)*batchSize;
+    const encodeLatency=imgRes*imgRes*0.0005;
+    const projLatency=visualTokens*0.02;
+    const llmLatency=totalTokens*0.08;
+    const totalLatency=encodeLatency+projLatency+llmLatency;
+    const stages=[
+      {name:'Image encode (ViT)',ms:encodeLatency,col:'#D85A30'},
+      {name:'MLP project',ms:projLatency,col:'#BA7517'},
+      {name:'LLM prefill',ms:llmLatency,col:'#534AB7'},
+    ];
+    const maxMs=totalLatency;
+    const H=150;
+    return`
+<div class="sr"><span style="width:80px">image res</span><input type="range" id="dep-r" min="224" max="672" step="112" value="${imgRes}" oninput="refresh('deployment')"><span class="sv">${imgRes}px</span></div>
+<div class="sr"><span style="width:80px">batch size</span><input type="range" id="dep-b" min="1" max="16" step="1" value="${batchSize}" oninput="refresh('deployment')"><span class="sv">${batchSize}</span></div>
+<div class="sr"><span style="width:80px">text tokens</span><input type="range" id="dep-t" min="128" max="2048" step="128" value="${textTokens}" oninput="refresh('deployment')"><span class="sv">${textTokens}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  <defs><marker id="arr-dep" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  <text x="${SP}" y="18" font-size="11" fill="var(--color-text-secondary)">latency breakdown  (${imgRes}px img → ${visualTokens} vis.tokens + ${textTokens} text tokens)</text>
+  ${(()=>{
+    let xCursor=SP;const barH=32;const barY=26;const totalW=SW-2*SP;
+    return stages.map(s=>{
+      const w=s.ms/maxMs*totalW;
+      const x=xCursor;xCursor+=w;
+      return`<rect x="${x.toFixed(1)}" y="${barY}" width="${Math.max(w-1,1).toFixed(1)}" height="${barH}" rx="0" fill="${s.col}" opacity="0.7"/>
+      <text x="${(x+w/2).toFixed(1)}" y="${barY+barH/2+4}" text-anchor="middle" font-size="${w>80?10:9}" fill="white">${w>60?s.name.split(' ')[0]:''}</text>`;
+    }).join('');
+  })()}
+  ${stages.map((s,i)=>`<text x="${SP+i*190}" y="78" font-size="10" fill="${s.col}">${s.name}: ${s.ms.toFixed(0)}ms</text>`).join('')}
+  <text x="${SP}" y="100" font-size="12" font-weight="500" fill="var(--color-text-primary)">total TTFT: ${totalLatency.toFixed(0)}ms  |  visual tokens: ${visualTokens}  |  total tokens: ${totalTokens.toLocaleString()}</text>
+  <text x="${SP}" y="118" font-size="11" fill="var(--color-text-secondary)">cost/request: ~${(totalTokens*0.0000003).toFixed(4)} USD (at $0.30/1M tokens)</text>
+  <text x="${SP}" y="${H-6}" font-size="10" fill="var(--color-text-tertiary)">visual token cost ratio: ${(visualTokens/(visualTokens+textTokens)*100).toFixed(0)}% of total tokens are visual</text>
+</svg>`;
+  },
+  code:`<span class="kw">from</span> anthropic <span class="kw">import</span> Anthropic
+<span class="kw">import</span> base64, httpx
+<span class="kw">from</span> PIL <span class="kw">import</span> Image
+<span class="kw">import</span> io
+
+client = Anthropic()
+
+<span class="cm"># Efficient image handling for production</span>
+<span class="kw">def</span> resize_for_model(image_path, max_size=1568):
+    <span class="st">"""Claude's optimal image size is 1568px on longest side"""</span>
+    img = Image.open(image_path)
+    <span class="kw">if</span> max(img.size) > max_size:
+        ratio = max_size / max(img.size)
+        img = img.resize([int(d*ratio) <span class="kw">for</span> d <span class="kw">in</span> img.size])
+    buf = io.BytesIO()
+    img.save(buf, format=<span class="st">"JPEG"</span>, quality=85)  <span class="cm"># JPEG reduces size vs PNG</span>
+    <span class="kw">return</span> base64.standard_b64encode(buf.getvalue()).decode()
+
+<span class="cm"># Multimodal API call with cost awareness</span>
+response = client.messages.create(
+    model=<span class="st">"claude-opus-4-6"</span>,
+    max_tokens=1024,
+    messages=[{
+        <span class="st">"role"</span>: <span class="st">"user"</span>,
+        <span class="st">"content"</span>: [
+            {<span class="st">"type"</span>: <span class="st">"image"</span>, <span class="st">"source"</span>: {
+                <span class="st">"type"</span>: <span class="st">"base64"</span>, <span class="st">"media_type"</span>: <span class="st">"image/jpeg"</span>,
+                <span class="st">"data"</span>: resize_for_model(<span class="st">"photo.jpg"</span>)}},
+            {<span class="st">"type"</span>: <span class="st">"text"</span>, <span class="st">"text"</span>: <span class="st">"Describe this image in detail."</span>}
+        ]
+    }]
+)
+<span class="cm"># Monitor: response.usage.input_tokens includes image tokens</span>
+<span class="cm"># Rule of thumb: 1 image ≈ 1000-2000 tokens depending on resolution</span>`,
+  insight:"The cost asymmetry between visual and text tokens is the most commonly underestimated production cost driver in multimodal systems. A single 1568px image in Claude or GPT-4V consumes approximately 1500-2000 input tokens — equivalent to roughly 1200 words of text. In a document processing pipeline handling 10-page PDFs with mixed text and figures, visual tokens can constitute 70-80% of your total token cost. The practical response: always resize images to the minimum resolution that preserves the detail needed for the task; use JPEG instead of PNG (same token count, smaller API payload); and for batch document processing, consider whether some pages can be processed text-only if they contain no visual information.",
+  prompt:"How do I reduce visual token costs in a high-volume multimodal API pipeline without degrading output quality?"
+}
+};
+
+let cur='vision';
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  cur=key;
+  if(!silent){document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+  const c=C[key];
+  const tm={coral:'t-coral',purple:'t-purple',teal:'t-teal',amber:'t-amber',blue:'t-blue',green:'t-green'};
+  document.getElementById('content').innerHTML=`
+    <div class="ctitle">${c.title}</div>
+    <div style="margin:6px 0 14px">${c.tags.map((t,i)=>`<span class="tag ${tm[t]}">${c.tn[i]}</span>`).join('')}</div>
+    <div class="ctag">${c.tagline}</div>
+    ${c.viz()}
+    <div class="twocol">
+      <div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>${c.code}</pre></div>
+      <div><div class="clabel" style="margin-bottom:8px">Architect insight</div><div class="insight">${c.insight}</div>
+      <button class="ask-btn" onclick="sendPrompt('${c.prompt}')">Ask Claude: ${c.prompt.slice(0,42)}... ↗</button></div>
+    </div>`;
+}
+show('vision',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

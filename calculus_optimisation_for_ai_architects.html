@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculus & Optimisation | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Calculus & Optimisation</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#FAECE7;border-color:#D85A30;color:#4A1B0C}
+@media(prefers-color-scheme:dark){.nb.active{background:#4A1B0C;border-color:#D85A30;color:#F5C4B3}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:14px}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+code{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:1px 5px;border-radius:4px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#993C1D}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#534AB7}
+.insight{border-left:3px solid #D85A30;padding:10px 14px;border-radius:0 8px 8px 0;background:#FAECE7;font-size:13px;color:#4A1B0C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#4A1B0C;color:#F5C4B3;border-color:#D85A30}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:52px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-coral{background:#FAECE7;color:#712B13}.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}
+@media(prefers-color-scheme:dark){.t-coral{background:#4A1B0C;color:#F5C4B3}.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}}
+</style>
+
+<h2 class="sr-only">Interactive calculus and optimisation for AI architects — six topics with live visualisations and Python examples</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('gradient',this)">Gradients</button>
+  <button class="nb" onclick="show('backprop',this)">Backpropagation</button>
+  <button class="nb" onclick="show('landscape',this)">Loss landscape</button>
+  <button class="nb" onclick="show('optimisers',this)">Optimisers</button>
+  <button class="nb" onclick="show('lr',this)">Learning rate</button>
+  <button class="nb" onclick="show('second',this)">Second-order methods</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+const SVW=580, SVH=190;
+const PAD=28;
+
+function linspace(a,b,n){return Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1));}
+function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v));}
+function sx(x,x0,x1,w,p){return p+(x-x0)/(x1-x0)*(w-2*p);}
+function sy(y,yMax,h,p){return h-p-clamp(y/yMax,0,1.15)*(h-2*p);}
+function pathOf(xs,ys,x0,x1,yMax,w,h,p){
+  return 'M'+xs.map((x,i)=>`${sx(x,x0,x1,w,p).toFixed(1)} ${sy(ys[i],yMax,h,p).toFixed(1)}`).join('L');
+}
+function axisX(x0,x1,ticks,w,h,p){
+  const base=h-p;
+  return `<line x1="${p}" y1="${base}" x2="${w-p}" y2="${base}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`+
+    ticks.map(t=>`<line x1="${sx(t,x0,x1,w,p).toFixed(1)}" y1="${base}" x2="${sx(t,x0,x1,w,p).toFixed(1)}" y2="${base+4}" stroke="var(--color-border-secondary)" stroke-width="0.5"/><text x="${sx(t,x0,x1,w,p).toFixed(1)}" y="${base+14}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">${t}</text>`).join('');
+}
+
+const concepts={
+
+gradient:{
+  title:"Gradients — the compass pointing toward lower loss",
+  tagline:"A gradient is the multidimensional derivative of the loss with respect to every parameter. It tells you which direction to move each weight to reduce the loss fastest.",
+  tags:['coral','coral','purple'],tnames:['core','training','intuition'],
+  viz:()=>{
+    const x0=parseFloat(document.getElementById('g-x')?.value??1.5);
+    const fn=x=>x**4-4*x**2+x+2;
+    const dfn=x=>4*x**3-8*x+1;
+    const xs=linspace(-2.5,2.5,200);
+    const ys=xs.map(fn);
+    const yMax=Math.max(...ys)+1;
+    const yMin=Math.min(...ys)-0.5;
+    const yRange=yMax-yMin;
+    const W=SVW,H=SVH,p=PAD;
+    const sxf=x=>p+(x+2.5)/5*(W-2*p);
+    const syf=y=>H-p-(y-yMin)/yRange*(H-2*p);
+    const pathD='M'+xs.map((x,i)=>`${sxf(x).toFixed(1)} ${syf(ys[i]).toFixed(1)}`).join('L');
+    const cx=sxf(x0),cy=syf(fn(x0));
+    const grad=dfn(x0);
+    const tangLen=60;
+    const norm=Math.sqrt(1+grad**2);
+    const tx=tangLen/norm, ty=tangLen*grad/norm;
+    const gradDir=-grad;
+    const arrowLen=40;
+    const an=Math.sqrt(1+gradDir**2);
+    const ax2=cx+arrowLen/an, ay2=cyf=syf(fn(x0))-arrowLen*Math.abs(gradDir)/an*(gradDir>0?-1:1);
+    const stepX=x0-0.4*grad/(1+Math.abs(grad));
+    const stepCx=sxf(stepX),stepCy=syf(fn(stepX));
+    return `
+<div class="sr"><span style="width:80px">position x</span><input type="range" id="g-x" min="-2.2" max="2.2" step="0.05" value="${x0}"><span class="sv">${x0.toFixed(2)}</span></div>
+<svg width="100%" viewBox="0 0 ${W} ${H}" style="overflow:visible">
+  <defs><marker id="arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  ${axisX(-2.5,2.5,[-2,-1,0,1,2],W,H,p)}
+  <path d="${pathD}" fill="none" stroke="#D85A30" stroke-width="2"/>
+  <line x1="${(cx-tx).toFixed(1)}" y1="${(syf(fn(x0))+ty).toFixed(1)}" x2="${(cx+tx).toFixed(1)}" y2="${(syf(fn(x0))-ty).toFixed(1)}" stroke="#888780" stroke-width="1" stroke-dasharray="4 3"/>
+  <circle cx="${cx.toFixed(1)}" cy="${syf(fn(x0)).toFixed(1)}" r="5" fill="#D85A30"/>
+  <line x1="${cx.toFixed(1)}" y1="${syf(fn(x0)).toFixed(1)}" x2="${(cx-30*Math.sign(grad)).toFixed(1)}" y2="${syf(fn(x0)).toFixed(1)}" stroke="#534AB7" stroke-width="2" marker-end="url(#arrg)"/>
+  <text x="${(cx-38*Math.sign(grad)).toFixed(1)}" y="${(syf(fn(x0))-10).toFixed(1)}" text-anchor="middle" font-size="11" fill="#534AB7">-∇L</text>
+  <circle cx="${stepCx.toFixed(1)}" cy="${stepCy.toFixed(1)}" r="4" fill="#1D9E75" opacity="0.7"/>
+  <text x="${(cx+8).toFixed(1)}" y="${(syf(fn(x0))+18).toFixed(1)}" font-size="11" fill="#993C1D">∂L/∂x = ${grad.toFixed(3)}</text>
+  <text x="${W-p}" y="18" text-anchor="end" font-size="11" fill="var(--color-text-tertiary)">L(x) = x⁴ − 4x² + x + 2</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> torch
+
+<span class="cm"># PyTorch autograd: gradients are computed automatically</span>
+x = torch.tensor(1.5, requires_grad=<span class="st">True</span>)
+loss = x**4 - 4*x**2 + x + 2
+loss.backward()                 <span class="cm"># compute dL/dx</span>
+print(x.grad)                   <span class="cm"># tensor(4*1.5³ - 8*1.5 + 1 = 7.0)</span>
+
+<span class="cm"># Gradient of a neural network: one call computes ALL gradients</span>
+model = TransformerBlock(d_model=768)
+loss  = criterion(model(batch), targets)
+loss.backward()                 <span class="cm"># fills .grad for every parameter</span>
+
+<span class="cm"># Gradient norm — a key health metric for training</span>
+total_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+print(f<span class="st">"Grad norm: {total_norm:.4f}"</span>)
+<span class="cm"># Exploding: norm >> 1.0 → learning rate too high or missing clip</span>
+<span class="cm"># Vanishing: norm ≈ 0     → deep network, poor init, or dying ReLUs</span>`,
+  insight:"The gradient norm is the single most useful number to watch during training. Plot it every 50 steps. Spikes mean instability (often caused by a bad batch or too high a learning rate). A steady decline in norm without loss improvement means the model has converged to a plateau. When gradient norms suddenly explode in production retraining, it almost always means a data distribution shift contaminated the batch — not a code bug.",
+  prompt:"How do I diagnose and fix exploding or vanishing gradients in a deep transformer?"
+},
+
+backprop:{
+  title:"Backpropagation — the chain rule at industrial scale",
+  tagline:"Backprop is the chain rule of calculus applied recursively through a computation graph. It's how gradients flow from the loss all the way back to the first layer.",
+  tags:['coral','coral','teal'],tnames:['core','training','systems'],
+  viz:()=>{
+    const W=SVW,H=220,p=PAD;
+    const layers=[
+      {x:60, label:'Input', sub:'x', grad:'—', color:'#888780'},
+      {x:185,label:'Linear₁',sub:'Wx+b', grad:'∂L/∂W₁', color:'#D85A30'},
+      {x:310,label:'ReLU',  sub:'max(0,·)', grad:'∂L/∂z₁', color:'#BA7517'},
+      {x:435,label:'Linear₂',sub:'Wx+b', grad:'∂L/∂W₂', color:'#D85A30'},
+      {x:545,label:'Loss',  sub:'CE(ŷ,y)', grad:'∂L/∂ŷ=1', color:'#534AB7'},
+    ];
+    const boxy=50,bh=52,bw=100;
+    let svg=`<svg width="100%" viewBox="0 0 ${W} ${H}">
+    <defs><marker id="arrb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
+    layers.forEach((l,i)=>{
+      svg+=`<rect x="${l.x-bw/2}" y="${boxy}" width="${bw}" height="${bh}" rx="6" fill="${l.color}22" stroke="${l.color}" stroke-width="0.8"/>`;
+      svg+=`<text x="${l.x}" y="${boxy+20}" text-anchor="middle" font-size="12" font-weight="500" fill="${l.color}">${l.label}</text>`;
+      svg+=`<text x="${l.x}" y="${boxy+36}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">${l.sub}</text>`;
+      if(i<layers.length-1){
+        svg+=`<line x1="${l.x+bw/2}" y1="${boxy+bh/2}" x2="${layers[i+1].x-bw/2}" y2="${boxy+bh/2}" stroke="var(--color-border-secondary)" stroke-width="1" marker-end="url(#arrb)"/>`;
+      }
+    });
+    svg+=`<text x="${W/2}" y="${boxy+bh+22}" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">forward pass →</text>`;
+    for(let i=layers.length-1;i>0;i--){
+      const l=layers[i], lp=layers[i-1];
+      svg+=`<line x1="${l.x-bw/2}" y1="${boxy+bh+40}" x2="${lp.x+bw/2}" y2="${boxy+bh+40}" stroke="#534AB7" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrb)"/>`;
+    }
+    svg+=`<text x="${W/2}" y="${boxy+bh+60}" text-anchor="middle" font-size="11" fill="#534AB7">← backprop (chain rule)</text>`;
+    layers.forEach((l,i)=>{
+      if(l.grad!=='—') svg+=`<text x="${l.x}" y="${boxy+bh+82}" text-anchor="middle" font-size="10" fill="#534AB7">${l.grad}</text>`;
+    });
+    svg+=`<text x="${W/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--color-text-tertiary)">∂L/∂W₁ = ∂L/∂ŷ · ∂ŷ/∂z₂ · ∂z₂/∂z₁ · ∂z₁/∂W₁  (chain rule)</text>`;
+    svg+=`</svg>`;
+    return svg;
+  },
+  code:`<span class="kw">import</span> torch
+
+<span class="cm"># The computation graph is built dynamically during forward pass</span>
+<span class="cm"># Each operation records how to compute its gradient</span>
+
+x  = torch.randn(32, 768, requires_grad=<span class="st">True</span>)
+W1 = torch.randn(768, 3072, requires_grad=<span class="st">True</span>)
+W2 = torch.randn(3072, 768, requires_grad=<span class="st">True</span>)
+
+z1   = x @ W1             <span class="cm"># (32, 3072) — recorded in graph</span>
+a1   = z1.relu()           <span class="cm"># elementwise, gradient is 0 or 1</span>
+out  = a1 @ W2             <span class="cm"># (32, 768)</span>
+loss = out.pow(2).mean()
+
+loss.backward()            <span class="cm"># chain rule, reverse through graph</span>
+<span class="cm"># W1.grad ≠ None — shape (768, 3072), ready to update</span>
+<span class="cm"># W2.grad ≠ None — shape (3072, 768)</span>
+
+<span class="cm"># Memory note: the graph stores ALL intermediate activations</span>
+<span class="cm"># for a 70B model: this alone can exceed 100GB GPU memory</span>
+<span class="cm"># → gradient checkpointing trades compute for memory</span>
+<span class="kw">with</span> torch.utils.checkpoint.checkpoint_sequential(model, segments=4):
+    loss = criterion(model(x), y)`,
+  insight:"Backprop's memory cost is often the binding constraint in large model training, not compute. During the forward pass, every intermediate activation must be stored for the backward pass. For a 70B parameter model with a long sequence, this can be 5-10x the parameter memory. Gradient checkpointing solves this by recomputing activations during the backward pass rather than storing them — trading ~30% more compute for dramatically less memory. Every architect designing training infrastructure must understand this tradeoff.",
+  prompt:"How does gradient checkpointing work and when should I use it versus full activation storage?"
+},
+
+landscape:{
+  title:"Loss landscape — the terrain your optimiser navigates",
+  tagline:"The loss landscape is the high-dimensional surface your optimiser walks on. Understanding its geometry — saddle points, sharp vs flat minima, and plateaus — determines convergence behaviour.",
+  tags:['coral','teal','amber'],tnames:['intuition','training','generalisation'],
+  viz:()=>{
+    const W=SVW,H=SVH,p=PAD;
+    const sharpness=parseFloat(document.getElementById('ls-sharp')?.value??1.0);
+    const fn=x=>{
+      const sharp=sharpness*8*Math.exp(-sharpness*3*(x-1.2)**2);
+      const flat=2*Math.exp(-0.3*(x+1.0)**2);
+      const base=0.5*x**2;
+      return base-sharp-flat+3;
+    };
+    const xs=linspace(-3,3,300);
+    const ys=xs.map(fn);
+    const yMin=Math.min(...ys);const yMax=yMin+6;
+    const pathD=pathOf(xs,ys,-3,3,yMax,W,H,p);
+    const sxf=x=>p+(x+3)/6*(W-2*p);
+    const syf=y=>H-p-clamp((y-yMin)/(yMax-yMin),0,1.1)*(H-2*p);
+    const flatX=-1.0,sharpX=1.2;
+    const fy=fn(flatX),shy=fn(sharpX);
+    return `
+<div class="sr"><span style="width:100px">sharp minimum</span><input type="range" id="ls-sharp" min="0.1" max="2.5" step="0.05" value="${sharpness}"><span class="sv">${sharpness.toFixed(1)}×</span></div>
+<svg width="100%" viewBox="0 0 ${W} ${H}" style="overflow:visible">
+  <defs><marker id="arrl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  ${axisX(-3,3,[-2,-1,0,1,2],W,H,p)}
+  <path d="${pathD}" fill="#FAECE711" stroke="#D85A30" stroke-width="2"/>
+  <circle cx="${sxf(flatX).toFixed(1)}" cy="${syf(fy).toFixed(1)}" r="6" fill="#1D9E75"/>
+  <text x="${sxf(flatX).toFixed(1)}" y="${(syf(fy)-14).toFixed(1)}" text-anchor="middle" font-size="11" fill="#085041">flat min</text>
+  <text x="${sxf(flatX).toFixed(1)}" y="${(syf(fy)-2).toFixed(1)}" text-anchor="middle" font-size="10" fill="#085041">generalises well</text>
+  <circle cx="${sxf(sharpX).toFixed(1)}" cy="${syf(shy).toFixed(1)}" r="6" fill="#D85A30"/>
+  <text x="${sxf(sharpX).toFixed(1)}" y="${(syf(shy)-14).toFixed(1)}" text-anchor="middle" font-size="11" fill="#993C1D">sharp min</text>
+  <text x="${sxf(sharpX).toFixed(1)}" y="${(syf(shy)-2).toFixed(1)}" text-anchor="middle" font-size="10" fill="#993C1D">overfits / fragile</text>
+  <line x1="${sxf(0.3).toFixed(1)}" y1="${syf(fn(0.3)).toFixed(1)}" x2="${sxf(0.3).toFixed(1)}" y2="${(syf(fn(0.3))-24).toFixed(1)}" stroke="#BA7517" stroke-width="1" marker-end="url(#arrl)"/>
+  <text x="${sxf(0.3).toFixed(1)}" y="${(syf(fn(0.3))-28).toFixed(1)}" text-anchor="middle" font-size="10" fill="#854F0B">saddle / plateau</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> torch
+
+<span class="cm"># Sharpness-Aware Minimisation (SAM): explicitly seeks flat minima</span>
+<span class="cm"># Find the worst-case perturbation ε, then minimise that</span>
+<span class="kw">class</span> SAM(torch.optim.Optimizer):
+    <span class="kw">def</span> first_step(self, zero_grad=<span class="st">False</span>):
+        grad_norm = self._grad_norm()
+        <span class="kw">for</span> group <span class="kw">in</span> self.param_groups:
+            scale = group[<span class="st">'rho'</span>] / (grad_norm + 1e-12)
+            <span class="kw">for</span> p <span class="kw">in</span> group[<span class="st">'params'</span>]:
+                e_w = p.grad * scale            <span class="cm"># perturbation</span>
+                p.data.add_(e_w)                <span class="cm"># step into sharp region</span>
+                self.state[p][<span class="st">'e_w'</span>] = e_w
+        <span class="kw">if</span> zero_grad: self.zero_grad()
+
+<span class="cm"># Flat minima → better generalisation (Hochreiter & Schmidhuber 1997)</span>
+<span class="cm"># Why large-batch training often hurts: it converges to sharper minima</span>
+<span class="cm"># Why weight decay helps: regularises toward flatter regions</span>`,
+  insight:"The flat vs sharp minima insight has concrete architectural consequences. Large batch sizes converge faster but to sharper minima that generalise worse — this is the empirical justification for not just scaling batch size proportionally with compute. Dropout, weight decay, and data augmentation all act as implicit regularisers that steer training away from sharp minima. SAM (Sharpness-Aware Minimisation) makes this explicit and gives measurable accuracy gains with almost no extra computation.",
+  prompt:"Why do large batch sizes hurt generalisation, and what techniques mitigate this?"
+},
+
+optimisers:{
+  title:"Optimisers — how to follow the gradient intelligently",
+  tagline:"Vanilla gradient descent is rarely used. Adam, AdaGrad, and their relatives are calculus-based algorithms that adapt the step size per parameter, converging faster and more reliably.",
+  tags:['coral','coral','purple'],tnames:['core','training','architecture'],
+  viz:()=>{
+    const W=SVW,H=SVH,p=PAD;
+    const steps=parseInt(document.getElementById('o-steps')?.value??30);
+    const fn=(x,y)=>x**2/5+y**2*3;
+    const grad=(x,y)=>[x*0.4,y*6];
+    const runSGD=(lr,x0,y0)=>{let x=x0,y=y0,path=[[x,y]];for(let i=0;i<steps;i++){const[gx,gy]=grad(x,y);x-=lr*gx;y-=lr*gy;path.push([x,y]);}return path;};
+    const runAdam=(x0,y0)=>{let x=x0,y=y0,mx=0,my=0,vx=0,vy=0,path=[[x,y]];const lr=0.2,b1=0.9,b2=0.999,eps=1e-8;for(let i=1;i<=steps;i++){const[gx,gy]=grad(x,y);mx=b1*mx+(1-b1)*gx;my=b1*my+(1-b1)*gy;vx=b2*vx+(1-b2)*gx**2;vy=b2*vy+(1-b2)*gy**2;const mxh=mx/(1-b1**i),myh=my/(1-b1**i),vxh=vx/(1-b2**i),vyh=vy/(1-b2**i);x-=lr*mxh/(Math.sqrt(vxh)+eps);y-=lr*myh/(Math.sqrt(vyh)+eps);path.push([x,y]);}return path;};
+    const sgdPath=runSGD(0.15,-2.5,0.6);
+    const adamPath=runAdam(-2.5,0.6);
+    const xRange=[-3,3],yRange=[-1,1];
+    const sxf=x=>p+(x-xRange[0])/(xRange[1]-xRange[0])*(W-2*p);
+    const syf=y=>H-p-(y-yRange[0])/(yRange[1]-yRange[0])*(H-2*p);
+    const mkPath=(pts,col,dash='')=>`<path d="M${pts.map(([x,y])=>`${sxf(x).toFixed(1)} ${syf(y).toFixed(1)}`).join('L')}" fill="none" stroke="${col}" stroke-width="1.8" stroke-dasharray="${dash}" opacity="0.9"/>`;
+    const contours=[0.2,0.5,1.0,2.0,4.0].map(c=>{
+      const pts=linspace(0,2*Math.PI,80).map(t=>{const r=Math.sqrt(c);return[r*Math.sqrt(5)*Math.cos(t),r/Math.sqrt(3)*Math.sin(t)];});
+      return `<path d="M${pts.map(([x,y])=>`${sxf(x).toFixed(1)} ${syf(y).toFixed(1)}`).join('L')}Z" fill="none" stroke="#D85A3044" stroke-width="0.8"/>`;
+    }).join('');
+    return `
+<div class="sr"><span style="width:60px">steps</span><input type="range" id="o-steps" min="5" max="60" step="1" value="${steps}"><span class="sv">${steps}</span></div>
+<svg width="100%" viewBox="0 0 ${W} ${H}">
+  ${contours}
+  ${mkPath(sgdPath,'#888780','4 3')}
+  ${mkPath(adamPath,'#534AB7')}
+  <circle cx="${sxf(-2.5).toFixed(1)}" cy="${syf(0.6).toFixed(1)}" r="5" fill="#D85A30"/>
+  <circle cx="${sxf(0).toFixed(1)}" cy="${syf(0).toFixed(1)}" r="5" fill="#1D9E75"/>
+  <text x="${sxf(0)+8}" y="${syf(0)-6}" font-size="11" fill="#085041">minimum</text>
+  <text x="${W-p}" y="18" text-anchor="end" font-size="11" fill="#534AB7">Adam</text>
+  <text x="${W-p}" y="32" text-anchor="end" font-size="11" fill="#888780">SGD</text>
+  <text x="${W-p}" y="46" text-anchor="end" font-size="10" fill="var(--color-text-tertiary)">ellipse = loss contour</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> torch
+
+<span class="cm"># Adam: adaptive moment estimation — the default for transformers</span>
+<span class="cm"># m = running mean of gradient (momentum)</span>
+<span class="cm"># v = running mean of gradient² (adapts step per param)</span>
+opt = torch.optim.Adam(model.parameters(), lr=3e-4, betas=(0.9,0.999), eps=1e-8)
+
+<span class="cm"># AdamW: Adam + decoupled weight decay (better for LLMs)</span>
+opt = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.1)
+
+<span class="cm"># Muon: an emerging optimiser for transformers (2024)</span>
+<span class="cm"># Uses Nesterov momentum + orthogonalisation of updates</span>
+<span class="cm"># Reported ~2x more sample-efficient than AdamW on GPT-class models</span>
+
+<span class="cm"># The Adam update rule (written out):</span>
+<span class="cm"># m_t = β₁·m_{t-1} + (1-β₁)·g_t      (biased 1st moment)</span>
+<span class="cm"># v_t = β₂·v_{t-1} + (1-β₂)·g_t²     (biased 2nd moment)</span>
+<span class="cm"># θ_t = θ_{t-1} − lr · m̂_t / (√v̂_t + ε)</span>`,
+  insight:"Why AdamW over Adam for LLMs? Standard Adam entangles weight decay with the adaptive gradient scaling, so regularisation strength varies per parameter. AdamW decouples them: weight decay applies uniformly as θ ← θ · (1 - lr·λ) before the gradient step, giving consistent regularisation. The practical consequence: AdamW needs less learning rate tuning and generalises better at scale. Also know this — Adam's memory cost is 2× the parameter count (storing m and v). For a 70B model that's 280GB extra. Techniques like Adafactor and 8-bit Adam exist specifically to reduce this.",
+  prompt:"What is the memory cost of Adam for large models, and what are the alternatives?"
+},
+
+lr:{
+  title:"Learning rate — the most important hyperparameter",
+  tagline:"The learning rate controls how large a step you take in the direction of the gradient. Too large and training diverges. Too small and it never converges. Schedules and warmup are essential at scale.",
+  tags:['coral','teal','amber'],tnames:['core','training','production'],
+  viz:()=>{
+    const W=SVW,H=SVH,p=PAD;
+    const lr=parseFloat(document.getElementById('lr-lr')?.value??0.01);
+    const fn=x=>x**2+0.5*Math.sin(8*x);
+    const dfn=x=>2*x+4*Math.cos(8*x);
+    const xs=linspace(-3,3,300);
+    const ys=xs.map(fn);
+    const yMin=Math.min(...ys)-0.5, yMax=Math.max(...ys)+0.5;
+    const pathD=pathOf(xs,ys,-3,3,yMax,W,H,p);
+    const sxf=x=>p+(x+3)/6*(W-2*p);
+    const syf=y=>H-p-(y-yMin)/(yMax-yMin)*(H-2*p);
+    let x=2.5,traj=[[x,fn(x)]];
+    for(let i=0;i<25;i++){x=clamp(x-lr*dfn(x),-3,3);traj.push([x,fn(x)]);}
+    const diverged=Math.abs(x)>2.8;
+    const trajPath='M'+traj.map(([tx,ty])=>`${sxf(tx).toFixed(1)} ${syf(ty).toFixed(1)}`).join('L');
+    return `
+<div class="sr"><span style="width:80px">learning rate</span><input type="range" id="lr-lr" min="0.001" max="0.5" step="0.001" value="${lr}"><span class="sv">${lr.toFixed(3)}</span></div>
+<svg width="100%" viewBox="0 0 ${W} ${H}" style="overflow:visible">
+  ${axisX(-3,3,[-2,-1,0,1,2],W,H,p)}
+  <path d="${pathD}" fill="none" stroke="#D85A30" stroke-width="2"/>
+  <path d="${trajPath}" fill="none" stroke="${diverged?'#E24B4A':'#534AB7'}" stroke-width="1.5" stroke-dasharray="3 2"/>
+  ${traj.slice(0,26).map(([tx,ty],i)=>`<circle cx="${sxf(tx).toFixed(1)}" cy="${syf(ty).toFixed(1)}" r="${i===0?5:3}" fill="${diverged?'#E24B4A':'#534AB7'}" opacity="${0.4+0.6*i/25}"/>`).join('')}
+  <text x="${W/2}" y="18" text-anchor="middle" font-size="12" font-weight="500" fill="${diverged?'#A32D2D':'#534AB7'}">${diverged?'diverged — lr too high':'converging'} (lr=${lr.toFixed(3)}, 25 steps)</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> torch
+
+<span class="cm"># Cosine annealing with linear warmup — the standard LLM schedule</span>
+<span class="kw">def</span> get_lr(step, max_lr, warmup_steps, total_steps):
+    <span class="kw">if</span> step < warmup_steps:
+        <span class="kw">return</span> max_lr * step / warmup_steps       <span class="cm"># linear warmup</span>
+    progress = (step - warmup_steps) / (total_steps - warmup_steps)
+    <span class="kw">return</span> max_lr * 0.5 * (1 + torch.cos(torch.tensor(progress * 3.14159)))
+
+<span class="cm"># Apply it manually (most LLM codebases do this)</span>
+optimizer = torch.optim.AdamW(model.parameters(), lr=1.0)
+<span class="kw">for</span> step, batch <span class="kw">in</span> enumerate(dataloader):
+    lr = get_lr(step, max_lr=3e-4, warmup_steps=2000, total_steps=100000)
+    <span class="kw">for</span> group <span class="kw">in</span> optimizer.param_groups:
+        group[<span class="st">'lr'</span>] = lr
+    loss = criterion(model(batch[<span class="st">'input'</span>]), batch[<span class="st">'target'</span>])
+    loss.backward()
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    optimizer.step(); optimizer.zero_grad()`,
+  insight:"Warmup is not optional for transformers. Without it, early training with random weights produces enormous, noisy gradients that corrupt the Adam moment estimates (m and v). Warmup lets the moment estimates stabilise before the full learning rate kicks in. The rule of thumb for LLM training: warmup for ~1% of total steps, then cosine decay to ~10% of peak lr. For fine-tuning, use 3-10× lower lr than pretraining, shorter warmup, and consider linear decay instead of cosine.",
+  prompt:"How do I choose learning rate, warmup steps, and decay schedule when fine-tuning a large language model?"
+},
+
+second:{
+  title:"Second-order methods — curvature-aware optimisation",
+  tagline:"First-order methods only use the gradient (slope). Second-order methods use the Hessian (curvature), which tells you how to scale each step by how curved the loss surface is in each direction.",
+  tags:['purple','teal','amber'],tnames:['deep knowledge','efficiency','scaling'],
+  viz:()=>{
+    const W=SVW,H=SVH,p=PAD;
+    const xs=linspace(-3,3,200);
+    const fn=x=>2*x**2;
+    const fn2=x=>0.1*x**2;
+    const fnNasty=x=>5*x**2+0.05*x**4;
+    const yMax=20;
+    const pathA=pathOf(xs,xs.map(fn),-3,3,yMax,W,H,p);
+    const pathB=pathOf(xs,xs.map(fn2),-3,3,yMax,W,H,p);
+    const pathC=pathOf(xs,xs.map(fnNasty),-3,3,yMax,W,H,p);
+    const sxf=x=>p+(x+3)/6*(W-2*p);
+    const syf=y=>H-p-clamp(y/yMax,0,1)*(H-2*p);
+    const curvA=4,curvB=0.2;
+    const stepA=1/(2*curvA);
+    const stepB=1/(2*curvB);
+    const x0=2;
+    const newA=x0-stepA*(2*curvA*x0);
+    const newB=x0-stepB*(2*curvB*x0);
+    return `
+<svg width="100%" viewBox="0 0 ${W} ${H}" style="overflow:visible">
+  <defs><marker id="arrs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  ${axisX(-3,3,[-2,-1,0,1,2],W,H,p)}
+  <path d="${pathA}" fill="none" stroke="#D85A30" stroke-width="1.5"/>
+  <path d="${pathB}" fill="none" stroke="#1D9E75" stroke-width="1.5"/>
+  <circle cx="${sxf(x0).toFixed(1)}" cy="${syf(fn(x0)).toFixed(1)}" r="5" fill="#D85A30"/>
+  <circle cx="${sxf(x0).toFixed(1)}" cy="${syf(fn2(x0)).toFixed(1)}" r="5" fill="#1D9E75"/>
+  <line x1="${sxf(x0).toFixed(1)}" y1="${syf(fn(x0)).toFixed(1)}" x2="${sxf(newA).toFixed(1)}" y2="${syf(fn(newA)).toFixed(1)}" stroke="#D85A30" stroke-width="2" marker-end="url(#arrs)"/>
+  <line x1="${sxf(x0).toFixed(1)}" y1="${syf(fn2(x0)).toFixed(1)}" x2="${sxf(newB).toFixed(1)}" y2="${syf(fn2(newB)).toFixed(1)}" stroke="#1D9E75" stroke-width="2" marker-end="url(#arrs)"/>
+  <text x="${sxf(-2.8).toFixed(1)}" y="22" font-size="11" fill="#993C1D">high curvature: small optimal step</text>
+  <text x="${sxf(-2.8).toFixed(1)}" y="38" font-size="11" fill="#085041">low curvature: large optimal step</text>
+  <text x="${W-p}" y="${H-10}" text-anchor="end" font-size="10" fill="var(--color-text-tertiary)">Newton step = −H⁻¹·g  (one-shot to minimum for quadratic)</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> torch
+
+<span class="cm"># Full Newton method: θ ← θ − H⁻¹·g  (too expensive: O(p³))</span>
+<span class="cm"># For 1B params: Hessian is 1B×1B matrix — 8×10¹⁸ bytes. Impossible.</span>
+
+<span class="cm"># Practical approximations used at scale:</span>
+
+<span class="cm"># 1. K-FAC: Kronecker-Factored Approximate Curvature</span>
+<span class="cm">#    Approximates Fisher Information Matrix as Kronecker product</span>
+<span class="cm">#    Used in some large-scale training (Google Brain work)</span>
+
+<span class="cm"># 2. Shampoo (and distributed Shampoo)</span>
+<span class="cm">#    Full-matrix preconditioning per layer, amortised over steps</span>
+<span class="cm">#    Google uses this for production LLM training</span>
+
+<span class="cm"># 3. Sophia (2023): lightweight Hessian diagonal estimator</span>
+<span class="cm">#    Uses Hutchinson estimator to approximate diag(H)</span>
+<span class="cm">#    Reported 2× speed vs AdamW on GPT-2 scale</span>
+
+<span class="cm"># The diagonal Hessian: cheap approximation worth knowing</span>
+loss.backward(create_graph=<span class="st">True</span>)
+grad = x.grad
+hess_diag = torch.autograd.grad(grad.sum(), x)[0]   <span class="cm"># ∂²L/∂x²</span>`,
+  insight:"You don't use second-order methods in production today — they're too expensive. But you need to know why Adam works: it implicitly approximates the Hessian diagonal using the running mean of squared gradients (v_t). Parameters with high curvature get small effective learning rates; parameters with low curvature get large ones. This is what makes Adam so robust across wildly different layer types (embeddings vs attention weights vs layer norm). As optimisers like Shampoo and Muon mature, second-order intuition is what helps you evaluate whether to adopt them.",
+  prompt:"Why is Adam considered an approximate second-order method, and how does that connect to Fisher information?"
+}
+};
+
+let current='gradient';
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  current=key;
+  if(!silent){document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+  const c=concepts[key];
+  const tmap={coral:'t-coral',purple:'t-purple',teal:'t-teal',amber:'t-amber'};
+  document.getElementById('content').innerHTML=`
+    <div class="ctitle">${c.title}</div>
+    <div style="margin:6px 0 14px">${c.tags.map((t,i)=>`<span class="tag ${tmap[t]}">${c.tnames[i]}</span>`).join('')}</div>
+    <div class="ctag">${c.tagline}</div>
+    ${c.viz()}
+    <div class="twocol">
+      <div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>${c.code}</pre></div>
+      <div><div class="clabel" style="margin-bottom:8px">Architect insight</div><div class="insight">${c.insight}</div>
+      <button class="ask-btn" onclick="sendPrompt('${c.prompt}')">Ask Claude: ${c.prompt.slice(0,40)}... ↗</button></div>
+    </div>`;
+}
+
+show('gradient',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

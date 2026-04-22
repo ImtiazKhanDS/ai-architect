@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAG & Vector Search | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">RAG & Vector Search</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive RAG and vector search reference for AI architects — seven topics covering embeddings, chunking strategies, vector indexes, retrieval quality, reranking, hybrid search, and RAG evaluation</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('embeddings',this)">Embeddings</button>
+  <button class="nb" onclick="show('chunking',this)">Chunking strategies</button>
+  <button class="nb" onclick="show('indexes',this)">Vector indexes</button>
+  <button class="nb" onclick="show('retrieval',this)">Retrieval quality</button>
+  <button class="nb" onclick="show('reranking',this)">Reranking</button>
+  <button class="nb" onclick="show('hybrid',this)">Hybrid search</button>
+  <button class="nb" onclick="show('ragas',this)">RAG evaluation</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+const SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axX(x0,x1,tks,h,fmt){h=h||SH;const b=h-SP;return`<line x1="${SP}" y1="${b}" x2="${SW-SP}" y2="${b}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`+tks.map(t=>`<text x="${lx(t,x0,x1).toFixed(1)}" y="${b+13}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">${fmt?fmt(t):t}</text><line x1="${lx(t,x0,x1).toFixed(1)}" y1="${b}" x2="${lx(t,x0,x1).toFixed(1)}" y2="${b+4}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`).join('');}
+function ls(a,b,n){return Array.from({length:n||200},(_,i)=>a+(b-a)*i/((n||200)-1));}
+function pth(xs,ys,x0,x1,yMin,yMax,h){h=h||SH;return'M'+xs.map((x,i)=>lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMin,yMax,h).toFixed(1)).join('L');}
+function rng(seed,n){let s=seed;return Array.from({length:n},()=>{s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;});}
+
+const C={
+
+embeddings:{
+  title:"Embeddings — encoding meaning as vectors",
+  tagline:"An embedding is a dense vector that encodes the semantic meaning of text. Similar meanings cluster in vector space; distance between vectors measures semantic dissimilarity. Choosing the right embedding model is the single most impactful RAG decision — it determines what 'similar' means in your domain. A general-purpose model trained on web text may perform poorly on legal, medical, or code corpora without domain fine-tuning.",
+  tags:['purple','blue','teal'],tn:['embeddings','retrieval','architecture'],
+  viz(){
+    const dim=parseInt(document.getElementById('emb-dim')?.value??1536);
+    const docs=parseInt(document.getElementById('emb-docs')?.value??100000);
+    const H=SH+10;
+    const models=[
+      {name:'text-emb-3-small',dim:1536,perf:62,cost:0.02,col:'#7F77DD'},
+      {name:'text-emb-3-large',dim:3072,perf:72,cost:0.13,col:'#534AB7'},
+      {name:'bge-large-en',dim:1024,perf:64,cost:0,col:'#1D9E75'},
+      {name:'e5-mistral-7B',dim:4096,perf:74,cost:0,col:'#EF9F27'},
+      {name:'nomic-embed',dim:768,perf:58,cost:0,col:'#378ADD'},
+    ];
+    const storageGB=(dim*4*docs)/1e9;
+    const barW=(SW-2*SP)/models.length-10;
+    return`
+<div class="sr"><span style="width:72px">dimensions</span><input type="range" id="emb-dim" min="384" max="4096" step="128" value="${dim}" oninput="refresh('embeddings')"><span class="sv">${dim}d</span></div>
+<div class="sr"><span style="width:72px">corpus size</span><input type="range" id="emb-docs" min="1000" max="10000000" step="10000" value="${docs}" oninput="refresh('embeddings')"><span class="sv">${docs>=1e6?(docs/1e6).toFixed(1)+'M':(docs/1e3).toFixed(0)+'K'} docs</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${models.map((m,i)=>{
+    const x=SP+i*(barW+10);
+    const bh=(H-70)*(m.perf/80);
+    const isSel=m.dim===dim;
+    return`<rect x="${x}" y="${H-55-bh}" width="${barW}" height="${bh}" rx="4" fill="${m.col}" opacity="${isSel?0.85:0.35}"/>
+    ${isSel?`<rect x="${x-1}" y="${H-57-bh}" width="${barW+2}" height="${bh+2}" rx="5" fill="none" stroke="${m.col}" stroke-width="2"/>`:``}
+    <text x="${x+barW/2}" y="${H-39}" text-anchor="middle" font-size="8" fill="${m.col}" font-weight="${isSel?500:400}">${m.name.split('-').slice(0,2).join('-')}</text>
+    <text x="${x+barW/2}" y="${H-27}" text-anchor="middle" font-size="9" fill="${m.col}">${m.perf} MTEB</text>
+    <text x="${x+barW/2}" y="${H-14}" text-anchor="middle" font-size="8" fill="var(--color-text-tertiary)">${m.dim}d</text>
+    <text x="${x+barW/2}" y="${H-2}" text-anchor="middle" font-size="8" fill="var(--color-text-tertiary)">${m.cost>0?'$'+m.cost+'/Mtok':'open'}</text>`;
+  }).join('')}
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">vector storage</div><div class="mcard-val">${storageGB>=1?storageGB.toFixed(1)+' GB':(storageGB*1000).toFixed(0)+' MB'}</div><div class="mcard-sub">${dim}d × fp32 × ${docs>=1e6?(docs/1e6).toFixed(1)+'M':(docs/1e3).toFixed(0)+'K'} docs</div></div>
+  <div class="mcard"><div class="mcard-label">dimensions tradeoff</div><div class="mcard-val">${dim>=2048?'high quality':'efficient'}</div><div class="mcard-sub">${dim>=2048?'better recall, slower search':'faster ANN, less storage'}</div></div>
+  <div class="mcard"><div class="mcard-label">MTEB benchmark</div><div class="mcard-val">use as signal</div><div class="mcard-sub">always eval on your domain data — MTEB is general web text</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> openai <span class="kw">import</span> OpenAI
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+client = OpenAI()
+
+<span class="kw">def</span> embed(texts: list[str], model=<span class="st">"text-embedding-3-small"</span>) -> np.ndarray:
+    <span class="cm"># Batch up to 2048 texts per call — never embed one-by-one</span>
+    resp = client.embeddings.create(input=texts, model=model)
+    <span class="kw">return</span> np.array([r.embedding <span class="kw">for</span> r <span class="kw">in</span> resp.data], dtype=np.float32)
+
+<span class="cm"># Cosine similarity — normalise first, then dot product</span>
+<span class="kw">def</span> cosine_sim(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    a = a / np.linalg.norm(a, axis=-<span class="st">1</span>, keepdims=<span class="st">True</span>)
+    b = b / np.linalg.norm(b, axis=-<span class="st">1</span>, keepdims=<span class="st">True</span>)
+    <span class="kw">return</span> a @ b.T
+
+<span class="cm"># Open-source alternative: sentence-transformers (local, no API cost)</span>
+<span class="kw">from</span> sentence_transformers <span class="kw">import</span> SentenceTransformer
+
+model = SentenceTransformer(<span class="st">"BAAI/bge-large-en-v1.5"</span>)
+<span class="cm"># Instruction prefix boosts retrieval quality for BGE models</span>
+query_emb = model.encode(
+    [<span class="st">"Represent this sentence for retrieval: "</span> + q],
+    normalize_embeddings=<span class="st">True</span>
+)
+doc_embs = model.encode(docs, normalize_embeddings=<span class="st">True</span>, batch_size=<span class="st">256</span>)`,
+  insight:"The embedding model choice is irreversible at scale — migrating 10M documents to a new model means re-embedding everything, which costs money and time. Evaluate on your actual domain data before committing. The MTEB leaderboard measures performance on general web-text benchmarks; a model ranked 5th overall may outrank the top model on your specific domain. The second decision that teams regret is choosing dimensions for storage efficiency rather than retrieval quality. Dropping from 1536d to 384d saves 75% storage but can cost 8–12 NDCG points on retrieval — test the quality impact before optimising the cost.",
+  prompt:"How do I build a domain-specific embedding evaluation suite to choose the best model for my corpus before committing to production?"
+},
+
+chunking:{
+  title:"Chunking strategies — how you split determines what you find",
+  tagline:"Chunking is the process of splitting documents into retrievable units. Chunk too large: the retrieved context dilutes the relevant signal and wastes context window. Chunk too small: retrieved fragments lack the surrounding context needed to answer the question. The right strategy depends on document structure — fixed-size works for unstructured prose, semantic splitting works for mixed-format docs, hierarchical chunking handles long structured documents best.",
+  tags:['amber','teal','purple'],tn:['retrieval','architecture','data'],
+  viz(){
+    const chunkSize=parseInt(document.getElementById('ck-size')?.value??512);
+    const overlap=parseInt(document.getElementById('ck-ov')?.value??64);
+    const docLen=parseInt(document.getElementById('ck-doc')?.value??4000);
+    const H=SH;
+    const stride=chunkSize-overlap;
+    const nChunks=Math.max(1,Math.ceil((docLen-overlap)/stride));
+    const chunkW=Math.min((SW-2*SP)/nChunks-2,60);
+    const displayN=Math.min(nChunks,Math.floor((SW-2*SP)/(chunkW+2)));
+    const recallEst=Math.min(0.98,0.4+0.35*(1-Math.exp(-chunkSize/400))+0.2*(overlap/chunkSize));
+    const noiseEst=Math.min(0.95,0.1+0.5*(chunkSize/2000));
+    const cols=['#534AB7','#7F77DD','#AFA9EC','#CECBF6'];
+    return`
+<div class="sr"><span style="width:72px">chunk size</span><input type="range" id="ck-size" min="64" max="2048" step="64" value="${chunkSize}" oninput="refresh('chunking')"><span class="sv">${chunkSize} tok</span></div>
+<div class="sr"><span style="width:72px">overlap</span><input type="range" id="ck-ov" min="0" max="256" step="16" value="${overlap}" oninput="refresh('chunking')"><span class="sv">${overlap} tok</span></div>
+<div class="sr"><span style="width:72px">doc length</span><input type="range" id="ck-doc" min="500" max="20000" step="500" value="${docLen}" oninput="refresh('chunking')"><span class="sv">${docLen} tok</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  <text x="${SP}" y="18" font-size="11" fill="var(--color-text-secondary)">chunk layout (first ${displayN} of ${nChunks} chunks shown)</text>
+  ${Array.from({length:displayN},(_,i)=>{
+    const x=SP+i*(chunkW+2);
+    const hasOv=i>0&&overlap>0;
+    return`<rect x="${x}" y="28" width="${chunkW}" height="32" rx="4" fill="${cols[i%cols.length]}" opacity="0.7"/>
+    ${hasOv?`<rect x="${x}" y="28" width="${Math.round(chunkW*overlap/chunkSize)}" height="32" rx="0" fill="${cols[(i-1)%cols.length]}" opacity="0.4"/>`:``}
+    <text x="${x+chunkW/2}" y="48" text-anchor="middle" font-size="8" fill="#fff">${i+1}</text>`;
+  }).join('')}
+  ${axX(0,1,[0,0.25,0.5,0.75,1.0],H,v=>`${(v*100).toFixed(0)}%`)}
+  <path d="${pth([0,0.5,1.0],[recallEst*0.6,recallEst,recallEst*0.85],0,1,0,1,H)}" fill="none" stroke="#1D9E75" stroke-width="2"/>
+  <path d="${pth([0,0.5,1.0],[noiseEst*0.3,noiseEst*0.7,noiseEst],0,1,0,1,H)}" fill="none" stroke="#E24B4A" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="${SW-SP}" y="${H-32}" text-anchor="end" font-size="10" fill="#1D9E75">recall curve</text>
+  <text x="${SW-SP}" y="${H-20}" text-anchor="end" font-size="10" fill="#E24B4A">noise/dilution curve</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">chunks produced</div><div class="mcard-val">${nChunks}</div><div class="mcard-sub">stride = ${stride} tok, overlap = ${overlap} tok</div></div>
+  <div class="mcard"><div class="mcard-label">estimated recall</div><div class="mcard-val" style="color:${recallEst>0.8?'var(--color-text-success)':recallEst>0.65?'var(--color-text-warning)':'var(--color-text-danger)'}">${(recallEst*100).toFixed(0)}%</div><div class="mcard-sub">larger chunks + overlap improves coverage</div></div>
+  <div class="mcard"><div class="mcard-label">context noise</div><div class="mcard-val" style="color:${noiseEst>0.6?'var(--color-text-danger)':noiseEst>0.35?'var(--color-text-warning)':'var(--color-text-success)'}">${(noiseEst*100).toFixed(0)}%</div><div class="mcard-sub">larger chunks dilute signal with irrelevant text</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> langchain.text_splitter <span class="kw">import</span> RecursiveCharacterTextSplitter
+<span class="kw">from</span> langchain_experimental.text_splitter <span class="kw">import</span> SemanticChunker
+<span class="kw">from</span> langchain_openai <span class="kw">import</span> OpenAIEmbeddings
+
+<span class="cm"># Strategy 1: fixed-size with overlap — simple, works for prose</span>
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size=<span class="st">512</span>,
+    chunk_overlap=<span class="st">64</span>,
+    separators=[<span class="st">"\n\n"</span>, <span class="st">"\n"</span>, <span class="st">". "</span>, <span class="st">" "</span>],  <span class="cm"># prefer natural boundaries</span>
+)
+chunks = splitter.split_text(document)
+
+<span class="cm"># Strategy 2: semantic chunking — split on meaning shift, not token count</span>
+semantic_splitter = SemanticChunker(
+    OpenAIEmbeddings(),
+    breakpoint_threshold_type=<span class="st">"percentile"</span>,  <span class="cm"># split at top 95th pct similarity drops</span>
+    breakpoint_threshold_amount=<span class="st">95</span>,
+)
+semantic_chunks = semantic_splitter.split_text(document)
+
+<span class="cm"># Strategy 3: hierarchical — small chunks for retrieval, large for context</span>
+<span class="cm"># Store parent (2048 tok) and child (256 tok) chunks linked by parent_id</span>
+<span class="cm"># Retrieve child chunks, but pass parent chunk to LLM for full context</span>`,
+  insight:"The chunking strategy that teams most underestimate is hierarchical (parent-child) chunking: embed and retrieve small chunks for precise semantic matching, but pass the full parent chunk (or even the full section) to the LLM as context. Small chunks find the right passage; large chunks give the LLM enough surrounding context to actually answer the question. The failure mode of small-only chunking is retrieving a sentence that contains the right keywords but lacks the context needed to interpret them — the LLM hallucinates to fill the gap. Chunk size 256 for retrieval, chunk size 1024–2048 for context window injection is a strong default starting point.",
+  prompt:"How do I implement and evaluate hierarchical parent-child chunking for a long structured document corpus like technical documentation?"
+},
+
+indexes:{
+  title:"Vector indexes — FAISS, pgvector, and purpose-built stores",
+  tagline:"A vector index enables approximate nearest-neighbour (ANN) search over millions of embeddings in milliseconds. The choice between exact search and ANN is a recall-vs-speed tradeoff. FAISS is the reference library; pgvector adds vector search to Postgres; purpose-built stores (Pinecone, Weaviate, Qdrant, Chroma) add metadata filtering, managed ops, and hybrid search. The right choice depends on scale, filtering requirements, and operational capacity.",
+  tags:['blue','purple','teal'],tn:['vector search','infrastructure','performance'],
+  viz(){
+    const nDocs=parseInt(document.getElementById('idx-n')?.value??1000000);
+    const indexType=document.getElementById('idx-type')?.value??'hnsw';
+    const H=SH+10;
+    const configs={
+      flat:{recall:1.0,qps:nDocs>500000?20:200,memMult:1.0,label:'Exact (Flat)'},
+      ivf:{recall:0.92,qps:Math.min(5000,800+nDocs/500),memMult:1.05,label:'IVF (ANN)'},
+      hnsw:{recall:0.97,qps:Math.min(8000,1200+nDocs/200),memMult:1.5,label:'HNSW (ANN)'},
+      ivfpq:{recall:0.85,qps:Math.min(12000,2000+nDocs/100),memMult:0.25,label:'IVF+PQ (compressed)'},
+    };
+    const cfg=configs[indexType];
+    const dim=1536,fp32bytes=4;
+    const rawGB=(nDocs*dim*fp32bytes)/1e9;
+    const indexGB=rawGB*cfg.memMult;
+    const metrics=['recall','speed (QPS)','memory'];
+    const vals=[cfg.recall,(cfg.qps/12000),(1-Math.min(1,(indexGB/80)))];
+    const barH=22,gap=8;
+    const types=Object.keys(configs);
+    const typeW=(SW-2*SP)/types.length-10;
+    return`
+<div class="sr"><span style="width:72px">corpus size</span><input type="range" id="idx-n" min="10000" max="10000000" step="10000" value="${nDocs}" oninput="refresh('indexes')"><span class="sv">${nDocs>=1e6?(nDocs/1e6).toFixed(1)+'M':(nDocs/1e3).toFixed(0)+'K'}</span></div>
+<div class="sr"><span style="width:72px">index type</span>
+<select id="idx-type" onchange="refresh('indexes')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">
+${types.map(t=>`<option value="${t}" ${t===indexType?'selected':''}>${configs[t].label}</option>`).join('')}
+</select></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${metrics.map((m,i)=>{
+    const y=12+i*(barH+gap);
+    const v=vals[i];
+    const col=['#7F77DD','#1D9E75','#EF9F27'][i];
+    const bw=(SW-2*SP-120)*v;
+    const label=i===0?`${(v*100).toFixed(0)}%`:i===1?`${cfg.qps.toLocaleString()} QPS`:`${indexGB.toFixed(1)} GB`;
+    return`<text x="${SP}" y="${y+15}" font-size="11" fill="var(--color-text-secondary)">${m}</text>
+    <rect x="${SP+120}" y="${y}" width="${SW-2*SP-120}" height="${barH}" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>
+    <rect x="${SP+120}" y="${y}" width="${bw.toFixed(1)}" height="${barH}" rx="4" fill="${col}" opacity="0.75"/>
+    <text x="${SP+124+bw}" y="${y+15}" font-size="10" fill="${col}" font-weight="500">${label}</text>`;
+  }).join('')}
+  <text x="${SP}" y="${H-4}" font-size="10" fill="var(--color-text-tertiary)">dim=1536 fp32  |  raw vectors: ${rawGB.toFixed(1)} GB  |  index overhead: ${(cfg.memMult*100-100).toFixed(0)}%  |  QPS at p95 latency</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">index memory</div><div class="mcard-val" style="color:${indexGB>80?'var(--color-text-danger)':indexGB>20?'var(--color-text-warning)':'var(--color-text-success)'}">${indexGB.toFixed(1)} GB</div><div class="mcard-sub">${cfg.label} overhead factor ${cfg.memMult}×</div></div>
+  <div class="mcard"><div class="mcard-label">recall@10</div><div class="mcard-val" style="color:${cfg.recall<0.9?'var(--color-text-warning)':'var(--color-text-success)'}">${(cfg.recall*100).toFixed(0)}%</div><div class="mcard-sub">vs exact search baseline</div></div>
+  <div class="mcard"><div class="mcard-label">recommended for</div><div class="mcard-val" style="font-size:12px">${{flat:'<1M docs, exact',ivf:'1M–50M, balanced',hnsw:'any size, quality',ivfpq:'>10M, memory constrained'}[indexType]}</div><div class="mcard-sub">${indexType==='hnsw'?'default choice for most RAG systems':'consider tradeoffs carefully'}</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> faiss
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># HNSW index — best recall/speed tradeoff for most RAG use cases</span>
+dim = <span class="st">1536</span>
+index = faiss.IndexHNSWFlat(dim, <span class="st">32</span>)   <span class="cm"># 32 = connections per node (M parameter)</span>
+index.hnsw.efConstruction = <span class="st">200</span>         <span class="cm"># higher = better recall, slower build</span>
+index.hnsw.efSearch = <span class="st">128</span>               <span class="cm"># higher = better recall, slower query</span>
+
+embeddings = np.random.randn(<span class="st">100_000</span>, dim).astype(np.float32)
+faiss.normalize_L2(embeddings)            <span class="cm"># normalise for cosine similarity</span>
+index.add(embeddings)
+
+<span class="cm"># Query</span>
+query = np.random.randn(<span class="st">1</span>, dim).astype(np.float32)
+faiss.normalize_L2(query)
+scores, indices = index.search(query, k=<span class="st">10</span>)
+
+<span class="cm"># pgvector — vector search inside Postgres (metadata filtering built-in)</span>
+<span class="cm"># CREATE EXTENSION vector;</span>
+<span class="cm"># CREATE INDEX ON docs USING hnsw (embedding vector_cosine_ops);</span>
+<span class="cm"># SELECT * FROM docs ORDER BY embedding <=> $1 LIMIT 10;</span>`,
+  insight:"HNSW is the right default index for most RAG systems — it offers the best recall-to-query-speed ratio and does not require training data to build (unlike IVF). The two parameters that matter most are M (graph connections per node, default 16–32) and efSearch (beam width at query time, default 64–128). Increasing efSearch improves recall at the cost of latency — tune this against your latency SLA. The decision between FAISS and a purpose-built store is mostly operational: FAISS requires you to manage persistence, metadata filtering, and sharding yourself; pgvector gives you all of that for free if you already run Postgres, at the cost of ~30% slower query throughput vs a tuned FAISS HNSW index.",
+  prompt:"How do I choose and tune HNSW parameters to hit a specific recall@10 target for my corpus size and query latency SLO?"
+},
+
+retrieval:{
+  title:"Retrieval quality — measuring and improving recall",
+  tagline:"Retrieval quality is the foundation of RAG quality — if the retrieval step does not find the right chunks, the LLM cannot generate a correct answer regardless of its capability. The key metrics are recall@K (did the relevant document appear in the top K results?) and MRR (mean reciprocal rank — how highly was the best result ranked?). Most production RAG systems are bottlenecked by retrieval quality, not generation quality.",
+  tags:['teal','purple','amber'],tn:['retrieval','evaluation','quality'],
+  viz(){
+    const topK=parseInt(document.getElementById('ret-k')?.value??5);
+    const embQual=parseFloat(document.getElementById('ret-eq')?.value??0.75);
+    const chunkQual=parseFloat(document.getElementById('ret-cq')?.value??0.80);
+    const H=SH+10;
+    const recallAtK=(k)=>Math.min(0.99,1-(1-embQual*chunkQual)*Math.pow(0.72,k-1));
+    const mrrVal=embQual*chunkQual*0.9;
+    const kVals=ls(1,20,20);
+    const pathRecall=pth(kVals,kVals.map(k=>recallAtK(k)),1,20,0,1,H);
+    const pathMRR=pth([1,20],[mrrVal,mrrVal],1,20,0,1,H);
+    return`
+<div class="sr"><span style="width:80px">top-K retrieved</span><input type="range" id="ret-k" min="1" max="20" step="1" value="${topK}" oninput="refresh('retrieval')"><span class="sv">K=${topK}</span></div>
+<div class="sr"><span style="width:80px">embedding quality</span><input type="range" id="ret-eq" min="0.4" max="0.98" step="0.01" value="${embQual}" oninput="refresh('retrieval')"><span class="sv">${(embQual*100).toFixed(0)}%</span></div>
+<div class="sr"><span style="width:80px">chunk quality</span><input type="range" id="ret-cq" min="0.4" max="0.98" step="0.01" value="${chunkQual}" oninput="refresh('retrieval')"><span class="sv">${(chunkQual*100).toFixed(0)}%</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${axX(1,20,[2,5,10,15,20],H)}
+  <path d="${pathRecall}" fill="none" stroke="#7F77DD" stroke-width="2"/>
+  <path d="${pathMRR}" fill="none" stroke="#EF9F27" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <circle cx="${lx(topK,1,20).toFixed(1)}" cy="${ly(recallAtK(topK),0,1,H).toFixed(1)}" r="5" fill="#7F77DD"/>
+  <line x1="${lx(topK,1,20).toFixed(1)}" y1="${SP}" x2="${lx(topK,1,20).toFixed(1)}" y2="${H-SP}" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#7F77DD">recall@${topK}: ${(recallAtK(topK)*100).toFixed(1)}%</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="#EF9F27">MRR: ${mrrVal.toFixed(3)}</text>
+  <text x="${SP}" y="${H-4}" font-size="10" fill="var(--color-text-tertiary)">x-axis: K (retrieved docs)  |  y-axis: recall@K</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">recall@${topK}</div><div class="mcard-val" style="color:${recallAtK(topK)>0.85?'var(--color-text-success)':recallAtK(topK)>0.7?'var(--color-text-warning)':'var(--color-text-danger)'}">${(recallAtK(topK)*100).toFixed(1)}%</div><div class="mcard-sub">probability relevant doc in top-${topK}</div></div>
+  <div class="mcard"><div class="mcard-label">MRR</div><div class="mcard-val">${mrrVal.toFixed(3)}</div><div class="mcard-sub">mean reciprocal rank of first relevant hit</div></div>
+  <div class="mcard"><div class="mcard-label">bottleneck</div><div class="mcard-val" style="font-size:12px">${embQual<chunkQual?'embedding model':'chunk strategy'}</div><div class="mcard-sub">improve ${embQual<chunkQual?'embedding':'chunking'} first for biggest gain</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> datasets <span class="kw">import</span> load_dataset
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Measure recall@K and MRR on a labelled retrieval eval set</span>
+<span class="kw">def</span> evaluate_retrieval(retriever, eval_set: list[dict], k: int = <span class="st">5</span>) -> dict:
+    <span class="cm"># eval_set: [{"query": "...", "relevant_ids": ["doc1", "doc2"]}, ...]</span>
+    recalls, mrrs = [], []
+    <span class="kw">for</span> ex <span class="kw">in</span> eval_set:
+        results = retriever.search(ex[<span class="st">"query"</span>], k=k)
+        retrieved_ids = [r.id <span class="kw">for</span> r <span class="kw">in</span> results]
+        relevant = set(ex[<span class="st">"relevant_ids"</span>])
+
+        <span class="cm"># Recall@K: did any relevant doc appear?</span>
+        hit = any(rid <span class="kw">in</span> relevant <span class="kw">for</span> rid <span class="kw">in</span> retrieved_ids)
+        recalls.append(float(hit))
+
+        <span class="cm"># MRR: reciprocal rank of first relevant result</span>
+        <span class="kw">for</span> rank, rid <span class="kw">in</span> enumerate(retrieved_ids, <span class="st">1</span>):
+            <span class="kw">if</span> rid <span class="kw">in</span> relevant:
+                mrrs.append(<span class="st">1.0</span> / rank); <span class="kw">break</span>
+        <span class="kw">else</span>:
+            mrrs.append(<span class="st">0.0</span>)
+
+    <span class="kw">return</span> {<span class="st">"recall@k"</span>: np.mean(recalls), <span class="st">"mrr"</span>: np.mean(mrrs), <span class="st">"k"</span>: k}`,
+  insight:"The most common RAG failure mode is not generation hallucination — it is retrieval failure that looks like hallucination. When recall@5 is 60%, 40% of queries are sent to the LLM without the relevant context, and the LLM's only options are to hallucinate or say it does not know. Before tuning prompts or switching LLMs, measure your retrieval recall@K on a representative query sample. A recall@5 below 70% means your primary investment should be in embedding model quality, chunk strategy, or adding reranking — not in prompt engineering. Building a 50–100 query golden retrieval eval set takes a day and gives you the data you need to prioritise correctly.",
+  prompt:"How do I build a retrieval evaluation harness that measures recall@K and MRR and integrates into my CI pipeline?"
+},
+
+reranking:{
+  title:"Reranking — improving precision after retrieval",
+  tagline:"Vector search retrieves the top-K semantically similar chunks, but semantic similarity is not the same as relevance to the specific question. A reranker is a cross-encoder model that scores each (query, chunk) pair jointly — much more accurate than embedding similarity but too slow to run over millions of documents. The standard pattern: retrieve top-50 with ANN, rerank to top-5 with a cross-encoder. This pattern consistently adds 10–20 points to answer quality.",
+  tags:['coral','purple','teal'],tn:['retrieval','quality','architecture'],
+  viz(){
+    const topK=parseInt(document.getElementById('rr-k')?.value??50);
+    const finalN=parseInt(document.getElementById('rr-n')?.value??5);
+    const H=SH+10;
+    const seed=17;
+    const rvals=rng(seed,topK);
+    const biEncoder=rvals.map((v,i)=>Math.max(0.1,0.95-i*0.012+v*0.08-0.04));
+    const crossEncoder=rvals.map((v,i)=>{
+      const trueRel=i<8?0.9-i*0.06:0.1+v*0.15;
+      return Math.max(0.05,trueRel+(v-0.5)*0.1);
+    }).sort((a,b)=>b-a);
+    const barW=(SW-2*SP)/topK-1;
+    const rerankedIdxs=new Set(Array.from({length:finalN},(_,i)=>i));
+    return`
+<div class="sr"><span style="width:80px">initial top-K</span><input type="range" id="rr-k" min="10" max="100" step="5" value="${topK}" oninput="refresh('reranking')"><span class="sv">K=${topK}</span></div>
+<div class="sr"><span style="width:80px">rerank to top-N</span><input type="range" id="rr-n" min="1" max="20" step="1" value="${Math.min(finalN,topK)}" oninput="refresh('reranking')"><span class="sv">N=${Math.min(finalN,topK)}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${axX(0,topK-1,[Math.floor(topK/4),Math.floor(topK/2),Math.floor(3*topK/4),topK-1],H,v=>`#${v+1}`)}
+  ${biEncoder.map((v,i)=>{
+    const x=SP+i*((SW-2*SP)/topK);
+    const bh=(H-SP-20)*v;
+    return`<rect x="${x}" y="${H-SP-20-bh}" width="${Math.max(1,barW)}" height="${bh}" rx="1" fill="${rerankedIdxs.has(i)?'#E24B4A':'#B4B2A9'}" opacity="${rerankedIdxs.has(i)?0.8:0.3}"/>`;
+  }).join('')}
+  ${crossEncoder.slice(0,topK).map((v,i)=>{
+    const x=SP+i*((SW-2*SP)/topK)+Math.max(1,barW)/2;
+    const cy=ly(v,0,1,H);
+    return`<circle cx="${x.toFixed(1)}" cy="${cy.toFixed(1)}" r="2" fill="${i<finalN?'#1D9E75':'#888780'}" opacity="${i<finalN?0.9:0.4}"/>`;
+  }).join('')}
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#E24B4A">bi-encoder scores (red = top-${Math.min(finalN,topK)} selected)</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="#1D9E75">cross-encoder reranked scores (green = final top-${Math.min(finalN,topK)})</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">bi-encoder candidates</div><div class="mcard-val">${topK}</div><div class="mcard-sub">ANN vector search — fast, approximate</div></div>
+  <div class="mcard"><div class="mcard-label">cross-encoder final</div><div class="mcard-val">${Math.min(finalN,topK)}</div><div class="mcard-sub">joint (query, chunk) scoring — precise</div></div>
+  <div class="mcard"><div class="mcard-label">typical quality gain</div><div class="mcard-val" style="color:var(--color-text-success)">+10–20pp</div><div class="mcard-sub">NDCG vs bi-encoder alone</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> sentence_transformers <span class="kw">import</span> CrossEncoder
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Two-stage: ANN retrieves top-50, cross-encoder reranks to top-5</span>
+bi_encoder_results = vector_store.search(query, k=<span class="st">50</span>)  <span class="cm"># fast ANN</span>
+
+<span class="cm"># Cross-encoder: scores (query, passage) pairs jointly</span>
+reranker = CrossEncoder(<span class="st">"cross-encoder/ms-marco-MiniLM-L-6-v2"</span>)
+pairs = [(query, r.text) <span class="kw">for</span> r <span class="kw">in</span> bi_encoder_results]
+scores = reranker.predict(pairs)
+
+<span class="cm"># Sort by cross-encoder score, take top-5</span>
+ranked = sorted(zip(scores, bi_encoder_results), reverse=<span class="st">True</span>)
+top5 = [doc <span class="kw">for</span> _, doc <span class="kw">in</span> ranked[:<span class="st">5</span>]]
+
+<span class="cm"># Cohere rerank API — hosted alternative, no GPU needed</span>
+<span class="kw">import</span> cohere
+co = cohere.Client()
+reranked = co.rerank(
+    query=query,
+    documents=[r.text <span class="kw">for</span> r <span class="kw">in</span> bi_encoder_results],
+    model=<span class="st">"rerank-english-v3.0"</span>,
+    top_n=<span class="st">5</span>,
+)`,
+  insight:"Reranking is one of the highest-ROI improvements you can make to a RAG system. The cross-encoder architecture reads the query and passage together — it can see that 'Apple earnings' in the query and 'Apple reported Q3 revenue' in the passage are about the same thing, whereas a bi-encoder only compares their independent embedding vectors. The latency cost is real: a cross-encoder adds 50–200ms for 50 candidates. The pattern that minimises this is aggressive pre-filtering: use metadata filters (date range, document type, source) before ANN search to reduce candidate count, then rerank what remains. Retrieve 50 only after metadata filtering has already reduced the search space.",
+  prompt:"How do I tune the retrieval-K and reranking-N parameters to balance latency and quality for a customer-facing RAG application?"
+},
+
+hybrid:{
+  title:"Hybrid search — combining dense and sparse retrieval",
+  tagline:"Dense vector search excels at semantic matching — finding conceptually similar passages even when vocabulary differs. Sparse search (BM25, TF-IDF) excels at exact keyword matching — finding passages that contain specific terms, product codes, names, or technical identifiers. Neither dominates alone. Hybrid search combines both signals, consistently outperforming either alone by 5–15 NDCG points. Reciprocal Rank Fusion (RRF) is the standard combination method.",
+  tags:['blue','amber','purple'],tn:['retrieval','architecture','search'],
+  viz(){
+    const denseW=parseFloat(document.getElementById('hyb-dw')?.value??0.7);
+    const sparseW=1-denseW;
+    const H=SH+10;
+    const queryTypes=['semantic','keyword','mixed','technical','name lookup'];
+    const denseScores=[0.91,0.52,0.76,0.65,0.48];
+    const sparseScores=[0.58,0.93,0.72,0.89,0.95];
+    const hybridScores=queryTypes.map((_,i)=>Math.min(0.99,denseScores[i]*denseW+sparseScores[i]*sparseW+0.05));
+    const barH=20,gap=8,startY=12;
+    const bw=SW-2*SP-160;
+    return`
+<div class="sr"><span style="width:88px">dense weight</span><input type="range" id="hyb-dw" min="0.1" max="0.9" step="0.05" value="${denseW}" oninput="refresh('hybrid')"><span class="sv">${(denseW*100).toFixed(0)}% dense</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${queryTypes.map((qt,i)=>{
+    const y=startY+i*(barH+gap);
+    const d=denseScores[i],s=sparseScores[i],h=hybridScores[i];
+    const best=Math.max(d,s,h);
+    return`<text x="${SP}" y="${y+14}" font-size="10" fill="var(--color-text-secondary)">${qt}</text>
+    <rect x="${SP+120}" y="${y}" width="${(bw*d).toFixed(1)}" height="${barH/3-1}" rx="2" fill="#7F77DD" opacity="0.5"/>
+    <rect x="${SP+120}" y="${y+barH/3}" width="${(bw*s).toFixed(1)}" height="${barH/3-1}" rx="2" fill="#EF9F27" opacity="0.5"/>
+    <rect x="${SP+120}" y="${y+2*barH/3}" width="${(bw*h).toFixed(1)}" height="${barH/3-1}" rx="2" fill="${h===best?'#1D9E75':'#888780'}" opacity="${h===best?0.85:0.5}"/>
+    <text x="${SP+124+(bw*Math.max(d,s,h))}" y="${y+14}" font-size="9" fill="${h===best?'#1D9E75':'var(--color-text-tertiary)'}">${h===best?'hybrid wins':'d:'+d.toFixed(2)+' s:'+s.toFixed(2)}</text>`;
+  }).join('')}
+  <text x="${SP}" y="${H-4}" font-size="10" fill="var(--color-text-tertiary)">purple=dense  orange=sparse  green=hybrid  |  dense weight: ${(denseW*100).toFixed(0)}%  sparse: ${(sparseW*100).toFixed(0)}%</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">dense wins on</div><div class="mcard-val" style="font-size:12px">semantic queries</div><div class="mcard-sub">conceptual similarity, paraphrase matching</div></div>
+  <div class="mcard"><div class="mcard-label">sparse wins on</div><div class="mcard-val" style="font-size:12px">keyword queries</div><div class="mcard-sub">names, IDs, technical terms, exact phrases</div></div>
+  <div class="mcard"><div class="mcard-label">hybrid wins on</div><div class="mcard-val" style="color:var(--color-text-success)">most queries</div><div class="mcard-sub">+5–15 NDCG vs either alone</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> rank_bm25 <span class="kw">import</span> BM25Okapi
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Reciprocal Rank Fusion — combines ranked lists without score normalisation</span>
+<span class="kw">def</span> rrf(rankings: list[list[str]], k: int = <span class="st">60</span>) -> list[str]:
+    scores: dict[str, float] = {}
+    <span class="kw">for</span> ranked_list <span class="kw">in</span> rankings:
+        <span class="kw">for</span> rank, doc_id <span class="kw">in</span> enumerate(ranked_list, <span class="st">1</span>):
+            scores[doc_id] = scores.get(doc_id, <span class="st">0</span>) + <span class="st">1.0</span> / (k + rank)
+    <span class="kw">return</span> sorted(scores, key=scores.get, reverse=<span class="st">True</span>)
+
+<span class="cm"># Full hybrid pipeline</span>
+<span class="kw">def</span> hybrid_search(query: str, docs: list[str], k: int = <span class="st">10</span>) -> list[str]:
+    <span class="cm"># Dense: vector similarity</span>
+    q_emb = embed([query])
+    doc_embs = embed(docs)
+    dense_scores = (q_emb @ doc_embs.T)[<span class="st">0</span>]
+    dense_ranked = np.argsort(dense_scores)[::-<span class="st">1</span>].tolist()
+
+    <span class="cm"># Sparse: BM25 keyword matching</span>
+    tokenised = [d.lower().split() <span class="kw">for</span> d <span class="kw">in</span> docs]
+    bm25 = BM25Okapi(tokenised)
+    sparse_scores = bm25.get_scores(query.lower().split())
+    sparse_ranked = np.argsort(sparse_scores)[::-<span class="st">1</span>].tolist()
+
+    <span class="cm"># Fuse with RRF</span>
+    fused = rrf([dense_ranked, sparse_ranked])
+    <span class="kw">return</span> [docs[i] <span class="kw">for</span> i <span class="kw">in</span> fused[:k]]`,
+  insight:"The weight between dense and sparse search is workload-specific. A RAG system over technical documentation with product codes and API names should weight sparse heavily (0.6–0.7) because exact term matching is critical. A RAG system over long-form prose like policies or research papers should weight dense heavily (0.7–0.8) because queries are usually conceptual. The correct weight is not a global constant — it should be tuned against your actual query distribution using recall@K on a golden eval set. Most purpose-built vector stores (Weaviate, Qdrant, Elasticsearch) now implement hybrid search natively with BM25 + ANN and RRF fusion, so you do not need to implement RRF yourself in production.",
+  prompt:"How do I tune the dense-to-sparse weighting for hybrid search against my specific query distribution and document corpus?"
+},
+
+ragas:{
+  title:"RAG evaluation — measuring end-to-end quality",
+  tagline:"RAG quality has three independent failure modes: the retrieval step fails to find relevant context, the generation step fails to use the context correctly, or the answer is factually wrong despite good retrieval and generation. RAGAS is the standard evaluation framework that measures all three: context recall (retrieval quality), faithfulness (does the answer stick to the retrieved context?), and answer relevancy (does the answer address the question?). Each metric requires a different fix.",
+  tags:['green','purple','coral'],tn:['evaluation','quality','RAG'],
+  viz(){
+    const contextRecall=parseFloat(document.getElementById('rag-cr')?.value??0.78);
+    const faithfulness=parseFloat(document.getElementById('rag-f')?.value??0.85);
+    const answerRel=parseFloat(document.getElementById('rag-ar')?.value??0.82);
+    const H=SH;
+    const overall=contextRecall*faithfulness*answerRel;
+    const metrics=[
+      {label:'context recall',val:contextRecall,fix:'improve chunking + embedding model',col:'#7F77DD'},
+      {label:'faithfulness',val:faithfulness,fix:'reduce retrieved noise, tighten prompt',col:'#1D9E75'},
+      {label:'answer relevancy',val:answerRel,fix:'improve prompt instruction clarity',col:'#EF9F27'},
+    ];
+    const barH=24,gap=10,startY=14;
+    const bw=SW-2*SP-170;
+    return`
+<div class="sr"><span style="width:96px">context recall</span><input type="range" id="rag-cr" min="0.3" max="0.99" step="0.01" value="${contextRecall}" oninput="refresh('ragas')"><span class="sv">${(contextRecall*100).toFixed(0)}%</span></div>
+<div class="sr"><span style="width:96px">faithfulness</span><input type="range" id="rag-f" min="0.3" max="0.99" step="0.01" value="${faithfulness}" oninput="refresh('ragas')"><span class="sv">${(faithfulness*100).toFixed(0)}%</span></div>
+<div class="sr"><span style="width:96px">answer relevancy</span><input type="range" id="rag-ar" min="0.3" max="0.99" step="0.01" value="${answerRel}" oninput="refresh('ragas')"><span class="sv">${(answerRel*100).toFixed(0)}%</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${metrics.map((m,i)=>{
+    const y=startY+i*(barH+gap);
+    const w=(bw*m.val).toFixed(1);
+    const worst=m.val===Math.min(contextRecall,faithfulness,answerRel);
+    return`<text x="${SP}" y="${y+17}" font-size="11" fill="${worst?m.col:'var(--color-text-secondary)'}" font-weight="${worst?500:400}">${worst?'▶ ':''  }${m.label}</text>
+    <rect x="${SP+170}" y="${y}" width="${bw}" height="${barH}" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>
+    <rect x="${SP+170}" y="${y}" width="${w}" height="${barH}" rx="4" fill="${m.col}" opacity="${worst?0.85:0.65}"/>
+    <text x="${SP+174+parseFloat(w)}" y="${y+17}" font-size="10" fill="${m.col}" font-weight="500">${(m.val*100).toFixed(0)}%</text>
+    ${worst?`<text x="${SW-SP}" y="${y+17}" text-anchor="end" font-size="9" fill="${m.col}" font-style="italic">→ ${m.fix}</text>`:''}`;
+  }).join('')}
+  <text x="${SW/2}" y="${H-16}" text-anchor="middle" font-size="11" fill="${overall>0.6?'var(--color-text-success)':'var(--color-text-danger)'}" font-weight="500">overall RAG score: ${(overall*100).toFixed(1)}% (recall × faithfulness × relevancy)</text>
+  <text x="${SW/2}" y="${H-2}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">worst metric (▶) is the bottleneck — fix it first</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">primary bottleneck</div><div class="mcard-val" style="font-size:12px;color:var(--color-text-danger)">${metrics.sort((a,b)=>a.val-b.val)[0].label}</div><div class="mcard-sub">${metrics.sort((a,b)=>a.val-b.val)[0].fix}</div></div>
+  <div class="mcard"><div class="mcard-label">overall score</div><div class="mcard-val" style="color:${overall>0.65?'var(--color-text-success)':'var(--color-text-danger)'}">${(overall*100).toFixed(1)}%</div><div class="mcard-sub">multiplicative — weakest link dominates</div></div>
+  <div class="mcard"><div class="mcard-label">evaluation method</div><div class="mcard-val">LLM-as-judge</div><div class="mcard-sub">GPT-4o grades each (question, context, answer) triple</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> ragas <span class="kw">import</span> evaluate
+<span class="kw">from</span> ragas.metrics <span class="kw">import</span> (
+    context_recall, faithfulness, answer_relevancy
+)
+<span class="kw">from</span> datasets <span class="kw">import</span> Dataset
+
+<span class="cm"># RAGAS evaluation — requires ground truth answers for context_recall</span>
+eval_data = Dataset.from_list([{
+    <span class="st">"question"</span>:         <span class="st">"What is the return policy?"</span>,
+    <span class="st">"answer"</span>:           rag_pipeline.run(<span class="st">"What is the return policy?"</span>),
+    <span class="st">"contexts"</span>:         [c.text <span class="kw">for</span> c <span class="kw">in</span> retrieved_chunks],
+    <span class="st">"ground_truth"</span>:     <span class="st">"Items can be returned within 30 days..."</span>,
+} <span class="kw">for</span> q, gt <span class="kw">in</span> golden_set])
+
+result = evaluate(
+    eval_data,
+    metrics=[context_recall, faithfulness, answer_relevancy],
+)
+print(result)
+<span class="cm"># {'context_recall': 0.78, 'faithfulness': 0.85, 'answer_relevancy': 0.82}</span>
+
+<span class="cm"># Lightweight LLM-as-judge if you lack ground truth</span>
+<span class="kw">def</span> judge_faithfulness(context: str, answer: str) -> float:
+    prompt = <span class="st">f"Does this answer contain ONLY information from the context? Score 0-1.\nContext: {context}\nAnswer: {answer}\nJSON: {{\"score\": 0.0}}"</span>
+    <span class="kw">return</span> call_llm_json(prompt)[<span class="st">"score"</span>]`,
+  insight:"The RAGAS score is multiplicative, not additive — a system with 95% context recall, 95% faithfulness, and 50% answer relevancy scores 45% overall, the same as a system that fails half the time on every metric. This means the weakest metric dominates, and you should always fix the lowest score first regardless of how impressive the other two look. The metric that is most surprising to teams is faithfulness: LLMs routinely add information not present in the retrieved context, especially when the retrieved passages are ambiguous or incomplete. Fixing faithfulness usually requires tightening the system prompt ('answer ONLY from the provided context, say you do not know otherwise') and reducing chunk noise by retrieving fewer, higher-quality passages.",
+  prompt:"How do I diagnose and fix low faithfulness scores in my RAG system when the LLM keeps adding information not present in retrieved context?"
+}
+
+};
+
+let cur='embeddings';
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  cur=key;
+  if(!silent){document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+  const c=C[key];
+  const tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  document.getElementById('content').innerHTML=`
+    <div class="ctitle">${c.title}</div>
+    <div style="margin:6px 0 14px">${c.tags.map((t,i)=>`<span class="tag ${tm[t]}">${c.tn[i]}</span>`).join('')}</div>
+    <div class="ctag">${c.tagline}</div>
+    ${c.viz()}
+    <div class="twocol">
+      <div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>${c.code}</pre></div>
+      <div><div class="clabel" style="margin-bottom:8px">Architect insight</div><div class="insight">${c.insight}</div>
+      <button class="ask-btn" onclick="sendPrompt('${c.prompt}')">Ask Claude: ${c.prompt.slice(0,42)}... ↗</button></div>
+    </div>`;
+}
+show('embeddings',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

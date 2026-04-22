@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cost Optimisation | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Cost Optimisation</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive cost optimisation reference for AI architects covering model tiering, prompt compression, caching, batching, token budgets, self-hosting, and cost monitoring</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('tiering',this)">Model tiering</button>
+  <button class="nb" onclick="show('compression',this)">Prompt compression</button>
+  <button class="nb" onclick="show('caching',this)">Caching</button>
+  <button class="nb" onclick="show('batching',this)">Batching</button>
+  <button class="nb" onclick="show('tokens',this)">Token budgets</button>
+  <button class="nb" onclick="show('selfhost',this)">Self-hosting</button>
+  <button class="nb" onclick="show('monitoring',this)">Cost monitoring</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+var SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axisX(x0,x1,tks,h,fmt){
+  h=h||SH;var b=h-SP;
+  var s='<line x1="'+SP+'" y1="'+b+'" x2="'+(SW-SP)+'" y2="'+b+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  tks.forEach(function(t){
+    var px=lx(t,x0,x1).toFixed(1);
+    s+='<text x="'+px+'" y="'+(b+13)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">'+(fmt?fmt(t):t)+'</text>';
+    s+='<line x1="'+px+'" y1="'+b+'" x2="'+px+'" y2="'+(b+4)+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  });
+  return s;
+}
+function ls(a,b,n){return Array.from({length:n||200},function(_,i){return a+(b-a)*i/((n||200)-1);});}
+function makePath(xs,ys,x0,x1,yMin,yMax,h){
+  h=h||SH;
+  return 'M'+xs.map(function(x,i){return lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMin,yMax,h).toFixed(1);}).join('L');
+}
+function rng(seed,n){
+  var s=seed;
+  return Array.from({length:n},function(){s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;});
+}
+function fmtN(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'K':n.toFixed(0);}
+function card(label,val,sub,col){
+  return '<div class="mcard"><div class="mcard-label">'+label+'</div><div class="mcard-val"'+(col?' style="color:'+col+'"':'')+'>'+val+'</div><div class="mcard-sub">'+sub+'</div></div>';
+}
+
+var C={
+
+tiering:{
+  title:'Model tiering -- routing requests to the cheapest capable model',
+  tagline:'The single highest-ROI cost optimisation is model tiering: classifying each request by required capability and routing it to the cheapest model that can handle it. A support ticket classification task costs 50x less on Haiku than Opus. An advanced reasoning task genuinely needs Opus. Mixing them uniformly is wasteful. The discipline is measuring quality degradation per task type per model tier, then routing based on that data rather than intuition.',
+  tags:['amber','purple','teal'],tn:['cost','routing','architecture'],
+  viz:function(){
+    var H=SH+20;
+    var haikuPct=parseInt(document.getElementById('tr-h')?document.getElementById('tr-h').value:60);
+    var sonnetPct=parseInt(document.getElementById('tr-s')?document.getElementById('tr-s').value:30);
+    var opusPct=100-haikuPct-sonnetPct;
+    var monthlyReqs=parseInt(document.getElementById('tr-r')?document.getElementById('tr-r').value:1000000);
+    var avgTok=600;
+    var prices={haiku:{in:0.00000025,out:0.00000125},sonnet:{in:0.000003,out:0.000015},opus:{in:0.000015,out:0.000075}};
+    var costAll=function(tier){return monthlyReqs*(avgTok*0.4*prices[tier].in+avgTok*0.6*prices[tier].out);};
+    var tieredCost=(monthlyReqs*haikuPct/100)*(avgTok*0.4*prices.haiku.in+avgTok*0.6*prices.haiku.out)+
+                   (monthlyReqs*sonnetPct/100)*(avgTok*0.4*prices.sonnet.in+avgTok*0.6*prices.sonnet.out)+
+                   (monthlyReqs*opusPct/100)*(avgTok*0.4*prices.opus.in+avgTok*0.6*prices.opus.out);
+    var opusCost=costAll('opus');
+    var tiers=[
+      {name:'Haiku',pct:haikuPct,col:'#1D9E75',desc:'classification, routing, simple Q&A'},
+      {name:'Sonnet',pct:sonnetPct,col:'#7F77DD',desc:'summarisation, extraction, RAG'},
+      {name:'Opus',pct:opusPct,col:'#EF9F27',desc:'complex reasoning, code, analysis'},
+    ];
+    var totalW=SW-2*SP;
+    var curX=SP;
+    var y=28;var barH=38;
+    return '<div class="sr"><span style="width:80px">Haiku %</span><input type="range" id="tr-h" min="0" max="80" step="5" value="'+haikuPct+'" oninput="refresh(\'tiering\')"><span class="sv">'+haikuPct+'%</span></div>'+
+    '<div class="sr"><span style="width:80px">Sonnet %</span><input type="range" id="tr-s" min="0" max="80" step="5" value="'+Math.min(sonnetPct,100-haikuPct)+'" oninput="refresh(\'tiering\')"><span class="sv">'+Math.min(sonnetPct,100-haikuPct)+'%</span></div>'+
+    '<div class="sr"><span style="width:80px">monthly requests</span><input type="range" id="tr-r" min="10000" max="10000000" step="10000" value="'+monthlyReqs+'" oninput="refresh(\'tiering\')"><span class="sv">'+fmtN(monthlyReqs)+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+(H)+'">'+
+    tiers.map(function(t){
+      var w=Math.max(4,totalW*(t.pct/100));
+      var seg='<rect x="'+curX.toFixed(1)+'" y="'+y+'" width="'+w.toFixed(1)+'" height="'+barH+'" fill="'+t.col+'" opacity="0.75"/>'+
+      (w>60?'<text x="'+(curX+w/2).toFixed(1)+'" y="'+(y+barH/2+4)+'" text-anchor="middle" font-size="10" fill="#fff" font-weight="500">'+t.name+' '+t.pct+'%</text>':'');
+      curX+=w;
+      return seg;
+    }).join('')+
+    tiers.map(function(t,i){
+      var xPos=SP+totalW*(tiers.slice(0,i).reduce(function(a,b){return a+b.pct;},0)/100+t.pct/200);
+      return '<text x="'+xPos.toFixed(1)+'" y="'+(y+barH+16)+'" text-anchor="middle" font-size="9" fill="'+t.col+'">'+t.desc+'</text>';
+    }).join('')+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="10" fill="var(--color-text-tertiary)">tiered: $'+tieredCost.toFixed(0)+'/mo | all-Opus: $'+opusCost.toFixed(0)+'/mo | saving: '+(((opusCost-tieredCost)/opusCost)*100).toFixed(0)+'%</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('tiered monthly cost','$'+tieredCost.toFixed(0),fmtN(monthlyReqs)+' requests, mixed tiers','')+''+
+    card('all-Opus cost','$'+opusCost.toFixed(0),'same volume, premium model only','')+''+
+    card('monthly saving','$'+(opusCost-tieredCost).toFixed(0),(((opusCost-tieredCost)/opusCost)*100).toFixed(0)+'% reduction via tiering','var(--color-text-success)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> anthropic <span class="kw">import</span> Anthropic\n\nclient = Anthropic()\n\n<span class="cm"># Classify request complexity before choosing model</span>\n<span class="kw">def</span> classify_complexity(request: str) -> str:\n    <span class="cm"># Use Haiku to classify -- cheap meta-call</span>\n    resp = client.messages.create(\n        model=<span class="st">"claude-haiku-4-5-20251001"</span>, max_tokens=<span class="st">10</span>,\n        system=<span class="st">"Reply with one word: simple, moderate, or complex"</span>,\n        messages=[{<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:request[:500]}]\n    )\n    <span class="kw">return</span> resp.content[<span class="st">0</span>].text.strip().lower()\n\nMODEL_MAP = {\n    <span class="st">"simple"</span>:   <span class="st">"claude-haiku-4-5-20251001"</span>,\n    <span class="st">"moderate"</span>: <span class="st">"claude-sonnet-4-5"</span>,\n    <span class="st">"complex"</span>:  <span class="st">"claude-opus-4-5"</span>,\n}\n\n<span class="kw">def</span> routed_call(request: str, **kwargs) -> str:\n    tier = classify_complexity(request)\n    model = MODEL_MAP[tier]\n    resp = client.messages.create(\n        model=model, max_tokens=<span class="st">1024</span>,\n        messages=[{<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:request}],\n        **kwargs\n    )\n    <span class="kw">return</span> resp.content[<span class="st">0</span>].text',
+  insight:'The tiering mistake teams make most often is routing based on task category rather than measured quality degradation. Assuming that all summarisation tasks can use Haiku while all code tasks need Opus ignores the variance within categories -- short document summarisation is trivially handled by Haiku, but summarising a 50-page technical specification may genuinely need Sonnet. The right workflow: run all request types through all model tiers on a representative sample, measure quality per tier per request type, and set the routing threshold at the cheapest tier that stays within 3 points of Opus quality for that type. This data-driven routing typically achieves 60-80% cost reduction with under 2% quality degradation at the aggregate level.',
+  prompt:'How do I build a data-driven model routing system that measures quality degradation per task type and sets routing thresholds based on measured data rather than assumptions?'
+},
+
+compression:{
+  title:'Prompt compression -- reducing tokens without losing signal',
+  tagline:'Input tokens cost money on every request. A 2000-token system prompt charged on 1M monthly requests costs the same as 500M extra tokens per month. Prompt compression removes redundancy, consolidates examples, and strips whitespace without degrading model performance. The techniques are: removing filler language, using structured formats over prose, replacing verbose examples with compact ones, and caching the static prefix to avoid re-charging it per request.',
+  tags:['teal','purple','amber'],tn:['tokens','compression','cost'],
+  viz:function(){
+    var H=SH+10;
+    var origTokens=parseInt(document.getElementById('pc-ot')?document.getElementById('pc-ot').value:2000);
+    var compRatio=parseFloat(document.getElementById('pc-cr')?document.getElementById('pc-cr').value:0.45);
+    var monthlyReqs=parseInt(document.getElementById('pc-r')?document.getElementById('pc-r').value:500000);
+    var pricePerTok=0.000003;
+    var compTokens=Math.round(origTokens*(1-compRatio));
+    var origCost=origTokens*monthlyReqs*pricePerTok;
+    var compCost=compTokens*monthlyReqs*pricePerTok;
+    var nVals=ls(0,1,50);
+    var pathOrig=makePath(nVals,nVals.map(function(){return origCost;}),0,1,0,origCost*1.2,H);
+    var pathComp=makePath(nVals,nVals.map(function(r){return origTokens*(1-r)*monthlyReqs*pricePerTok;}),0,1,0,origCost*1.2,H);
+    var curX=lx(compRatio,0,1).toFixed(1);
+    var curY=ly(compCost,0,origCost*1.2,H).toFixed(1);
+    var techniques=[
+      {name:'remove filler',reduction:0.10,risk:'low'},
+      {name:'structured format',reduction:0.15,risk:'low'},
+      {name:'compact examples',reduction:0.20,risk:'medium'},
+      {name:'aggressive trimming',reduction:0.35,risk:'high'},
+    ];
+    return '<div class="sr"><span style="width:88px">original tokens</span><input type="range" id="pc-ot" min="100" max="10000" step="100" value="'+origTokens+'" oninput="refresh(\'compression\')"><span class="sv">'+origTokens+' tok</span></div>'+
+    '<div class="sr"><span style="width:88px">compression ratio</span><input type="range" id="pc-cr" min="0.05" max="0.70" step="0.05" value="'+compRatio+'" oninput="refresh(\'compression\')"><span class="sv">'+(compRatio*100).toFixed(0)+'% smaller</span></div>'+
+    '<div class="sr"><span style="width:88px">monthly requests</span><input type="range" id="pc-r" min="10000" max="5000000" step="10000" value="'+monthlyReqs+'" oninput="refresh(\'compression\')"><span class="sv">'+fmtN(monthlyReqs)+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(0,1,[0,0.2,0.4,0.6,0.8,1.0],H,function(v){return (v*100).toFixed(0)+'%';})+
+    '<path d="'+pathOrig+'" fill="none" stroke="#E24B4A" stroke-width="1.5" stroke-dasharray="5 3"/>'+
+    '<path d="'+pathComp+'" fill="none" stroke="#7F77DD" stroke-width="2"/>'+
+    '<circle cx="'+curX+'" cy="'+curY+'" r="5" fill="#7F77DD"/>'+
+    '<line x1="'+curX+'" y1="'+SP+'" x2="'+curX+'" y2="'+(H-SP)+'" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="3 2"/>'+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="#E24B4A">original: $'+origCost.toFixed(0)+'/mo</text>'+
+    '<text x="'+(SW-SP)+'" y="32" text-anchor="end" font-size="11" fill="#7F77DD">at '+(compRatio*100).toFixed(0)+'% compression: $'+compCost.toFixed(0)+'/mo</text>'+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="10" fill="var(--color-text-tertiary)">x-axis: compression ratio | y-axis: monthly input token cost</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('compressed tokens',compTokens+' tok',origTokens+' tok original, '+(compRatio*100).toFixed(0)+'% smaller','')+''+
+    card('monthly saving','$'+(origCost-compCost).toFixed(0),'at '+fmtN(monthlyReqs)+' requests/month','var(--color-text-success)')+''+
+    card('annual saving','$'+((origCost-compCost)*12).toFixed(0),'projected annual reduction','var(--color-text-success)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> re\n\n<span class="cm"># Step 1: measure token count before and after each technique</span>\n<span class="kw">import</span> anthropic\nclient = anthropic.Anthropic()\n\n<span class="kw">def</span> count_tokens(text: str) -> int:\n    result = client.messages.count_tokens(\n        model=<span class="st">"claude-haiku-4-5-20251001"</span>,\n        messages=[{<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:text}]\n    )\n    <span class="kw">return</span> result.input_tokens\n\n<span class="cm"># Step 2: apply compression techniques, measure quality impact</span>\n<span class="kw">def</span> compress_prompt(prompt: str) -> str:\n    <span class="cm"># Remove redundant whitespace</span>\n    prompt = re.sub(<span class="st">r"\\n{3,}"</span>, <span class="st">"\\n\\n"</span>, prompt)\n    prompt = re.sub(<span class="st">r"  +"</span>, <span class="st">" "</span>, prompt)\n\n    <span class="cm"># Remove filler phrases that add no instruction value</span>\n    fillers = [\n        <span class="st">"Please note that "</span>, <span class="st">"It is important to "</span>,\n        <span class="st">"Make sure to always "</span>, <span class="st">"You should always remember to "</span>,\n    ]\n    <span class="kw">for</span> f <span class="kw">in</span> fillers:\n        prompt = prompt.replace(f, <span class="st">""</span>)\n\n    <span class="kw">return</span> prompt.strip()\n\n<span class="cm"># Step 3: validate quality before deploying compressed prompt</span>\n<span class="kw">def</span> validate_compression(orig: str, compressed: str, golden_set: list) -> bool:\n    orig_scores    = [eval_prompt(orig, ex) <span class="kw">for</span> ex <span class="kw">in</span> golden_set]\n    compressed_scores = [eval_prompt(compressed, ex) <span class="kw">for</span> ex <span class="kw">in</span> golden_set]\n    gap = sum(orig_scores)/len(orig_scores) - sum(compressed_scores)/len(compressed_scores)\n    <span class="kw">return</span> gap < <span class="st">0.02</span>  <span class="cm"># accept if quality degrades less than 2pp</span>',
+  insight:'Prompt compression has a quality cliff that is invisible without measurement. Removing 20% of tokens from a well-written system prompt typically causes zero quality degradation -- that content was genuinely redundant. Removing 40-50% often crosses a threshold where critical instructions get removed, and quality drops sharply. The cliff varies by prompt and task, so the only safe workflow is: apply compression incrementally, measure quality after each step on your golden set, and stop when quality drops more than 2 percentage points. The techniques with the lowest quality risk are whitespace normalisation (free), removing filler phrases (near-free), and switching from prose instructions to structured lists (often improves quality while reducing tokens).',
+  prompt:'How do I systematically measure the quality impact of prompt compression at different compression ratios to find the optimal compression level for my use case?'
+},
+
+caching:{
+  title:'Caching -- paying for tokens once instead of every request',
+  tagline:'Many production AI systems send the same large context on every request: a system prompt, a document being analysed, a knowledge base excerpt, or conversation history. Without caching, you pay full input token price for that context on every call. Prompt caching (available on Claude and OpenAI) charges reduced rates for cached prefixes. Semantic caching stores full responses and returns them for semantically similar queries without a model call. Together they can reduce costs by 60-90% for systems with high prompt overlap.',
+  tags:['blue','purple','teal'],tn:['caching','cost','inference'],
+  viz:function(){
+    var H=SH+20;
+    var staticPct=parseFloat(document.getElementById('ca-sp')?document.getElementById('ca-sp').value:0.70);
+    var cacheHitRate=parseFloat(document.getElementById('ca-hr')?document.getElementById('ca-hr').value:0.80);
+    var monthlyReqs=parseInt(document.getElementById('ca-r')?document.getElementById('ca-r').value:200000);
+    var avgTok=2000;
+    var priceIn=0.000003;var priceInCached=0.0000003;
+    var noCacheCost=avgTok*monthlyReqs*priceIn;
+    var promptCacheCost=monthlyReqs*(avgTok*staticPct*priceInCached+avgTok*(1-staticPct)*priceIn);
+    var semanticCacheCost=promptCacheCost*(1-cacheHitRate);
+    var days=ls(1,30,30);
+    var seed=42;var rv=rng(seed,30);
+    var pathNone=makePath(days,days.map(function(d){return d*noCacheCost/30;}),1,30,0,noCacheCost*1.1,H);
+    var pathPrompt=makePath(days,days.map(function(d){return d*promptCacheCost/30;}),1,30,0,noCacheCost*1.1,H);
+    var pathSemantic=makePath(days,days.map(function(d){return d*semanticCacheCost/30;}),1,30,0,noCacheCost*1.1,H);
+    return '<div class="sr"><span style="width:88px">static prefix %</span><input type="range" id="ca-sp" min="0.1" max="0.95" step="0.05" value="'+staticPct+'" oninput="refresh(\'caching\')"><span class="sv">'+(staticPct*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:88px">semantic hit rate</span><input type="range" id="ca-hr" min="0.1" max="0.95" step="0.05" value="'+cacheHitRate+'" oninput="refresh(\'caching\')"><span class="sv">'+(cacheHitRate*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:88px">monthly requests</span><input type="range" id="ca-r" min="10000" max="2000000" step="10000" value="'+monthlyReqs+'" oninput="refresh(\'caching\')"><span class="sv">'+fmtN(monthlyReqs)+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(1,30,[1,7,14,21,30],H,function(v){return 'd'+v;})+
+    '<path d="'+pathNone+'" fill="none" stroke="#E24B4A" stroke-width="2"/>'+
+    '<path d="'+pathPrompt+'" fill="none" stroke="#7F77DD" stroke-width="2"/>'+
+    '<path d="'+pathSemantic+'" fill="none" stroke="#1D9E75" stroke-width="2"/>'+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="10" fill="#E24B4A">no cache: $'+noCacheCost.toFixed(0)+'/mo</text>'+
+    '<text x="'+(SW-SP)+'" y="30" text-anchor="end" font-size="10" fill="#7F77DD">prompt cache: $'+promptCacheCost.toFixed(0)+'/mo</text>'+
+    '<text x="'+(SW-SP)+'" y="42" text-anchor="end" font-size="10" fill="#1D9E75">+semantic cache: $'+semanticCacheCost.toFixed(0)+'/mo</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('prompt cache saving','$'+(noCacheCost-promptCacheCost).toFixed(0),(((noCacheCost-promptCacheCost)/noCacheCost)*100).toFixed(0)+'% reduction','var(--color-text-success)')+''+
+    card('semantic cache saving','$'+(noCacheCost-semanticCacheCost).toFixed(0),(((noCacheCost-semanticCacheCost)/noCacheCost)*100).toFixed(0)+'% total reduction','var(--color-text-success)')+''+
+    card('semantic hit rate',(cacheHitRate*100).toFixed(0)+'%','of requests served from semantic cache','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> anthropic, hashlib\n<span class="kw">from</span> redis <span class="kw">import</span> Redis\n\nclient = anthropic.Anthropic()\nredis  = Redis()\n\n<span class="cm"># Prompt caching: mark static prefix with cache_control</span>\n<span class="kw">def</span> call_with_prompt_cache(system: str, user_message: str) -> str:\n    resp = client.messages.create(\n        model=<span class="st">"claude-sonnet-4-5"</span>, max_tokens=<span class="st">1024</span>,\n        system=[{\n            <span class="st">"type"</span>: <span class="st">"text"</span>, <span class="st">"text"</span>: system,\n            <span class="st">"cache_control"</span>: {<span class="st">"type"</span>: <span class="st">"ephemeral"</span>}  <span class="cm"># cache this prefix</span>\n        }],\n        messages=[{<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:user_message}]\n    )\n    <span class="kw">return</span> resp.content[<span class="st">0</span>].text\n\n<span class="cm"># Semantic caching: store responses, return on similar queries</span>\n<span class="kw">def</span> semantic_cached_call(query: str, embed_fn, threshold=<span class="st">0.95</span>) -> str:\n    q_emb = embed_fn(query)\n    cached = find_similar_in_cache(q_emb, threshold)  <span class="cm"># vector search</span>\n    <span class="kw">if</span> cached:\n        <span class="kw">return</span> cached[<span class="st">"response"</span>]           <span class="cm"># cache hit: zero LLM cost</span>\n    response = call_with_prompt_cache(SYSTEM, query)\n    store_in_cache(q_emb, query, response)            <span class="cm"># cache for future</span>\n    <span class="kw">return</span> response',
+  insight:'Prompt caching ROI depends almost entirely on the static-to-dynamic ratio of your prompts. If 80% of your tokens are static context (system prompt, documents, few-shot examples) and 20% are dynamic (the user query), prompt caching reduces your input token cost by roughly 72% -- the cached 80% charges at 10% of the normal rate. If your prompts are 20% static and 80% dynamic, prompt caching saves almost nothing. Audit your average prompt composition before implementing caching. Semantic caching has different economics: it is most valuable for use cases with high query repetition -- FAQ bots, common search queries, repeated document analysis. A cache hit rate below 20% rarely justifies the infrastructure complexity.',
+  prompt:'How do I measure the static-to-dynamic ratio of my prompts and implement prompt caching with cache warming to maximise hit rates from the first request?'
+},
+
+batching:{
+  title:'Batching -- amortising fixed costs across multiple requests',
+  tagline:'Batch API endpoints process requests offline at 50% of real-time pricing. For workloads that do not need immediate responses -- document processing, overnight report generation, dataset annotation, eval runs -- batch processing cuts inference cost in half with no quality tradeoff. The constraint is latency: batch jobs complete within 24 hours but not in real time. Mixing batch and real-time processing based on latency requirements is one of the most straightforward cost reductions available.',
+  tags:['purple','teal','amber'],tn:['batching','cost','throughput'],
+  viz:function(){
+    var H=SH+20;
+    var batchPct=parseFloat(document.getElementById('bt-bp')?document.getElementById('bt-bp').value:0.40);
+    var monthlyReqs=parseInt(document.getElementById('bt-r')?document.getElementById('bt-r').value:500000);
+    var avgCostPerReq=0.01;
+    var realtimeCost=monthlyReqs*avgCostPerReq;
+    var batchedCost=monthlyReqs*((1-batchPct)*avgCostPerReq+batchPct*avgCostPerReq*0.5);
+    var workloads=[
+      {name:'user-facing chat',latency:'real-time',batchable:false,pct:25,col:'#E24B4A'},
+      {name:'RAG queries',latency:'<2s',batchable:false,pct:20,col:'#EF9F27'},
+      {name:'document analysis',latency:'minutes ok',batchable:true,pct:20,col:'#1D9E75'},
+      {name:'eval runs',latency:'hours ok',batchable:true,pct:15,col:'#7F77DD'},
+      {name:'report generation',latency:'overnight ok',batchable:true,pct:12,col:'#378ADD'},
+      {name:'data annotation',latency:'async ok',batchable:true,pct:8,col:'#885FA5'},
+    ];
+    var barH=18,gap=6,startY=12;
+    var bw=SW-2*SP-180;
+    return '<div class="sr"><span style="width:88px">batch-eligible %</span><input type="range" id="bt-bp" min="0.0" max="0.80" step="0.05" value="'+batchPct+'" oninput="refresh(\'batching\')"><span class="sv">'+(batchPct*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:88px">monthly requests</span><input type="range" id="bt-r" min="10000" max="5000000" step="10000" value="'+monthlyReqs+'" oninput="refresh(\'batching\')"><span class="sv">'+fmtN(monthlyReqs)+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    workloads.map(function(w,i){
+      var y=startY+i*(barH+gap);
+      var fw=(bw*(w.pct/100)*4).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+13)+'" font-size="10" fill="'+(w.batchable?w.col:'var(--color-text-tertiary)')+'" font-weight="'+(w.batchable?500:400)+'">'+(w.batchable?'batch ':'rt    ')+w.name+'</text>'+
+      '<text x="'+(SP+180)+'" y="'+(y+13)+'" font-size="9" fill="'+(w.batchable?w.col:'var(--color-text-tertiary)')+'">'+w.latency+'</text>'+
+      '<rect x="'+(SP+310)+'" y="'+y+'" width="'+(bw-130)+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+310)+'" y="'+y+'" width="'+Math.min(parseFloat(fw),(bw-130))+'" height="'+barH+'" rx="3" fill="'+w.col+'" opacity="'+(w.batchable?0.75:0.3)+'"/>'+
+      '<text x="'+(SP+314+Math.min(parseFloat(fw),(bw-130)))+'" y="'+(y+13)+'" font-size="8" fill="'+w.col+'">'+w.pct+'%</text>';
+    }).join('')+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="10" fill="var(--color-text-tertiary)">realtime: $'+realtimeCost.toFixed(0)+'/mo | with batching: $'+batchedCost.toFixed(0)+'/mo | saving: $'+(realtimeCost-batchedCost).toFixed(0)+'</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('batch-eligible',(batchPct*100).toFixed(0)+'% of requests','workloads tolerating 24h latency','')+''+
+    card('monthly saving','$'+(realtimeCost-batchedCost).toFixed(0),'50% discount on batched requests','var(--color-text-success)')+''+
+    card('implementation effort','low','submit to Batch API, poll for results','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> anthropic, json, time\n\nclient = anthropic.Anthropic()\n\n<span class="cm"># Submit batch job -- 50% cheaper, completes within 24 hours</span>\n<span class="kw">def</span> submit_batch(requests: list[dict]) -> str:\n    batch_requests = [\n        {\n            <span class="st">"custom_id"</span>: req[<span class="st">"id"</span>],\n            <span class="st">"params"</span>: {\n                <span class="st">"model"</span>: <span class="st">"claude-sonnet-4-5"</span>,\n                <span class="st">"max_tokens"</span>: <span class="st">1024</span>,\n                <span class="st">"messages"</span>: [{<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:req[<span class="st">"content"</span>]}],\n            }\n        }\n        <span class="kw">for</span> req <span class="kw">in</span> requests\n    ]\n    batch = client.messages.batches.create(requests=batch_requests)\n    <span class="kw">return</span> batch.id\n\n<span class="cm"># Poll until complete, then retrieve results</span>\n<span class="kw">def</span> wait_for_batch(batch_id: str) -> list:\n    <span class="kw">while</span> <span class="st">True</span>:\n        batch = client.messages.batches.retrieve(batch_id)\n        <span class="kw">if</span> batch.processing_status == <span class="st">"ended"</span>:\n            <span class="kw">break</span>\n        time.sleep(<span class="st">60</span>)  <span class="cm"># poll every minute</span>\n    results = []\n    <span class="kw">for</span> result <span class="kw">in</span> client.messages.batches.results(batch_id):\n        results.append({<span class="st">"id"</span>:result.custom_id,<span class="st">"text"</span>:result.result.message.content[<span class="st">0</span>].text})\n    <span class="kw">return</span> results',
+  insight:'The batch API is one of the most underutilised cost reduction tools available. Teams run eval suites, document processing pipelines, and data annotation jobs in real-time mode because they were built that way originally and nobody questioned it. A 1000-case eval run that costs $15 in real-time costs $7.50 via the batch API -- and for a team running evals multiple times per day, the annual saving is substantial. The only genuine constraint is latency: batch jobs complete within 24 hours. If your eval pipeline can run overnight and you check results in the morning, there is no quality tradeoff at all. Audit every automated AI workload for latency requirements -- anything tolerating more than a few minutes of delay should be evaluated for batch migration.',
+  prompt:'How do I identify which of my existing AI workloads can be migrated to the Batch API with zero quality impact, and how do I build the polling infrastructure to retrieve results reliably?'
+},
+
+tokens:{
+  title:'Token budgets -- controlling output length and verbosity',
+  tagline:'Output tokens cost 3-5x more per token than input tokens on most models. Verbose responses waste money on every call. Two controls exist: max_tokens caps the absolute ceiling, and explicit length instructions in the prompt guide the model toward appropriate brevity. The discipline is setting max_tokens to 2x the expected output length (not an arbitrary large number) and validating that the model is not padding responses with unnecessary content. Token budgets should be set per endpoint, not globally.',
+  tags:['coral','amber','purple'],tn:['tokens','output length','cost'],
+  viz:function(){
+    var H=SH+10;
+    var maxTok=parseInt(document.getElementById('tk-mt')?document.getElementById('tk-mt').value:1024);
+    var avgOutput=parseInt(document.getElementById('tk-ao')?document.getElementById('tk-ao').value:280);
+    var monthlyReqs=parseInt(document.getElementById('tk-r')?document.getElementById('tk-r').value:300000);
+    var priceOut=0.000015;
+    var wastedTok=Math.max(0,maxTok-avgOutput);
+    var wasteRate=wastedTok/maxTok;
+    var actualCost=avgOutput*monthlyReqs*priceOut;
+    var seed=42;var rv=rng(seed,60);
+    var outputDist=rv.map(function(v){return Math.floor(50+v*v*avgOutput*2.5);});
+    var bins=20;var mn=0;var mx=maxTok*1.1;var bw2=(mx-mn)/bins;
+    var counts=Array(bins).fill(0);
+    outputDist.forEach(function(v){var b=Math.min(bins-1,Math.floor(v/bw2));counts[b]++;});
+    var maxC=Math.max.apply(null,counts)*1.1;
+    var barW=(SW-2*SP)/bins-1;
+    return '<div class="sr"><span style="width:80px">max_tokens</span><input type="range" id="tk-mt" min="64" max="4096" step="64" value="'+maxTok+'" oninput="refresh(\'tokens\')"><span class="sv">'+maxTok+'</span></div>'+
+    '<div class="sr"><span style="width:80px">avg actual output</span><input type="range" id="tk-ao" min="20" max="2000" step="20" value="'+avgOutput+'" oninput="refresh(\'tokens\')"><span class="sv">'+avgOutput+' tok</span></div>'+
+    '<div class="sr"><span style="width:80px">monthly requests</span><input type="range" id="tk-r" min="10000" max="5000000" step="10000" value="'+monthlyReqs+'" oninput="refresh(\'tokens\')"><span class="sv">'+fmtN(monthlyReqs)+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(0,maxTok*1.1,[0,Math.floor(maxTok/4),Math.floor(maxTok/2),Math.floor(3*maxTok/4),maxTok],H)+
+    counts.map(function(c,i){
+      var x=SP+i*(barW+1);
+      var bh=(H-SP-20)*(c/maxC);
+      return '<rect x="'+x+'" y="'+(H-SP-20-bh)+'" width="'+barW+'" height="'+bh+'" rx="1" fill="#7F77DD" opacity="0.7"/>';
+    }).join('')+
+    '<line x1="'+lx(avgOutput,0,maxTok*1.1).toFixed(1)+'" y1="'+SP+'" x2="'+lx(avgOutput,0,maxTok*1.1).toFixed(1)+'" y2="'+(H-SP)+'" stroke="#1D9E75" stroke-width="1.5" stroke-dasharray="3 2"/>'+
+    '<text x="'+(lx(avgOutput,0,maxTok*1.1)+4).toFixed(1)+'" y="'+(SP+12)+'" font-size="9" fill="#1D9E75">avg output '+avgOutput+' tok</text>'+
+    '<line x1="'+lx(maxTok,0,maxTok*1.1).toFixed(1)+'" y1="'+SP+'" x2="'+lx(maxTok,0,maxTok*1.1).toFixed(1)+'" y2="'+(H-SP)+'" stroke="#E24B4A" stroke-width="1.5" stroke-dasharray="3 2"/>'+
+    '<text x="'+(lx(maxTok,0,maxTok*1.1)-4).toFixed(1)+'" y="'+(SP+12)+'" text-anchor="end" font-size="9" fill="#E24B4A">max '+maxTok+' tok</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('output waste budget',(wasteRate*100).toFixed(0)+'% headroom','max_tokens set '+(maxTok-avgOutput)+' above actual avg',maxTok>avgOutput*3?'var(--color-text-warning)':'var(--color-text-success)')+''+
+    card('monthly output cost','$'+actualCost.toFixed(0),'at '+avgOutput+' avg output tokens','')+''+
+    card('recommended max_tokens',Math.round(avgOutput*2)+' tok','2x avg output -- covers p95 without waste','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> anthropic <span class="kw">import</span> Anthropic\n\nclient = Anthropic()\n\n<span class="cm"># Set max_tokens per endpoint, not globally</span>\n<span class="cm"># Measure actual p95 output length before setting</span>\nENDPOINT_LIMITS = {\n    <span class="st">"ticket_classification"</span>: <span class="st">50</span>,    <span class="cm"># one word answer</span>\n    <span class="st">"short_summary"</span>:        <span class="st">200</span>,   <span class="cm"># 2-3 sentences</span>\n    <span class="st">"detailed_analysis"</span>:    <span class="st">1024</span>,  <span class="cm"># structured report</span>\n    <span class="st">"code_generation"</span>:      <span class="st">2048</span>,  <span class="cm"># function or class</span>\n}\n\n<span class="cm"># Length guidance in prompt reduces output tokens</span>\nLENGTH_INSTRUCTIONS = {\n    <span class="st">"ticket_classification"</span>: <span class="st">"Reply with one word only: BILLING, TECHNICAL, or ACCOUNT."</span>,\n    <span class="st">"short_summary"</span>:        <span class="st">"Summarise in 2-3 sentences. No preamble."</span>,\n    <span class="st">"detailed_analysis"</span>:    <span class="st">"Write a structured analysis. Be concise -- cut any sentence that does not add new information."</span>,\n}\n\n<span class="cm"># Monitor actual output lengths -- alert if p95 approaches max_tokens</span>\n<span class="kw">def</span> check_token_utilisation(endpoint: str, samples: list[int]) -> dict:\n    <span class="kw">import</span> numpy <span class="kw">as</span> np\n    p95 = np.percentile(samples, <span class="st">95</span>)\n    limit = ENDPOINT_LIMITS[endpoint]\n    <span class="kw">return</span> {<span class="st">"p95"</span>:p95,<span class="st">"limit"</span>:limit,<span class="st">"utilisation"</span>:p95/limit,\n             <span class="st">"truncating"</span>:p95>limit*<span class="st">0.9</span>}',
+  insight:'Setting max_tokens to 4096 on every endpoint because it is a round number is a very common and expensive mistake. Output tokens cost 3-5x more than input tokens, and a model set to max_tokens=4096 will produce longer outputs than a model set to max_tokens=256 for tasks where the answer is genuinely short -- the model pads to fill the available space. The fix is a two-step measurement: first, run 100 representative requests and record actual output lengths; second, set max_tokens to 2x the p95 output length for that endpoint. This eliminates wasted budget on every request without any risk of truncation. The second lever is explicit brevity instructions in the prompt -- telling the model the desired length in sentences or words directly reduces output length by 20-40% on average.',
+  prompt:'How do I measure actual output length distributions per endpoint and implement per-endpoint max_tokens limits that eliminate waste without causing truncation?'
+},
+
+selfhost:{
+  title:'Self-hosting -- when to run models on your own hardware',
+  tagline:'Self-hosting open-source models (Llama, Mistral, Qwen) eliminates per-token API fees at the cost of GPU infrastructure, engineering overhead, and operational burden. The breakeven point depends on your request volume, model quality requirements, and team capacity. Below roughly 500K tokens per day, API pricing is almost always cheaper when total cost of ownership is included. Above 10M tokens per day, self-hosting often pays for itself within months. The middle range requires careful modelling.',
+  tags:['teal','blue','amber'],tn:['self-hosting','infrastructure','cost'],
+  viz:function(){
+    var H=SH+20;
+    var dailyTokensM=parseFloat(document.getElementById('sh-dt')?document.getElementById('sh-dt').value:5.0);
+    var gpuCostPerHr=parseFloat(document.getElementById('sh-gc')?document.getElementById('sh-gc').value:4.50);
+    var modelQualityNeeded=document.getElementById('sh-q')?document.getElementById('sh-q').value:'moderate';
+    var gpusNeeded={low:1,moderate:2,high:4,frontier:8}[modelQualityNeeded]||2;
+    var apiPricePerMTok=0.003;
+    var monthlyApiCost=dailyTokensM*30*apiPricePerMTok;
+    var monthlyGpuCost=gpusNeeded*gpuCostPerHr*24*30;
+    var engCostPerMonth=8000;
+    var totalSelfHostCost=monthlyGpuCost+engCostPerMonth;
+    var breakEvenMonths=totalSelfHostCost>monthlyApiCost?999:Math.ceil(totalSelfHostCost*6/(monthlyApiCost-totalSelfHostCost)+6);
+    var months=ls(0,24,25);
+    var pathApi=makePath(months,months.map(function(m){return monthlyApiCost*m;}),0,24,0,Math.max(monthlyApiCost*24,totalSelfHostCost*24)*1.1,H);
+    var pathSelf=makePath(months,months.map(function(m){return totalSelfHostCost*m+(gpusNeeded*gpuCostPerHr*24*2);}),0,24,0,Math.max(monthlyApiCost*24,totalSelfHostCost*24)*1.1,H);
+    var crossMonth=monthlyApiCost>totalSelfHostCost?Math.ceil((gpusNeeded*gpuCostPerHr*24*2)/(monthlyApiCost-totalSelfHostCost)):999;
+    return '<div class="sr"><span style="width:88px">daily tokens (M)</span><input type="range" id="sh-dt" min="0.1" max="50" step="0.5" value="'+dailyTokensM+'" oninput="refresh(\'selfhost\')"><span class="sv">'+dailyTokensM+'M/day</span></div>'+
+    '<div class="sr"><span style="width:88px">GPU $/hr</span><input type="range" id="sh-gc" min="0.5" max="15" step="0.5" value="'+gpuCostPerHr+'" oninput="refresh(\'selfhost\')"><span class="sv">$'+gpuCostPerHr+'/hr</span></div>'+
+    '<div class="sr"><span style="width:88px">quality needed</span>'+
+    '<select id="sh-q" onchange="refresh(\'selfhost\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    '<option value="low"'+(modelQualityNeeded==='low'?' selected':'')+'>low (7B model, 1 GPU)</option>'+
+    '<option value="moderate"'+(modelQualityNeeded==='moderate'?' selected':'')+'>moderate (13B, 2 GPUs)</option>'+
+    '<option value="high"'+(modelQualityNeeded==='high'?' selected':'')+'>high (70B, 4 GPUs)</option>'+
+    '<option value="frontier"'+(modelQualityNeeded==='frontier'?' selected':'')+'>frontier (405B, 8 GPUs)</option>'+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(0,24,[0,6,12,18,24],H,function(v){return 'mo'+v;})+
+    '<path d="'+pathApi+'" fill="none" stroke="#E24B4A" stroke-width="2"/>'+
+    '<path d="'+pathSelf+'" fill="none" stroke="#7F77DD" stroke-width="2"/>'+
+    (crossMonth<=24?'<line x1="'+lx(crossMonth,0,24).toFixed(1)+'" y1="'+SP+'" x2="'+lx(crossMonth,0,24).toFixed(1)+'" y2="'+(H-SP)+'" stroke="#1D9E75" stroke-width="1.5" stroke-dasharray="3 2"/><text x="'+(lx(crossMonth,0,24)+4).toFixed(1)+'" y="'+(SP+12)+'" font-size="9" fill="#1D9E75">breakeven mo'+crossMonth+'</text>':'')+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="10" fill="#E24B4A">API cost: $'+monthlyApiCost.toFixed(0)+'/mo</text>'+
+    '<text x="'+(SW-SP)+'" y="30" text-anchor="end" font-size="10" fill="#7F77DD">self-host: $'+totalSelfHostCost.toFixed(0)+'/mo (+setup)</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('API monthly cost','$'+monthlyApiCost.toFixed(0),dailyTokensM+'M tok/day x $'+apiPricePerMTok+'/Mtok','')+''+
+    card('self-host monthly','$'+totalSelfHostCost.toFixed(0),gpusNeeded+' GPU(s) + $8K eng overhead','')+''+
+    card('breakeven',crossMonth<=24?'month '+crossMonth:monthlyApiCost<totalSelfHostCost?'never':'24+ months',crossMonth<=24?'self-hosting pays off':monthlyApiCost<totalSelfHostCost?'API is cheaper at this volume':'volume too low for self-hosting',crossMonth<=12?'var(--color-text-success)':crossMonth<=24?'var(--color-text-warning)':'var(--color-text-danger)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> vllm <span class="kw">import</span> LLM, SamplingParams\n\n<span class="cm"># Self-hosted serving with vLLM</span>\nllm = LLM(\n    model=<span class="st">"meta-llama/Llama-3.1-70B-Instruct"</span>,\n    tensor_parallel_size=<span class="st">4</span>,     <span class="cm"># 4x A100 80GB</span>\n    gpu_memory_utilization=<span class="st">0.90</span>, <span class="cm"># leave 10% for overhead</span>\n    max_model_len=<span class="st">8192</span>,\n)\n\n<span class="cm"># Calculate true cost per token including all overhead</span>\n<span class="kw">def</span> true_cost_per_token(\n    gpu_cost_per_hr: float,\n    n_gpus: int,\n    tokens_per_hr: int,\n    eng_overhead_monthly: float = <span class="st">8000</span>,\n) -> float:\n    gpu_monthly = gpu_cost_per_hr * n_gpus * <span class="st">24</span> * <span class="st">30</span>\n    total_monthly = gpu_monthly + eng_overhead_monthly\n    tokens_monthly = tokens_per_hr * <span class="st">24</span> * <span class="st">30</span>\n    <span class="kw">return</span> total_monthly / tokens_monthly\n\n<span class="cm"># Compare to API -- only self-host if genuine saving</span>\nself_cost = true_cost_per_token(<span class="st">4.50</span>, <span class="st">4</span>, <span class="st">500000</span>)\napi_cost  = <span class="st">0.000003</span>  <span class="cm"># Sonnet input price per token</span>\nprint(<span class="st">f"Self: ${self_cost:.6f}/tok | API: ${api_cost:.6f}/tok"</span>)',
+  insight:'The self-hosting cost calculation that teams most frequently get wrong is omitting engineering overhead. GPU cost is visible and easy to calculate; the 0.5-1 engineer required to maintain, monitor, update, and operate a self-hosted serving stack costs $8,000-15,000 per month in fully-loaded engineering time. At low volumes, this overhead makes self-hosting more expensive than API pricing even if the raw GPU cost would suggest otherwise. The correct calculation: add $8,000-12,000 per month in engineering overhead to your GPU cost before comparing to API pricing. For most teams at moderate volumes (under 5M tokens per day), the honest total cost of self-hosting exceeds the API cost when engineering time is included. Self-hosting is the right choice when volume is high, privacy requirements prevent API use, or latency requirements demand on-premise deployment.',
+  prompt:'How do I build a comprehensive total cost of ownership model for self-hosting vs API that includes engineering overhead, reliability costs, and the opportunity cost of engineering time?'
+},
+
+monitoring:{
+  title:'Cost monitoring -- tracking spend before it becomes a surprise',
+  tagline:'AI inference costs can spike 10x overnight if a prompt change increases token counts, a bug causes infinite retries, or traffic unexpectedly grows. Without real-time cost monitoring, teams discover cost problems on the monthly bill. Production cost monitoring tracks tokens per request, cost per endpoint, daily spend rate, and anomaly alerts. A cost spike is often the first signal of a production bug -- a request that should use 500 tokens suddenly consuming 5000 indicates something is wrong.',
+  tags:['green','blue','purple'],tn:['monitoring','cost','observability'],
+  viz:function(){
+    var H=SH+20;
+    var days=parseInt(document.getElementById('cm-d')?document.getElementById('cm-d').value:30);
+    var spikeDay=parseInt(document.getElementById('cm-s')?document.getElementById('cm-s').value:18);
+    var seed=33;
+    var rv=rng(seed,days*2);
+    var dailyCosts=Array.from({length:days},function(_,i){
+      var base=120+rv[i]*30;
+      var spike=i===spikeDay-1?base*4.5:i===spikeDay?base*2.5:i===spikeDay+1?base*1.4:0;
+      return base+spike;
+    });
+    var avgCost=dailyCosts.slice(0,spikeDay-2).reduce(function(a,b){return a+b;},0)/(spikeDay-2);
+    var alertThreshold=avgCost*2;
+    var xs=Array.from({length:days},function(_,i){return i+1;});
+    var pathCosts=makePath(xs,dailyCosts,1,days,0,Math.max.apply(null,dailyCosts)*1.2,H);
+    var alertDays=xs.filter(function(x){return dailyCosts[x-1]>alertThreshold;});
+    return '<div class="sr"><span style="width:72px">days</span><input type="range" id="cm-d" min="14" max="60" step="1" value="'+days+'" oninput="refresh(\'monitoring\')"><span class="sv">'+days+' days</span></div>'+
+    '<div class="sr"><span style="width:72px">spike day</span><input type="range" id="cm-s" min="5" max="'+(days-3)+'" step="1" value="'+Math.min(spikeDay,days-3)+'" oninput="refresh(\'monitoring\')"><span class="sv">day '+Math.min(spikeDay,days-3)+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(1,days,[1,Math.floor(days/4),Math.floor(days/2),Math.floor(3*days/4),days],H,function(v){return 'd'+v;})+
+    '<line x1="'+SP+'" y1="'+ly(alertThreshold,0,Math.max.apply(null,dailyCosts)*1.2,H).toFixed(1)+'" x2="'+(SW-SP)+'" y2="'+ly(alertThreshold,0,Math.max.apply(null,dailyCosts)*1.2,H).toFixed(1)+'" stroke="#E24B4A" stroke-width="0.5" stroke-dasharray="4 3"/>'+
+    '<text x="'+(SW-SP-2)+'" y="'+(ly(alertThreshold,0,Math.max.apply(null,dailyCosts)*1.2,H)-4).toFixed(1)+'" text-anchor="end" font-size="9" fill="#E24B4A">2x avg alert</text>'+
+    '<path d="'+pathCosts+'" fill="none" stroke="#7F77DD" stroke-width="2"/>'+
+    alertDays.map(function(d){return '<circle cx="'+lx(d,1,days).toFixed(1)+'" cy="'+ly(dailyCosts[d-1],0,Math.max.apply(null,dailyCosts)*1.2,H).toFixed(1)+'" r="4" fill="#E24B4A"/>';}).join('')+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="#7F77DD">daily spend | baseline ~$'+avgCost.toFixed(0)+'/day</text>'+
+    '<text x="'+(SW-SP)+'" y="32" text-anchor="end" font-size="11" fill="#E24B4A">'+alertDays.length+' alert day(s) | spike on day '+Math.min(spikeDay,days-3)+'</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('baseline daily cost','$'+avgCost.toFixed(0),'rolling 7-day average','')+''+
+    card('spike detected','day '+Math.min(spikeDay,days-3),'4.5x baseline -- alert fired within hours','var(--color-text-danger)')+''+
+    card('monthly projection','$'+(avgCost*30).toFixed(0),'extrapolated from recent baseline','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> mlflow\n<span class="kw">from</span> anthropic <span class="kw">import</span> Anthropic\n\nclient = Anthropic()\n\n<span class="cm"># Wrap every API call to track cost metrics</span>\n<span class="kw">def</span> tracked_call(system: str, user: str, endpoint: str) -> str:\n    resp = client.messages.create(\n        model=<span class="st">"claude-sonnet-4-5"</span>, max_tokens=<span class="st">1024</span>,\n        system=system,\n        messages=[{<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:user}]\n    )\n    usage = resp.usage\n    cost = usage.input_tokens*<span class="st">0.000003</span> + usage.output_tokens*<span class="st">0.000015</span>\n\n    <span class="cm"># Log to MLflow for dashboarding and alerting</span>\n    <span class="kw">with</span> mlflow.start_run(run_name=<span class="st">"cost-track"</span>, nested=<span class="st">True</span>):\n        mlflow.log_metrics({\n            <span class="st">"input_tokens"</span>:  usage.input_tokens,\n            <span class="st">"output_tokens"</span>: usage.output_tokens,\n            <span class="st">"cost_usd"</span>:      cost,\n            <span class="st">"cost_per_endpoint_"</span>+endpoint: cost,\n        })\n\n    <span class="cm"># Alert if single request cost exceeds threshold</span>\n    <span class="kw">if</span> cost > <span class="st">0.50</span>:  <span class="cm"># $0.50 per request is a red flag</span>\n        send_alert(<span class="st">"High cost request: $"</span>+str(cost)+<span class="st">" on endpoint "</span>+endpoint)\n\n    <span class="kw">return</span> resp.content[<span class="st">0</span>].text',
+  insight:'A cost spike is almost always a bug signal before it is a traffic signal. The most common causes of sudden cost spikes are: a prompt change that accidentally removed a max_tokens constraint, a retry loop that fails silently and submits the same request hundreds of times, a context window bug that accumulates conversation history without truncation, and a new user segment that sends much longer inputs than the original design assumed. When a cost alert fires, the first question is not "how do we reduce spend?" but "what changed?" -- the cost spike is a symptom. Log tokens per request, cost per endpoint, and p99 request cost alongside your normal application metrics. Cost anomaly detection on per-request cost catches these bugs in minutes rather than days.',
+  prompt:'How do I implement per-request cost logging and anomaly detection that catches cost spikes caused by bugs within minutes rather than discovering them on the monthly bill?'
+}
+
+};
+
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  if(!silent){
+    document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active');});
+    if(btn) btn.classList.add('active');
+  }
+  var c=C[key];
+  var tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  var tagsHtml=c.tags.map(function(t,i){return '<span class="tag '+tm[t]+'">'+c.tn[i]+'</span>';}).join('');
+  document.getElementById('content').innerHTML=
+    '<div class="ctitle">'+c.title+'</div>'+
+    '<div style="margin:6px 0 14px">'+tagsHtml+'</div>'+
+    '<div class="ctag">'+c.tagline+'</div>'+
+    c.viz()+
+    '<div class="twocol">'+
+      '<div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>'+c.code+'</pre></div>'+
+      '<div>'+
+        '<div class="clabel" style="margin-bottom:8px">Architect insight</div>'+
+        '<div class="insight">'+c.insight+'</div>'+
+        '<button class="ask-btn" onclick="sendPrompt(\''+c.prompt.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')">Ask Claude: '+c.prompt.slice(0,42)+'... &#8599;</button>'+
+      '</div>'+
+    '</div>';
+}
+show('tiering',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

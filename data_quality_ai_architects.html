@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Quality | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Data Quality</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive data quality reference for AI architects — seven topics covering the five dimensions, schema validation, statistical drift, label quality, outlier detection, data contracts, and quality monitoring</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('dimensions',this)">Five dimensions</button>
+  <button class="nb" onclick="show('schema',this)">Schema validation</button>
+  <button class="nb" onclick="show('drift',this)">Statistical drift</button>
+  <button class="nb" onclick="show('labels',this)">Label quality</button>
+  <button class="nb" onclick="show('outliers',this)">Outlier detection</button>
+  <button class="nb" onclick="show('contracts',this)">Data contracts</button>
+  <button class="nb" onclick="show('monitoring',this)">Quality monitoring</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+const SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axX(x0,x1,tks,h,fmt){h=h||SH;const b=h-SP;return`<line x1="${SP}" y1="${b}" x2="${SW-SP}" y2="${b}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`+tks.map(t=>`<text x="${lx(t,x0,x1).toFixed(1)}" y="${b+13}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">${fmt?fmt(t):t}</text><line x1="${lx(t,x0,x1).toFixed(1)}" y1="${b}" x2="${lx(t,x0,x1).toFixed(1)}" y2="${b+4}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`).join('');}
+function ls(a,b,n){return Array.from({length:n||200},(_,i)=>a+(b-a)*i/((n||200)-1));}
+function pth(xs,ys,x0,x1,yMin,yMax,h){h=h||SH;return'M'+xs.map((x,i)=>lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMin,yMax,h).toFixed(1)).join('L');}
+function rng(seed,n){let s=seed;return Array.from({length:n},()=>{s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;});}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+const C={
+
+dimensions:{
+  title:"The five dimensions of data quality",
+  tagline:"Data quality has five orthogonal failure modes, each requiring a different detection strategy. Completeness checks for missing values. Accuracy checks whether values reflect reality. Consistency checks for contradictions and duplicates. Timeliness checks whether data arrived within the expected window. Validity checks schema conformance and range constraints. A dataset can pass four of five dimensions and still destroy model quality — treat them as independent gates, not a single aggregate score.",
+  tags:['purple','teal','amber'],tn:['data quality','validation','architecture'],
+  viz(){
+    const H=SH+20;
+    const completeness=parseFloat(document.getElementById('dim-cp')?.value??0.96);
+    const accuracy=parseFloat(document.getElementById('dim-ac')?.value??0.92);
+    const consistency=parseFloat(document.getElementById('dim-cs')?.value??0.97);
+    const timeliness=parseFloat(document.getElementById('dim-tm')?.value??0.88);
+    const validity=parseFloat(document.getElementById('dim-vl')?.value??0.94);
+    const dims=[
+      {name:'completeness',val:completeness,threshold:0.95,col:'#7F77DD'},
+      {name:'accuracy',val:accuracy,threshold:0.90,col:'#1D9E75'},
+      {name:'consistency',val:consistency,threshold:0.95,col:'#EF9F27'},
+      {name:'timeliness',val:timeliness,threshold:0.90,col:'#378ADD'},
+      {name:'validity',val:validity,threshold:0.92,col:'#D85A30'},
+    ];
+    const pass=d=>d.val>=d.threshold;
+    const overall=dims.reduce((a,d)=>a*d.val,1);
+    const bw=SW-2*SP-140;
+    const barH=22,gap=8,startY=12;
+    return`
+<div class="sr"><span style="width:88px">completeness</span><input type="range" id="dim-cp" min="0.5" max="1.0" step="0.01" value="${completeness}" oninput="refresh('dimensions')"><span class="sv">${(completeness*100).toFixed(0)}%</span></div>
+<div class="sr"><span style="width:88px">accuracy</span><input type="range" id="dim-ac" min="0.5" max="1.0" step="0.01" value="${accuracy}" oninput="refresh('dimensions')"><span class="sv">${(accuracy*100).toFixed(0)}%</span></div>
+<div class="sr"><span style="width:88px">consistency</span><input type="range" id="dim-cs" min="0.5" max="1.0" step="0.01" value="${consistency}" oninput="refresh('dimensions')"><span class="sv">${(consistency*100).toFixed(0)}%</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${dims.map((d,i)=>{
+    const y=startY+i*(barH+gap);
+    const ok=pass(d);
+    const fw=(bw*d.val).toFixed(1);
+    const tw=(bw*d.threshold).toFixed(1);
+    return`<text x="${SP}" y="${y+15}" font-size="11" fill="${ok?'var(--color-text-secondary)':'var(--color-text-danger)'}" font-weight="${ok?400:500}">${ok?'✓':'✗'} ${d.name}</text>
+    <rect x="${SP+140}" y="${y}" width="${bw}" height="${barH}" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>
+    <rect x="${SP+140}" y="${y}" width="${fw}" height="${barH}" rx="4" fill="${ok?d.col:'#E24B4A'}" opacity="${ok?0.7:0.85}"/>
+    <line x1="${(SP+140+parseFloat(tw)).toFixed(1)}" y1="${y-2}" x2="${(SP+140+parseFloat(tw)).toFixed(1)}" y2="${y+barH+2}" stroke="var(--color-text-tertiary)" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <text x="${SP+144+parseFloat(fw)}" y="${y+15}" font-size="9" fill="${ok?d.col:'#E24B4A'}">${(d.val*100).toFixed(0)}% (thr: ${(d.threshold*100).toFixed(0)}%)</text>`;
+  }).join('')}
+  <text x="${SW/2}" y="${H-4}" text-anchor="middle" font-size="10" fill="${dims.every(pass)?'#1D9E75':'#E24B4A'}" font-weight="500">overall (multiplicative): ${(overall*100).toFixed(1)}% — ${dims.every(pass)?'all gates pass':''+dims.filter(d=>!pass(d)).length+' dimension(s) failing'}</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">dimensions passing</div><div class="mcard-val" style="color:${dims.every(pass)?'var(--color-text-success)':'var(--color-text-danger)'}">${dims.filter(pass).length} / 5</div><div class="mcard-sub">all five required — weakest link dominates</div></div>
+  <div class="mcard"><div class="mcard-label">failing dimensions</div><div class="mcard-val" style="color:var(--color-text-danger)">${dims.filter(d=>!pass(d)).map(d=>d.name).join(', ')||'none'}</div><div class="mcard-sub">block pipeline until resolved</div></div>
+  <div class="mcard"><div class="mcard-label">overall quality score</div><div class="mcard-val" style="color:${overall>0.75?'var(--color-text-success)':'var(--color-text-danger)'}">${(overall*100).toFixed(1)}%</div><div class="mcard-sub">product of all five dimensions</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+
+<span class="kw">@dataclass</span>
+<span class="kw">class</span> QualityReport:
+    completeness: float   <span class="cm"># 1 - null_rate across required columns</span>
+    accuracy: float       <span class="cm"># fraction of values within valid ranges</span>
+    consistency: float    <span class="cm"># 1 - duplicate_rate</span>
+    timeliness: float     <span class="cm"># fraction of rows within freshness window</span>
+    validity: float       <span class="cm"># fraction passing schema + regex + range checks</span>
+
+    <span class="kw">def</span> overall(self) -> float:
+        <span class="kw">return</span> (self.completeness * self.accuracy *
+                self.consistency * self.timeliness * self.validity)
+
+    <span class="kw">def</span> passes(self, thresholds: dict) -> bool:
+        <span class="kw">return</span> all(
+            getattr(self, dim) >= thr
+            <span class="kw">for</span> dim, thr <span class="kw">in</span> thresholds.items()
+        )
+
+<span class="kw">def</span> measure_quality(df: pd.DataFrame, required_cols: list,
+                     freshness_col: str, max_age_hours: float) -> QualityReport:
+    now = pd.Timestamp.utcnow()
+    <span class="kw">return</span> QualityReport(
+        completeness=<span class="st">1</span> - df[required_cols].isna().any(axis=<span class="st">1</span>).mean(),
+        accuracy=(<span class="st">1</span>
+            - (df[<span class="st">"age"</span>] < <span class="st">0</span>).mean()
+            - (df[<span class="st">"age"</span>] > <span class="st">120</span>).mean()),
+        consistency=<span class="st">1</span> - df.duplicated().mean(),
+        timeliness=(
+            (now - df[freshness_col]).dt.total_seconds()
+            .lt(max_age_hours * <span class="st">3600</span>).mean()
+        ),
+        validity=df[<span class="st">"email"</span>].str.match(<span class="st">r"^[^@]+@[^@]+\.[^@]+$"</span>).mean(),
+    )`,
+  insight:"The five-dimension framework matters because each dimension has a different detection method and a different remediation. Completeness is easy to measure but the fix depends on mechanism — is it missing at the source, dropped in transit, or a join key mismatch? Accuracy is the hardest to measure because it requires ground truth or domain knowledge — a perfectly formatted age value of 200 passes completeness and validity checks while being impossible. Timeliness is the most commonly skipped dimension: teams validate schema and nulls but forget to assert that the data actually arrived in the expected time window. A pipeline that processed yesterday's data on time passes all other checks while producing a model training on stale features.",
+  prompt:"How do I build a five-dimension data quality scorecard that runs as an automated gate in my training pipeline and blocks promotion when any dimension fails?"
+},
+
+schema:{
+  title:"Schema validation — catching structural problems before training",
+  tagline:"Schema validation is the first line of defence: assert that columns exist, types are correct, values are in expected ranges, and strings match expected patterns. Pandera integrates directly with pandas DataFrames and raises descriptive errors. Great Expectations provides a richer contract language with documentation generation. The discipline is writing expectations before you need them — as part of designing the pipeline, not after a production incident reveals a missing column.",
+  tags:['blue','purple','teal'],tn:['schema','validation','pipelines'],
+  viz(){
+    const H=SH+20;
+    const checks=[
+      {name:'column existence',pass:true,type:'structural',col:'#7F77DD'},
+      {name:'dtype correctness',pass:true,type:'structural',col:'#7F77DD'},
+      {name:'non-null required',pass:false,type:'completeness',col:'#E24B4A'},
+      {name:'value range (age)',pass:true,type:'validity',col:'#1D9E75'},
+      {name:'regex (email)',pass:false,type:'validity',col:'#E24B4A'},
+      {name:'uniqueness (id)',pass:true,type:'consistency',col:'#EF9F27'},
+      {name:'row count range',pass:true,type:'completeness',col:'#1D9E75'},
+      {name:'referential integrity',pass:false,type:'consistency',col:'#E24B4A'},
+    ];
+    const nFail=parseInt(document.getElementById('sch-f')?.value??3);
+    const activeChecks=checks.map((c,i)=>({...c,pass:i>=nFail}));
+    const barH=18,gap=6,startY=12;
+    const bw=SW-2*SP-200;
+    const types=['structural','completeness','validity','consistency'];
+    const typeColors={'structural':'#7F77DD','completeness':'#1D9E75','validity':'#EF9F27','consistency':'#D85A30'};
+    return`
+<div class="sr"><span style="width:88px">failing checks</span><input type="range" id="sch-f" min="0" max="8" step="1" value="${nFail}" oninput="refresh('schema')"><span class="sv">${nFail} failing</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${activeChecks.map((c,i)=>{
+    const y=startY+i*(barH+gap);
+    const col=c.pass?typeColors[c.type]:'#E24B4A';
+    return`<text x="${SP}" y="${y+13}" font-size="10" fill="${c.pass?'var(--color-text-secondary)':'var(--color-text-danger)'}" font-weight="${c.pass?400:500}">${c.pass?'✓':'✗'} ${c.name}</text>
+    <text x="${SP+200}" y="${y+13}" font-size="9" fill="${col}">${c.type}</text>
+    <rect x="${SP+280}" y="${y}" width="${bw-80}" height="${barH}" rx="3" fill="${c.pass?col:'#E24B4A'}" opacity="${c.pass?0.5:0.8}"/>
+    <text x="${SP+286}" y="${y+13}" font-size="9" fill="#fff">${c.pass?'PASS':'FAIL — block pipeline'}</text>`;
+  }).join('')}
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">checks passing</div><div class="mcard-val" style="color:${activeChecks.every(c=>c.pass)?'var(--color-text-success)':'var(--color-text-danger)'}">${activeChecks.filter(c=>c.pass).length} / ${checks.length}</div><div class="mcard-sub">${activeChecks.every(c=>c.pass)?'pipeline gate passes':'training blocked'}</div></div>
+  <div class="mcard"><div class="mcard-label">failing types</div><div class="mcard-val" style="font-size:12px;color:var(--color-text-danger)">${[...new Set(activeChecks.filter(c=>!c.pass).map(c=>c.type))].join(', ')||'none'}</div><div class="mcard-sub">each type needs a different fix</div></div>
+  <div class="mcard"><div class="mcard-label">recommended tool</div><div class="mcard-val" style="font-size:12px">Pandera + GX</div><div class="mcard-sub">Pandera for code, GX for docs + alerting</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> pandera <span class="kw">as</span> pa
+<span class="kw">from</span> pandera <span class="kw">import</span> Column, DataFrameSchema, Check
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="cm"># Pandera schema — the quality contract lives in code</span>
+schema = DataFrameSchema(
+    columns={
+        <span class="st">"user_id"</span>: Column(str,
+            checks=[Check.str_length(min_value=<span class="st">3</span>),
+                    Check(lambda s: ~s.duplicated(), error=<span class="st">"duplicate user_ids"</span>)],
+            nullable=<span class="st">False</span>),
+        <span class="st">"age"</span>: Column(int,
+            checks=Check.in_range(<span class="st">0</span>, <span class="st">120</span>),
+            nullable=<span class="st">False</span>),
+        <span class="st">"email"</span>: Column(str,
+            checks=Check.str_matches(<span class="st">r"^[^@]+@[^@]+\.[^@]+$"</span>),
+            nullable=<span class="st">True</span>),
+        <span class="st">"score"</span>: Column(float,
+            checks=Check.in_range(<span class="st">0.0</span>, <span class="st">1.0</span>)),
+        <span class="st">"created_at"</span>: Column(<span class="st">"datetime64[ns]"</span>,
+            checks=Check(lambda s: s <= pd.Timestamp.now(),
+                         error=<span class="st">"future timestamps found"</span>)),
+    },
+    checks=[
+        Check(lambda df: len(df) >= <span class="st">1000</span>, error=<span class="st">"too few rows"</span>),
+        Check(lambda df: df.duplicated().mean() < <span class="st">0.01</span>, error=<span class="st">"too many duplicates"</span>),
+    ]
+)
+
+<span class="cm"># Validate raises SchemaError with detailed failure info</span>
+<span class="kw">try</span>:
+    validated_df = schema.validate(df, lazy=<span class="st">True</span>)  <span class="cm"># collect ALL errors first</span>
+<span class="kw">except</span> pa.errors.SchemaErrors <span class="kw">as</span> e:
+    print(e.failure_cases)   <span class="cm"># DataFrame of every failing row + reason</span>
+    <span class="kw">raise</span>                    <span class="cm"># blocks pipeline</span>`,
+  insight:"The schema validation pattern that teams get wrong is using it as a post-hoc debugging tool rather than a contractual gate. Expectations should be written when the pipeline is designed — based on upstream agreements with data providers — not after a production failure reveals a violated assumption. Treat your Pandera schema the same way you treat type annotations: a specification written at design time that prevents a class of errors from reaching production. The second discipline is using lazy=True to collect all validation failures before raising, not stopping at the first error. In production you want to see the full failure report — five columns failing simultaneously tells you something different than one column failing.",
+  prompt:"How do I write a comprehensive Pandera schema for a training dataset that catches all the quality issues we have encountered in production, and integrate it as a blocking pipeline gate?"
+},
+
+drift:{
+  title:"Statistical drift — when valid data becomes wrong data",
+  tagline:"Statistical drift is the most dangerous quality failure because it is invisible to schema checks. The data is structurally valid — correct types, no nulls, values in range — but the distribution has shifted from what the model was trained on. The model encounters inputs it has never seen before and produces confidently wrong outputs. PSI (Population Stability Index) is the industry standard for continuous features. KS test provides a p-value. Chi-squared handles categoricals. Use all three — they catch different types of shift.",
+  tags:['coral','amber','purple'],tn:['drift','monitoring','statistics'],
+  viz(){
+    const driftAmt=parseFloat(document.getElementById('dft-d')?.value??0.15);
+    const days=parseInt(document.getElementById('dft-days')?.value??30);
+    const H=SH+10;
+    const seed=42;
+    const rv=rng(seed,days*2);
+    const psiSeries=Array.from({length:days},(_,i)=>{
+      const base=Math.min(0.6,driftAmt*(i/days)*1.8);
+      return Math.max(0,base+rv[i]*0.03-0.015);
+    });
+    const ksSeries=psiSeries.map((v,i)=>Math.min(0.99,v*1.2+rv[i+days]*0.04));
+    const xs=ls(0,days-1,days);
+    const pathPSI=pth(xs,psiSeries,0,days-1,0,0.5,H);
+    const pathKS=pth(xs,ksSeries,0,days-1,0,0.5,H);
+    const warnY=ly(0.1,0,0.5,H);
+    const critY=ly(0.25,0,0.5,H);
+    const curPSI=psiSeries[days-1];
+    const curKS=ksSeries[days-1];
+    return`
+<div class="sr"><span style="width:80px">drift severity</span><input type="range" id="dft-d" min="0.01" max="0.40" step="0.01" value="${driftAmt}" oninput="refresh('drift')"><span class="sv">${(driftAmt*100).toFixed(0)}%</span></div>
+<div class="sr"><span style="width:80px">days monitored</span><input type="range" id="dft-days" min="7" max="60" step="1" value="${days}" oninput="refresh('drift')"><span class="sv">${days} days</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(0,days-1,[0,Math.floor(days/4),Math.floor(days/2),Math.floor(3*days/4),days-1],H,v=>`d${v+1}`)}
+  <line x1="${SP}" y1="${warnY.toFixed(1)}" x2="${SW-SP}" y2="${warnY.toFixed(1)}" stroke="#EF9F27" stroke-width="0.5" stroke-dasharray="4 3"/>
+  <line x1="${SP}" y1="${critY.toFixed(1)}" x2="${SW-SP}" y2="${critY.toFixed(1)}" stroke="#E24B4A" stroke-width="0.5" stroke-dasharray="4 3"/>
+  <text x="${SW-SP-2}" y="${warnY-4}" text-anchor="end" font-size="9" fill="#EF9F27">warn PSI≥0.10</text>
+  <text x="${SW-SP-2}" y="${critY-4}" text-anchor="end" font-size="9" fill="#E24B4A">critical PSI≥0.25</text>
+  <path d="${pathPSI}" fill="none" stroke="#7F77DD" stroke-width="2"/>
+  <path d="${pathKS}" fill="none" stroke="#EF9F27" stroke-width="1.5" stroke-dasharray="5 3"/>
+  ${psiSeries.map((v,i)=>v>=0.25?`<circle cx="${lx(i,0,days-1).toFixed(1)}" cy="${ly(v,0,0.5,H).toFixed(1)}" r="3" fill="#E24B4A"/>`:``).join('')}
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#7F77DD">PSI: ${curPSI.toFixed(3)}</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="#EF9F27">KS stat: ${curKS.toFixed(3)}</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">current PSI</div><div class="mcard-val" style="color:${curPSI>=0.25?'var(--color-text-danger)':curPSI>=0.1?'var(--color-text-warning)':'var(--color-text-success)'}">${curPSI.toFixed(3)}</div><div class="mcard-sub">${curPSI>=0.25?'critical — retrain now':curPSI>=0.1?'moderate — monitor closely':'stable'}</div></div>
+  <div class="mcard"><div class="mcard-label">critical alert days</div><div class="mcard-val" style="color:${psiSeries.filter(v=>v>=0.25).length>0?'var(--color-text-danger)':'var(--color-text-success)'}">${psiSeries.filter(v=>v>=0.25).length}</div><div class="mcard-sub">PSI ≥ 0.25 threshold breaches</div></div>
+  <div class="mcard"><div class="mcard-label">recommended action</div><div class="mcard-val" style="font-size:12px">${curPSI>=0.25?'trigger retrain':curPSI>=0.1?'monitor':'no action'}</div><div class="mcard-sub">${curPSI>=0.25?'distribution shift is severe':'watch for further increase'}</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> scipy <span class="kw">import</span> stats
+
+<span class="kw">def</span> psi(expected: np.ndarray, actual: np.ndarray, bins: int = <span class="st">10</span>) -> float:
+    <span class="cm"># PSI thresholds: <0.10 stable | 0.10–0.25 moderate | >0.25 severe</span>
+    breakpoints = np.percentile(expected, np.linspace(<span class="st">0</span>, <span class="st">100</span>, bins+<span class="st">1</span>))
+    e_pct = np.histogram(expected, breakpoints)[<span class="st">0</span>] / len(expected) + <span class="st">1e-6</span>
+    a_pct = np.histogram(actual,   breakpoints)[<span class="st">0</span>] / len(actual)   + <span class="st">1e-6</span>
+    <span class="kw">return</span> float(np.sum((a_pct - e_pct) * np.log(a_pct / e_pct)))
+
+<span class="kw">def</span> drift_report(reference: np.ndarray, current: np.ndarray) -> dict:
+    ks_stat, ks_p = stats.ks_2samp(reference, current)
+    psi_score     = psi(reference, current)
+    <span class="kw">return</span> {
+        <span class="st">"psi"</span>:     psi_score,
+        <span class="st">"psi_level"</span>: (<span class="st">"stable"</span> <span class="kw">if</span> psi_score < <span class="st">0.10</span>
+                      <span class="kw">else</span> <span class="st">"moderate"</span> <span class="kw">if</span> psi_score < <span class="st">0.25</span>
+                      <span class="kw">else</span> <span class="st">"severe"</span>),
+        <span class="st">"ks_stat"</span>:  ks_stat,
+        <span class="st">"ks_p"</span>:     ks_p,
+        <span class="st">"drifted"</span>:  ks_p < <span class="st">0.05</span> <span class="kw">or</span> psi_score >= <span class="st">0.10</span>,
+        <span class="st">"retrain"</span>:  psi_score >= <span class="st">0.25</span>,
+    }
+
+<span class="cm"># Run daily against a sliding window of production inputs</span>
+<span class="kw">import</span> mlflow
+
+<span class="kw">with</span> mlflow.start_run(run_name=<span class="st">"drift-monitor"</span>):
+    <span class="kw">for</span> col <span class="kw">in</span> numeric_cols:
+        report = drift_report(train_df[col].values, prod_df[col].values)
+        mlflow.log_metrics({<span class="st">f"{col}_psi"</span>: report[<span class="st">"psi"</span>]})
+        <span class="kw">if</span> report[<span class="st">"retrain"</span>]: trigger_retraining_job(col)`,
+  insight:"PSI and KS test measure different things and you need both. PSI measures the overall shape change of the distribution — it is sensitive to shifts across the entire range but can miss a change that moves probability mass from one tail to another without changing the overall shape. KS test measures the maximum difference between cumulative distributions — it is sensitive to localised shifts but insensitive to small consistent shifts across the whole range. A feature with PSI=0.08 (stable by PSI) but p-value=0.001 by KS has a statistically significant localised shift that PSI misses. The correct production signal is: if either test exceeds its threshold, investigate. Only PSI above 0.25 should automatically trigger retraining — a significant KS p-value alone requires human review.",
+  prompt:"How do I set up automated per-feature drift monitoring that runs daily, logs to MLflow, and triggers retraining jobs with the right sensitivity thresholds?"
+},
+
+labels:{
+  title:"Label quality — the most underestimated data problem",
+  tagline:"Label errors are more damaging than feature noise because they directly corrupt the training signal. The model tries to learn a pattern that does not exist. A 5% label error rate reduces accuracy more than a 20% feature noise rate on the same dataset. Label quality is hardest to check because it requires ground truth to verify. Cleanlab finds probable label errors using cross-validated predicted probabilities — rows where the model is confident but the given label disagrees are likely mislabelled.",
+  tags:['amber','purple','coral'],tn:['labels','data quality','training'],
+  viz(){
+    const labelErrRate=parseFloat(document.getElementById('lbl-er')?.value??0.05);
+    const nSamples=parseInt(document.getElementById('lbl-n')?.value??5000);
+    const H=SH+10;
+    const seed=33;
+    const rv=rng(seed,200);
+    const nBins=40;
+    const confVals=rv.map(v=>v);
+    const errorMask=confVals.map((_,i)=>rv[(i+100)%200]<labelErrRate);
+    const bins=Array(nBins).fill(null).map(()=>({correct:0,error:0}));
+    confVals.forEach((v,i)=>{
+      const b=Math.min(nBins-1,Math.floor(v*nBins));
+      if(errorMask[i])bins[b].error++;else bins[b].correct++;
+    });
+    const maxC=Math.max(...bins.map(b=>b.correct+b.error))*1.1;
+    const barW=(SW-2*SP)/nBins-1;
+    const nErrors=Math.round(nSamples*labelErrRate);
+    const cleanLabFound=Math.round(nErrors*0.80);
+    return`
+<div class="sr"><span style="width:80px">label error rate</span><input type="range" id="lbl-er" min="0.01" max="0.20" step="0.005" value="${labelErrRate}" oninput="refresh('labels')"><span class="sv">${(labelErrRate*100).toFixed(1)}%</span></div>
+<div class="sr"><span style="width:80px">dataset size</span><input type="range" id="lbl-n" min="500" max="100000" step="500" value="${nSamples}" oninput="refresh('labels')"><span class="sv">${nSamples>=1000?(nSamples/1000).toFixed(1)+'K':nSamples}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(0,1,[0,0.25,0.5,0.75,1.0],H,v=>v.toFixed(2))}
+  ${bins.map((b,i)=>{
+    const x=SP+i*(barW+1);
+    const ch=(H-SP-20)*(b.correct/maxC);
+    const eh=(H-SP-20)*(b.error/maxC);
+    return`<rect x="${x}" y="${H-SP-20-ch-eh}" width="${barW}" height="${ch}" rx="1" fill="#1D9E75" opacity="0.65"/>
+    <rect x="${x}" y="${H-SP-20-eh}" width="${barW}" height="${eh}" rx="1" fill="#E24B4A" opacity="0.75"/>`;
+  }).join('')}
+  <line x1="${lx(0.5,0,1).toFixed(1)}" y1="${SP}" x2="${lx(0.5,0,1).toFixed(1)}" y2="${H-SP}" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="10" fill="#1D9E75">correct labels (green)</text>
+  <text x="${SW-SP}" y="30" text-anchor="end" font-size="10" fill="#E24B4A">label errors (red) — suspicious when high confidence + wrong label</text>
+  <text x="${SP}" y="${H-4}" font-size="10" fill="var(--color-text-tertiary)">x-axis: model confidence  |  label errors at high confidence = most damaging</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">estimated label errors</div><div class="mcard-val" style="color:${nErrors>nSamples*0.05?'var(--color-text-danger)':'var(--color-text-warning)'}">${nErrors.toLocaleString()}</div><div class="mcard-sub">${(labelErrRate*100).toFixed(1)}% of ${nSamples.toLocaleString()} samples</div></div>
+  <div class="mcard"><div class="mcard-label">cleanlab detectable</div><div class="mcard-val" style="color:var(--color-text-success)">~${cleanLabFound.toLocaleString()}</div><div class="mcard-sub">~80% recall on likely errors</div></div>
+  <div class="mcard"><div class="mcard-label">accuracy impact</div><div class="mcard-val" style="color:var(--color-text-danger)">-${(labelErrRate*0.8*100).toFixed(1)}pp</div><div class="mcard-sub">larger than equivalent feature noise</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> cleanlab.filter <span class="kw">import</span> find_label_issues
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> cross_val_predict
+<span class="kw">from</span> sklearn.ensemble <span class="kw">import</span> GradientBoostingClassifier
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Step 1: get out-of-fold predicted probabilities (never use train predictions)</span>
+model = GradientBoostingClassifier(n_estimators=<span class="st">100</span>, random_state=<span class="st">42</span>)
+pred_probs = cross_val_predict(
+    model, X_train, y_train,
+    cv=<span class="st">5</span>, method=<span class="st">"predict_proba"</span>
+)
+
+<span class="cm"># Step 2: find likely label errors ranked by confidence disagreement</span>
+label_issues_idx = find_label_issues(
+    labels=y_train,
+    pred_probs=pred_probs,
+    return_indices_ranked_by=<span class="st">"self_confidence"</span>,  <span class="cm"># most suspect first</span>
+    filter_by=<span class="st">"prune_by_noise_rate"</span>,
+)
+print(<span class="st">f"Found {len(label_issues_idx)} likely errors in {len(y_train)} labels"</span>)
+
+<span class="cm"># Step 3: review top candidates before removing or relabelling</span>
+suspect_df = X_train.iloc[label_issues_idx[:<span class="st">50</span>]].copy()
+suspect_df[<span class="st">"given_label"</span>]      = y_train[label_issues_idx[:50]]
+suspect_df[<span class="st">"model_confidence"</span>] = pred_probs[label_issues_idx[:50]].max(axis=<span class="st">1</span>)
+
+<span class="cm"># Step 4: retrain on cleaned dataset — never just silently drop</span>
+clean_mask = np.ones(len(y_train), dtype=bool)
+clean_mask[label_issues_idx] = <span class="st">False</span>
+model.fit(X_train[clean_mask], y_train[clean_mask])`,
+  insight:"The most dangerous label errors are the high-confidence ones — rows where the model is 95% confident in class A but the given label is class B. These errors pull the decision boundary in the wrong direction with high gradient magnitude, doing more damage per sample than low-confidence errors. Cleanlab ranks errors by self-confidence precisely to surface these first. The workflow that works best in practice: review the top 50 most suspicious samples manually, establish a clear labelling guideline for the ambiguous cases you discover, then relabel or remove systematically. Never silently drop suspected label errors without human review — cleanlab has false positives, and the patterns it flags often reveal systematic labelling inconsistencies that need a policy fix, not just sample removal.",
+  prompt:"How do I build a systematic label quality review workflow that combines cleanlab detection with human review and tracks relabelling decisions for audit purposes?"
+},
+
+outliers:{
+  title:"Outlier detection — separating signal from corruption",
+  tagline:"Not all outliers are equal. Some are genuine extreme values that the model should learn from — a legitimate transaction of $50,000 is an outlier but a real data point. Some are data corruption — a sensor reading of -9999 used as a null sentinel, or a user age of 500 from a form bug. Removing real outliers destroys signal; keeping corrupt outliers trains the model on noise. The distinction requires domain knowledge plus statistical detection. Isolation Forest and z-score catch different types of anomaly.",
+  tags:['teal','coral','blue'],tn:['outliers','data quality','detection'],
+  viz(){
+    const contamination=parseFloat(document.getElementById('out-c')?.value??0.05);
+    const method=document.getElementById('out-m')?.value??'zscore';
+    const H=SH+10;
+    const n=150;
+    const seed=66;
+    const rv=rng(seed,n*3);
+    const normal=rv.slice(0,n).map(v=>v*40+30);
+    const nOutliers=Math.round(n*contamination);
+    const outlierVals=rv.slice(n,n+nOutliers).map(v=>v<0.5?v*10-5:v*150+100);
+    const all=[...normal,...outlierVals];
+    const isOutlier=[...Array(n).fill(false),...Array(nOutliers).fill(true)];
+    const mean=normal.reduce((a,b)=>a+b,0)/n;
+    const std=Math.sqrt(normal.map(v=>(v-mean)**2).reduce((a,b)=>a+b,0)/n);
+    const flaggedZscore=all.map(v=>Math.abs(v-mean)/std>3);
+    const q1=normal.slice().sort((a,b)=>a-b)[Math.floor(n*0.25)];
+    const q3=normal.slice().sort((a,b)=>a-b)[Math.floor(n*0.75)];
+    const iqr=q3-q1;
+    const flaggedIQR=all.map(v=>v<q1-1.5*iqr||v>q3+1.5*iqr);
+    const flagged=method==='zscore'?flaggedZscore:flaggedIQR;
+    const tp=all.filter((_,i)=>flagged[i]&&isOutlier[i]).length;
+    const fp=all.filter((_,i)=>flagged[i]&&!isOutlier[i]).length;
+    const fn=all.filter((_,i)=>!flagged[i]&&isOutlier[i]).length;
+    const mn=Math.min(...all),mx=Math.max(...all);
+    const bins=30;
+    const bw2=(mx-mn)/bins;
+    const normCounts=Array(bins).fill(0);
+    const outCounts=Array(bins).fill(0);
+    all.forEach((v,i)=>{const b=Math.min(bins-1,Math.floor((v-mn)/bw2));if(isOutlier[i])outCounts[b]++;else normCounts[b]++;});
+    const maxC=Math.max(...normCounts)*1.1;
+    const barW=(SW-2*SP)/bins-1;
+    return`
+<div class="sr"><span style="width:80px">contamination</span><input type="range" id="out-c" min="0.01" max="0.20" step="0.01" value="${contamination}" oninput="refresh('outliers')"><span class="sv">${(contamination*100).toFixed(0)}%</span></div>
+<div class="sr"><span style="width:80px">detection method</span>
+<select id="out-m" onchange="refresh('outliers')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">
+<option value="zscore" ${method==='zscore'?'selected':''}>z-score (±3σ)</option>
+<option value="iqr" ${method==='iqr'?'selected':''}>IQR (1.5×)</option>
+</select></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(mn,mx,[mn,mean,mx].map(v=>Math.round(v)),H)}
+  ${normCounts.map((c,i)=>{
+    const x=SP+i*(barW+1);
+    const bh=(H-SP-20)*(c/maxC);
+    return`<rect x="${x}" y="${H-SP-20-bh}" width="${barW}" height="${bh}" rx="1" fill="#7F77DD" opacity="0.6"/>`;
+  }).join('')}
+  ${outCounts.map((c,i)=>{
+    if(!c)return'';
+    const x=SP+i*(barW+1);
+    const bh=Math.max(4,(H-SP-20)*(c/maxC));
+    return`<rect x="${x}" y="${H-SP-20-bh}" width="${barW}" height="${bh}" rx="1" fill="#E24B4A" opacity="0.85"/>`;
+  }).join('')}
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="10" fill="#7F77DD">normal (${n})</text>
+  <text x="${SW-SP}" y="30" text-anchor="end" font-size="10" fill="#E24B4A">outliers (${nOutliers}) — red bars</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">true positives</div><div class="mcard-val" style="color:var(--color-text-success)">${tp} / ${nOutliers}</div><div class="mcard-sub">outliers correctly flagged by ${method}</div></div>
+  <div class="mcard"><div class="mcard-label">false positives</div><div class="mcard-val" style="color:${fp>5?'var(--color-text-danger)':'var(--color-text-warning)'}"> ${fp}</div><div class="mcard-sub">normal values wrongly flagged</div></div>
+  <div class="mcard"><div class="mcard-label">missed outliers</div><div class="mcard-val" style="color:${fn>0?'var(--color-text-danger)':'var(--color-text-success)'}">  ${fn}</div><div class="mcard-sub">outliers that slip through undetected</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">from</span> sklearn.ensemble <span class="kw">import</span> IsolationForest
+
+<span class="cm"># Univariate: z-score — fast, assumes normality</span>
+<span class="kw">def</span> zscore_outliers(series: pd.Series, threshold: float = <span class="st">3.0</span>) -> pd.Series:
+    z = (series - series.mean()) / series.std()
+    <span class="kw">return</span> z.abs() > threshold
+
+<span class="cm"># Univariate: IQR — robust to non-normal distributions</span>
+<span class="kw">def</span> iqr_outliers(series: pd.Series, factor: float = <span class="st">1.5</span>) -> pd.Series:
+    q1, q3 = series.quantile([<span class="st">0.25</span>, <span class="st">0.75</span>])
+    iqr = q3 - q1
+    <span class="kw">return</span> (series < q1 - factor * iqr) | (series > q3 + factor * iqr)
+
+<span class="cm"># Multivariate: Isolation Forest — catches joint outliers invisible to univariate</span>
+clf = IsolationForest(contamination=<span class="st">0.05</span>, random_state=<span class="st">42</span>)
+outlier_labels = clf.fit_predict(X_train)  <span class="cm"># -1 = outlier, 1 = inlier</span>
+is_outlier = outlier_labels == -<span class="st">1</span>
+
+<span class="cm"># CRITICAL: never auto-remove — always route to review queue</span>
+<span class="kw">def</span> handle_outliers(df, flags, action=<span class="st">"quarantine"</span>):
+    <span class="kw">if</span> action == <span class="st">"quarantine"</span>:
+        <span class="kw">return</span> df[~flags], df[flags]    <span class="cm"># clean, quarantined</span>
+    <span class="kw">elif</span> action == <span class="st">"clip"</span>:
+        <span class="kw">return</span> df.clip(lower=df.quantile(<span class="st">0.01</span>), upper=df.quantile(<span class="st">0.99</span>), axis=<span class="st">1</span>)
+    <span class="cm"># Never silently drop — log every removal with reason</span>`,
+  insight:"The outlier decision that matters most is not detection sensitivity — it is what you do with detected outliers. Silent removal is almost always wrong. A flagged outlier might be a genuine extreme value that represents an important edge case, a data pipeline bug that needs fixing at the source, or a legitimate business event like a flash sale. Automatically removing flagged outliers trains a model that has never seen the cases that matter most in production. The correct pattern is quarantine: route outliers to a review queue, investigate root cause, and make an explicit decision — fix the source, relabel, or leave in training with a note. The audit trail of those decisions is as important as the model itself.",
+  prompt:"How do I build an outlier quarantine workflow that routes flagged samples to human review, tracks disposition decisions, and feeds cleaned data back to the training pipeline?"
+},
+
+contracts:{
+  title:"Data contracts — formalising agreements with upstream producers",
+  tagline:"A data contract is a formal agreement between a data producer (the team writing to a table or API) and data consumers (the ML pipelines reading from it). It specifies schema, freshness SLA, volume expectations, and quality guarantees. Without contracts, upstream teams change schemas without notice, breaking ML pipelines silently. With contracts, breaking changes require explicit negotiation, consumers get alerts before production breaks, and producers understand their downstream impact.",
+  tags:['blue','amber','teal'],tn:['contracts','governance','reliability'],
+  viz(){
+    const H=SH+20;
+    const violations=parseInt(document.getElementById('dc-v')?.value??2);
+    const slaHrs=parseInt(document.getElementById('dc-sla')?.value??4);
+    const contractTerms=[
+      {name:'schema version',current:'v2.3',expected:'v2.3',ok:violations<1},
+      {name:'freshness SLA',current:`${slaHrs+1}h`,expected:`<${slaHrs}h`,ok:violations<2},
+      {name:'min row count',current:'8,200',expected:'>10,000',ok:violations<3},
+      {name:'null rate (user_id)',current:'0.003',expected:'<0.001',ok:violations<4},
+      {name:'column set',current:'22 cols',expected:'22 cols',ok:violations<5},
+    ];
+    const barH=22,gap=8,startY=12;
+    const bw=(SW-2*SP-200)/2-6;
+    return`
+<div class="sr"><span style="width:88px">violations</span><input type="range" id="dc-v" min="0" max="5" step="1" value="${violations}" oninput="refresh('contracts')"><span class="sv">${violations} violated</span></div>
+<div class="sr"><span style="width:88px">freshness SLA (h)</span><input type="range" id="dc-sla" min="1" max="24" step="1" value="${slaHrs}" oninput="refresh('contracts')"><span class="sv">${slaHrs}h SLA</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${contractTerms.map((t,i)=>{
+    const y=startY+i*(barH+gap);
+    return`<text x="${SP}" y="${y+15}" font-size="11" fill="${t.ok?'var(--color-text-secondary)':'var(--color-text-danger)'}" font-weight="${t.ok?400:500}">${t.ok?'✓':'✗'} ${t.name}</text>
+    <rect x="${SP+200}" y="${y}" width="${bw}" height="${barH}" rx="3" fill="${t.ok?'#1D9E75':'#E24B4A'}" opacity="${t.ok?0.5:0.8}"/>
+    <text x="${SP+206}" y="${y+15}" font-size="9" fill="#fff">current: ${t.current}</text>
+    <rect x="${SP+200+bw+8}" y="${y}" width="${bw}" height="${barH}" rx="3" fill="var(--color-background-primary)" opacity="0.6"/>
+    <text x="${SP+206+bw+8}" y="${y+15}" font-size="9" fill="var(--color-text-secondary)">expected: ${t.expected}</text>`;
+  }).join('')}
+  <text x="${SW/2}" y="${H-4}" text-anchor="middle" font-size="10" fill="${violations===0?'#1D9E75':'#E24B4A'}" font-weight="500">${violations===0?'all contract terms met':''+violations+' violation(s) — alert producer team + block pipeline'}</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">contract violations</div><div class="mcard-val" style="color:${violations>0?'var(--color-text-danger)':'var(--color-text-success)'}">${violations} / ${contractTerms.length}</div><div class="mcard-sub">${violations>0?'producer team alerted':'all SLAs met'}</div></div>
+  <div class="mcard"><div class="mcard-label">pipeline action</div><div class="mcard-val" style="font-size:12px;color:${violations>0?'var(--color-text-danger)':'var(--color-text-success)'}">${violations>0?'block + alert':'proceed'}</div><div class="mcard-sub">${violations>0?'do not train on contract-violating data':'training approved'}</div></div>
+  <div class="mcard"><div class="mcard-label">contract tooling</div><div class="mcard-val" style="font-size:12px">dbt contracts</div><div class="mcard-sub">or YAML spec + pandera enforcement</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field
+<span class="kw">from</span> typing <span class="kw">import</span> Optional
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> yaml
+
+<span class="kw">@dataclass</span>
+<span class="kw">class</span> DataContract:
+    <span class="cm"># Defined by producer team — stored in version control</span>
+    name: str
+    version: str
+    owner: str
+    freshness_sla_hours: float
+    min_rows: int
+    max_null_rate: dict        <span class="cm"># {column: max_rate}</span>
+    schema_version: str
+    required_columns: list[str]
+    consumers: list[str]       <span class="cm"># teams that depend on this contract</span>
+
+    <span class="kw">def</span> validate(self, df: pd.DataFrame, produced_at: pd.Timestamp) -> list[str]:
+        violations = []
+        age_h = (pd.Timestamp.utcnow() - produced_at).total_seconds() / <span class="st">3600</span>
+        <span class="kw">if</span> age_h > self.freshness_sla_hours:
+            violations.append(<span class="st">f"stale: {age_h:.1f}h > SLA {self.freshness_sla_hours}h"</span>)
+        <span class="kw">if</span> len(df) < self.min_rows:
+            violations.append(<span class="st">f"too few rows: {len(df)} < {self.min_rows}"</span>)
+        <span class="kw">for</span> col, max_rate <span class="kw">in</span> self.max_null_rate.items():
+            rate = df[col].isna().mean()
+            <span class="kw">if</span> rate > max_rate:
+                violations.append(<span class="st">f"null rate {col}: {rate:.3f} > {max_rate}"</span>)
+        missing = set(self.required_columns) - set(df.columns)
+        <span class="kw">if</span> missing: violations.append(<span class="st">f"missing columns: {missing}"</span>)
+        <span class="kw">return</span> violations   <span class="cm"># empty = contract satisfied</span>`,
+  insight:"Data contracts invert the failure mode of undocumented data dependencies. Without contracts, a schema change by an upstream team breaks a downstream ML pipeline in production — the ML team discovers the failure hours or days later when predictions degrade. With contracts, the upstream team's CI pipeline runs contract compatibility checks before merging, and any breaking change fails their tests before deployment. This shifts the discovery of incompatibilities from \'production incident\' to \'PR review\'. The adoption pattern that works is starting with one high-value, frequently-broken dependency, writing a contract for it, and demonstrating the value before mandating adoption across all datasets. Forcing contracts on all data simultaneously creates resistance; demonstrating value on one pipeline creates demand.",
+  prompt:"How do I introduce data contracts incrementally in an organisation where upstream teams don\'t currently see data quality as their responsibility?"
+},
+
+monitoring:{
+  title:"Quality monitoring — continuous surveillance in production",
+  tagline:"Quality checks at training time are necessary but not sufficient. Data quality degrades in production continuously: upstream systems change, new edge cases emerge, sensors fail, user behaviour shifts. A quality monitoring system runs the same checks on live production data that ran on training data, surfaces regressions immediately, and triggers automated responses — retraining, alerting, or traffic rerouting. The checks must be fast enough to run on every batch and sensitive enough to catch issues before they affect model quality.",
+  tags:['green','purple','coral'],tn:['monitoring','production','observability'],
+  viz(){
+    const days=parseInt(document.getElementById('mon-d')?.value??45);
+    const alertSens=parseFloat(document.getElementById('mon-s')?.value??0.85);
+    const H=SH+20;
+    const seed=11;
+    const rv=rng(seed,days*4);
+    const metrics=Array.from({length:days},(_,i)=>({
+      null_rate:Math.min(0.15,rv[i]*0.04+(i>30?0.06:0)),
+      schema_pass:rv[i+days]>0.02,
+      row_count_ok:rv[i+days*2]>0.03&&!(i>25&&i<28),
+      psi:Math.min(0.4,rv[i+days*3]*0.05+(i>35?0.15:0)),
+    }));
+    const overallOk=metrics.map(m=>
+      m.null_rate<0.05&&m.schema_pass&&m.row_count_ok&&m.psi<0.25
+    );
+    const alertDays=metrics.map((m,i)=>!overallOk[i]);
+    const xs=Array.from({length:days},(_,i)=>i);
+    const pathNull=pth(xs,metrics.map(m=>m.null_rate),0,days-1,0,0.2,H);
+    const pathPSI=pth(xs,metrics.map(m=>m.psi),0,days-1,0,0.2,H);
+    return`
+<div class="sr"><span style="width:80px">days monitored</span><input type="range" id="mon-d" min="14" max="60" step="1" value="${days}" oninput="refresh('monitoring')"><span class="sv">${days} days</span></div>
+<div class="sr"><span style="width:80px">alert sensitivity</span><input type="range" id="mon-s" min="0.5" max="1.0" step="0.05" value="${alertSens}" oninput="refresh('monitoring')"><span class="sv">${(alertSens*100).toFixed(0)}%</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(0,days-1,[0,Math.floor(days/3),Math.floor(2*days/3),days-1],H,v=>`d${v+1}`)}
+  <line x1="${SP}" y1="${ly(0.05,0,0.2,H).toFixed(1)}" x2="${SW-SP}" y2="${ly(0.05,0,0.2,H).toFixed(1)}" stroke="#EF9F27" stroke-width="0.5" stroke-dasharray="4 3"/>
+  <line x1="${SP}" y1="${ly(0.10,0,0.2,H).toFixed(1)}" x2="${SW-SP}" y2="${ly(0.10,0,0.2,H).toFixed(1)}" stroke="#E24B4A" stroke-width="0.5" stroke-dasharray="4 3"/>
+  <path d="${pathNull}" fill="none" stroke="#7F77DD" stroke-width="2"/>
+  <path d="${pathPSI}" fill="none" stroke="#EF9F27" stroke-width="1.5" stroke-dasharray="5 3"/>
+  ${alertDays.map((alert,i)=>alert?`<line x1="${lx(i,0,days-1).toFixed(1)}" y1="${SP}" x2="${lx(i,0,days-1).toFixed(1)}" y2="${H-SP}" stroke="#E24B4A" stroke-width="1" stroke-dasharray="2 2" opacity="0.5"/>`:``).join('')}
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="10" fill="#7F77DD">null rate (purple)</text>
+  <text x="${SW-SP}" y="30" text-anchor="end" font-size="10" fill="#EF9F27">PSI drift (orange)</text>
+  <text x="${SP}" y="${H-4}" font-size="10" fill="var(--color-text-tertiary)">red lines = alert fired  |  ${alertDays.filter(Boolean).length} alert days in ${days}-day window</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">alert days</div><div class="mcard-val" style="color:${alertDays.filter(Boolean).length>3?'var(--color-text-danger)':alertDays.filter(Boolean).length>0?'var(--color-text-warning)':'var(--color-text-success)'}">${alertDays.filter(Boolean).length} / ${days}</div><div class="mcard-sub">quality failures in monitoring window</div></div>
+  <div class="mcard"><div class="mcard-label">current null rate</div><div class="mcard-val" style="color:${metrics[days-1].null_rate>0.1?'var(--color-text-danger)':metrics[days-1].null_rate>0.05?'var(--color-text-warning)':'var(--color-text-success)'}">${(metrics[days-1].null_rate*100).toFixed(1)}%</div><div class="mcard-sub">${metrics[days-1].null_rate>0.05?'above threshold':'within bounds'}</div></div>
+  <div class="mcard"><div class="mcard-label">current PSI</div><div class="mcard-val" style="color:${metrics[days-1].psi>0.25?'var(--color-text-danger)':metrics[days-1].psi>0.1?'var(--color-text-warning)':'var(--color-text-success)'}">${metrics[days-1].psi.toFixed(3)}</div><div class="mcard-sub">${metrics[days-1].psi>0.25?'retrain triggered':'stable'}</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> prefect <span class="kw">import</span> flow, task
+<span class="kw">import</span> mlflow
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime
+
+<span class="kw">@task</span>
+<span class="kw">def</span> run_quality_checks(df, reference_df, contract) -> dict:
+    report = {
+        <span class="st">"timestamp"</span>:  datetime.utcnow().isoformat(),
+        <span class="st">"row_count"</span>:  len(df),
+        <span class="st">"null_rates"</span>: df.isna().mean().to_dict(),
+        <span class="st">"psi_scores"</span>: {
+            col: psi(reference_df[col].values, df[col].values)
+            <span class="kw">for</span> col <span class="kw">in</span> df.select_dtypes(<span class="st">"number"</span>).columns
+        },
+        <span class="st">"contract_violations"</span>: contract.validate(df, df[<span class="st">"created_at"</span>].max()),
+    }
+    <span class="kw">return</span> report
+
+<span class="kw">@task</span>
+<span class="kw">def</span> log_and_alert(report: dict):
+    <span class="kw">with</span> mlflow.start_run(run_name=<span class="st">"quality-monitor"</span>):
+        mlflow.log_metrics({
+            <span class="st">f"null_{col}"</span>: rate
+            <span class="kw">for</span> col, rate <span class="kw">in</span> report[<span class="st">"null_rates"</span>].items()
+        })
+        mlflow.log_metrics(report[<span class="st">"psi_scores"</span>])
+
+    <span class="kw">if</span> report[<span class="st">"contract_violations"</span>]:
+        send_slack_alert(<span class="st">f"Data contract violated: {report['contract_violations']}"</span>)
+    <span class="kw">if</span> any(v >= <span class="st">0.25</span> <span class="kw">for</span> v <span class="kw">in</span> report[<span class="st">"psi_scores"</span>].values()):
+        trigger_retraining()
+
+<span class="kw">@flow</span>(name=<span class="st">"hourly-quality-monitor"</span>)
+<span class="kw">def</span> monitor(): log_and_alert(run_quality_checks(latest_data, ref_data, contract))`,
+  insight:"The most important design decision in a quality monitoring system is the granularity of the alert. A single \'data quality alert\' that fires when anything is wrong is nearly useless — it gets ignored after the third false positive. Alerts should be scoped to a specific metric, a specific column, and a specific threshold, with a clear remediation path embedded in the alert message. 'null rate for user_id exceeded 1% (current: 2.3%) — check upstream ETL job at 14:00 UTC' is actionable. \'Data quality degraded\' is not. The second discipline: track the history of each metric in MLflow or a time-series store so that on-call engineers can see whether today's value is a new spike or a continuation of a slow degradation — those two situations require different responses.",
+  prompt:"How do I design a data quality monitoring system with actionable, low-noise alerts that on-call engineers will actually respond to rather than ignore?"
+}
+
+};
+
+let cur='dimensions';
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  cur=key;
+  if(!silent){document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+  const c=C[key];
+  const tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  document.getElementById('content').innerHTML=`
+    <div class="ctitle">${c.title}</div>
+    <div style="margin:6px 0 14px">${c.tags.map((t,i)=>`<span class="tag ${tm[t]}">${c.tn[i]}</span>`).join('')}</div>
+    <div class="ctag">${c.tagline}</div>
+    ${c.viz()}
+    <div class="twocol">
+      <div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>${c.code}</pre></div>
+      <div><div class="clabel" style="margin-bottom:8px">Architect insight</div><div class="insight">${c.insight}</div>
+      <button class="ask-btn" onclick="sendPrompt('${c.prompt}')">Ask Claude: ${c.prompt.slice(0,42)}... ↗</button></div>
+    </div>`;
+}
+show('dimensions',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

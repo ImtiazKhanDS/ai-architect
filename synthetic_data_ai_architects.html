@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synthetic Data | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Synthetic Data</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive synthetic data reference for AI architects covering LLM generation, tabular synthesis, image augmentation, privacy guarantees, quality evaluation, data augmentation, and red-teaming data</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('llmgen',this)">LLM generation</button>
+  <button class="nb" onclick="show('tabular',this)">Tabular synthesis</button>
+  <button class="nb" onclick="show('augment',this)">Augmentation</button>
+  <button class="nb" onclick="show('privacy',this)">Privacy guarantees</button>
+  <button class="nb" onclick="show('quality',this)">Quality evaluation</button>
+  <button class="nb" onclick="show('scarce',this)">Rare class oversampling</button>
+  <button class="nb" onclick="show('redteam',this)">Red-teaming data</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+var SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axisX(x0,x1,tks,h,fmt){
+  h=h||SH;var b=h-SP;
+  var s='<line x1="'+SP+'" y1="'+b+'" x2="'+(SW-SP)+'" y2="'+b+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  tks.forEach(function(t){
+    var px=lx(t,x0,x1).toFixed(1);
+    s+='<text x="'+px+'" y="'+(b+13)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">'+(fmt?fmt(t):t)+'</text>';
+    s+='<line x1="'+px+'" y1="'+b+'" x2="'+px+'" y2="'+(b+4)+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  });
+  return s;
+}
+function ls(a,b,n){return Array.from({length:n||200},function(_,i){return a+(b-a)*i/((n||200)-1);});}
+function makePath(xs,ys,x0,x1,yMin,yMax,h){
+  h=h||SH;
+  return 'M'+xs.map(function(x,i){return lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMin,yMax,h).toFixed(1);}).join('L');
+}
+function rng(seed,n){
+  var s=seed;
+  return Array.from({length:n},function(){s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;});
+}
+function fmtN(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'K':n.toFixed(0);}
+function card(label,val,sub,col){
+  return '<div class="mcard"><div class="mcard-label">'+label+'</div><div class="mcard-val"'+(col?' style="color:'+col+'"':'')+'>'+val+'</div><div class="mcard-sub">'+sub+'</div></div>';
+}
+
+var C={
+
+llmgen:{
+  title:'LLM generation -- using strong models to train weaker ones',
+  tagline:'The most practical synthetic data technique today: use a capable frontier model to generate labelled training examples for a smaller, cheaper model. This is called knowledge distillation via synthetic data. The frontier model acts as an oracle that never gets tired, charges per token not per hour, and can generate arbitrarily diverse examples. The quality ceiling is the frontier model quality; the cost floor is the token price. Used by most teams training task-specific models.',
+  tags:['purple','teal','blue'],tn:['LLM','generation','distillation'],
+  viz:function(){
+    var H=SH+20;
+    var nExamples=parseInt(document.getElementById('llm-n')?document.getElementById('llm-n').value:10000);
+    var tokPerEx=parseInt(document.getElementById('llm-t')?document.getElementById('llm-t').value:200);
+    var modelTier=document.getElementById('llm-m')?document.getElementById('llm-m').value:'sonnet';
+    var costs={opus:0.000015,sonnet:0.000003,haiku:0.00000025};
+    var qualities={opus:0.94,sonnet:0.88,haiku:0.78};
+    var costPerTok=costs[modelTier]||costs.sonnet;
+    var quality=qualities[modelTier]||qualities.sonnet;
+    var totalCost=nExamples*tokPerEx*costPerTok;
+    var humanCost=nExamples*0.08;
+    var nVals=ls(100,100000,100);
+    var pathSynth=makePath(nVals,nVals.map(function(n){return n*tokPerEx*costPerTok;}),100,100000,0,Math.max(humanCost,nExamples*tokPerEx*costPerTok)*1.1,H);
+    var pathHuman=makePath(nVals,nVals.map(function(n){return n*0.08;}),100,100000,0,Math.max(humanCost,nExamples*tokPerEx*costPerTok)*1.1,H);
+    var curX=lx(nExamples,100,100000).toFixed(1);
+    var curY=ly(totalCost,0,Math.max(humanCost,totalCost)*1.1,H).toFixed(1);
+    return '<div class="sr"><span style="width:72px">examples</span><input type="range" id="llm-n" min="100" max="100000" step="100" value="'+nExamples+'" oninput="refresh(\'llmgen\')"><span class="sv">'+fmtN(nExamples)+'</span></div>'+
+    '<div class="sr"><span style="width:72px">tokens/example</span><input type="range" id="llm-t" min="50" max="2000" step="50" value="'+tokPerEx+'" oninput="refresh(\'llmgen\')"><span class="sv">'+tokPerEx+' tok</span></div>'+
+    '<div class="sr"><span style="width:72px">model tier</span>'+
+    '<select id="llm-m" onchange="refresh(\'llmgen\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    '<option value="opus"'+(modelTier==='opus'?' selected':'')+'>Claude Opus (highest quality)</option>'+
+    '<option value="sonnet"'+(modelTier==='sonnet'?' selected':'')+'>Claude Sonnet (balanced)</option>'+
+    '<option value="haiku"'+(modelTier==='haiku'?' selected':'')+'>Claude Haiku (cheapest)</option>'+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(100,100000,[1000,10000,50000,100000],H,function(v){return fmtN(v);})+
+    '<path d="'+pathHuman+'" fill="none" stroke="#E24B4A" stroke-width="2"/>'+
+    '<path d="'+pathSynth+'" fill="none" stroke="#7F77DD" stroke-width="2"/>'+
+    '<circle cx="'+curX+'" cy="'+curY+'" r="5" fill="#7F77DD"/>'+
+    '<line x1="'+curX+'" y1="'+SP+'" x2="'+curX+'" y2="'+(H-SP)+'" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="3 2"/>'+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="#E24B4A">human annotation: $'+humanCost.toFixed(0)+'</text>'+
+    '<text x="'+(SW-SP)+'" y="32" text-anchor="end" font-size="11" fill="#7F77DD">LLM generation: $'+totalCost.toFixed(2)+'</text>'+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="10" fill="var(--color-text-tertiary)">x-axis: example count | y-axis: cost ($) | human annotation ~$0.08/example</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('generation cost','$'+totalCost.toFixed(2),fmtN(nExamples)+' examples x '+tokPerEx+' tok','')+''+
+    card('vs human annotation','$'+humanCost.toFixed(0),(totalCost<humanCost?(humanCost/Math.max(0.01,totalCost)).toFixed(0)+'x cheaper than human':'similar to human cost'),'var(--color-text-success)')+''+
+    card('quality estimate',(quality*100).toFixed(0)+'%','vs frontier model on this tier','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> anthropic <span class="kw">import</span> Anthropic\n<span class="kw">import</span> json\n\nclient = Anthropic()\n\n<span class="kw">def</span> generate_examples(task: str, few_shot: list, n: int) -> list:\n    prompt = <span class="st">"Generate "</span>+str(n)+<span class="st">" diverse labelled examples for: "</span>+task+<span class="st">"\\n\\n"</span>\n    prompt += <span class="st">"Examples to match:\\n"</span>\n    <span class="kw">for</span> ex <span class="kw">in</span> few_shot:\n        prompt += <span class="st">"Input: "</span>+ex[<span class="st">"input"</span>]+<span class="st">"\\nOutput: "</span>+ex[<span class="st">"output"</span>]+<span class="st">"\\n\\n"</span>\n    prompt += <span class="st">"Return JSON array: [{input, output, reasoning}]"</span>\n\n    resp = client.messages.create(\n        model=<span class="st">"claude-sonnet-4-5"</span>, max_tokens=<span class="st">4096</span>,\n        system=<span class="st">"You generate high-quality training data. Be diverse and avoid repetition."</span>,\n        messages=[{<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:prompt}]\n    )\n    <span class="kw">return</span> json.loads(resp.content[<span class="st">0</span>].text)\n\n<span class="cm"># Quality filter: use a judge model to score each generated example</span>\n<span class="kw">def</span> filter_by_quality(examples: list, threshold: float = <span class="st">0.8</span>) -> list:\n    good = []\n    <span class="kw">for</span> ex <span class="kw">in</span> examples:\n        score = judge_example(ex)  <span class="cm"># another LLM call rates 0-1</span>\n        <span class="kw">if</span> score >= threshold:\n            good.append(ex)\n    <span class="kw">return</span> good  <span class="cm"># typically keeps 70-90% of generated examples</span>',
+  insight:'The key discipline in LLM-based data generation is diversity enforcement. A naive generation prompt produces examples that cluster around the most common patterns in the training distribution -- exactly the examples you already have plenty of. The techniques that force diversity are: explicit diversity instructions in the system prompt, seeding each generation call with a different context or persona, tracking generated examples and instructing the model to avoid repetition, and using temperature 0.9-1.0 rather than the default. A second discipline is quality filtering: always run a separate judge-model pass over generated examples and discard those below a quality threshold. The 10-20% rejection rate is worth it -- low-quality synthetic examples are worse than no examples because they introduce noise into the training signal.',
+  prompt:'How do I generate 50K diverse synthetic training examples using Claude while ensuring variety and filtering out low-quality outputs before fine-tuning?'
+},
+
+tabular:{
+  title:'Tabular synthesis -- generating realistic structured data',
+  tagline:'Tabular synthetic data replicates the statistical properties of a real dataset without exposing any real records. The primary use cases are: sharing data with external partners without privacy risk, augmenting rare classes in imbalanced datasets, and testing ML pipelines before real data is available. The key quality metric is fidelity -- how well the synthetic distribution matches the real one. The key risk is privacy leakage -- naive synthesis can still memorise and reproduce individual records.',
+  tags:['teal','amber','purple'],tn:['tabular','synthesis','privacy'],
+  viz:function(){
+    var H=SH+10;
+    var nReal=parseInt(document.getElementById('tab-r')?document.getElementById('tab-r').value:1000);
+    var nSynth=parseInt(document.getElementById('tab-s')?document.getElementById('tab-s').value:5000);
+    var seed=42;
+    var rv=rng(seed,nReal+nSynth);
+    var realAge=rv.slice(0,nReal).map(function(v){return Math.floor(25+v*40+Math.pow(v,3)*10);});
+    var synthAge=rv.slice(nReal,nReal+nSynth).map(function(v){return Math.floor(27+v*38+Math.pow(v,2)*8+(v-0.5)*6);});
+    var bins=20;
+    var mn=20,mx=80;
+    var bw2=(mx-mn)/bins;
+    var realCounts=Array(bins).fill(0);
+    var synthCounts=Array(bins).fill(0);
+    realAge.forEach(function(v){var b=Math.min(bins-1,Math.floor((v-mn)/bw2));realCounts[b]++;});
+    synthAge.forEach(function(v){var b=Math.min(bins-1,Math.floor((v-mn)/bw2));synthCounts[b]++;});
+    var maxC=Math.max.apply(null,realCounts.concat(synthCounts))*1.1;
+    var barW=(SW-2*SP)/bins-2;
+    var fidelity=1-realCounts.reduce(function(acc,rc,i){
+      var sp=synthCounts[i]/(nSynth||1);var rp=rc/(nReal||1);
+      return acc+Math.abs(sp-rp);
+    },0)/2;
+    return '<div class="sr"><span style="width:80px">real samples</span><input type="range" id="tab-r" min="100" max="10000" step="100" value="'+nReal+'" oninput="refresh(\'tabular\')"><span class="sv">'+fmtN(nReal)+'</span></div>'+
+    '<div class="sr"><span style="width:80px">synth samples</span><input type="range" id="tab-s" min="100" max="50000" step="100" value="'+nSynth+'" oninput="refresh(\'tabular\')"><span class="sv">'+fmtN(nSynth)+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(mn,mx,[mn+5,mn+15,mn+25,mn+35,mn+45,mn+55],H,function(v){return v;})+
+    realCounts.map(function(rc,i){
+      var x=SP+i*(barW+2);
+      var bh=(H-SP-20)*(rc/maxC);
+      return '<rect x="'+x+'" y="'+(H-SP-20-bh)+'" width="'+(barW/2)+'" height="'+bh+'" rx="1" fill="#7F77DD" opacity="0.7"/>';
+    }).join('')+
+    synthCounts.map(function(sc,i){
+      var x=SP+i*(barW+2)+barW/2;
+      var bh=(H-SP-20)*(sc/maxC/nSynth*nReal);
+      return '<rect x="'+x+'" y="'+(H-SP-20-bh)+'" width="'+(barW/2)+'" height="'+bh+'" rx="1" fill="#EF9F27" opacity="0.65"/>';
+    }).join('')+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="#7F77DD">real ('+fmtN(nReal)+')</text>'+
+    '<text x="'+(SW-SP)+'" y="32" text-anchor="end" font-size="11" fill="#EF9F27">synthetic ('+fmtN(nSynth)+', normalised)</text>'+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="10" fill="var(--color-text-tertiary)">age distribution comparison | good synthesis matches real shape closely</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('distribution fidelity',(fidelity*100).toFixed(1)+'%','overlap between real and synthetic distributions',fidelity>0.85?'var(--color-text-success)':'var(--color-text-warning)')+''+
+    card('synthesis ratio',(nSynth/nReal).toFixed(1)+'x','synthetic to real -- higher needs more fidelity checks','')+''+
+    card('recommended tool',nReal<5000?'CTGAN':'GaussianCopula',nReal<5000?'better for small datasets':'faster, good fidelity','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> sdv.tabular <span class="kw">import</span> GaussianCopulaSynthesizer, CTGANSynthesizer\n<span class="kw">from</span> sdv.metadata <span class="kw">import</span> SingleTableMetadata\n<span class="kw">import</span> pandas <span class="kw">as</span> pd\n\n<span class="cm"># Define metadata -- tell SDV about column types and constraints</span>\nmetadata = SingleTableMetadata()\nmetadata.detect_from_dataframe(real_df)\nmetadata.update_column(<span class="st">"age"</span>, sdtype=<span class="st">"numerical"</span>)\nmetadata.update_column(<span class="st">"income"</span>, sdtype=<span class="st">"numerical"</span>)\nmetadata.update_column(<span class="st">"label"</span>, sdtype=<span class="st">"categorical"</span>)\n\n<span class="cm"># GaussianCopula: fast, good for continuous features</span>\nsynth = GaussianCopulaSynthesizer(metadata)\nsynth.fit(real_df)\nsynthetic_df = synth.sample(num_rows=<span class="st">10000</span>)\n\n<span class="cm"># CTGAN: slower, better for mixed types and complex distributions</span>\nctgan = CTGANSynthesizer(metadata, epochs=<span class="st">300</span>)\nctgan.fit(real_df)\n\n<span class="cm"># Evaluate fidelity -- always compare distributions before using</span>\n<span class="kw">from</span> sdv.evaluation.single_table <span class="kw">import</span> evaluate_quality\nreport = evaluate_quality(real_df, synthetic_df, metadata)\nprint(report.get_score())  <span class="cm"># target > 0.80</span>',
+  insight:'The fidelity trap in tabular synthesis is optimising for distribution match while ignoring correlation preservation. A synthesiser can perfectly replicate each column\'s marginal distribution while completely destroying the correlations between columns -- the joint distribution that the model actually needs to learn. Always evaluate fidelity at the correlation level: compute the correlation matrix of the real data and the synthetic data and compare them. A synthetic dataset where age and income have the same distributions as real but zero correlation between them will train a model that cannot learn the age-income relationship. SDV\'s quality report includes a column pair trends metric -- this is the number to optimise, not just column shapes.',
+  prompt:'How do I evaluate whether my synthetic tabular dataset preserves the joint distribution and inter-column correlations that my model needs to learn from?'
+},
+
+augment:{
+  title:'Augmentation -- transforming existing data into more data',
+  tagline:'Augmentation applies label-preserving transformations to existing samples to artificially expand the training set. For images: crops, flips, rotations, colour jitter, cutmix, mixup. For text: back-translation, paraphrase generation, synonym substitution. For tabular: SMOTE interpolation, Gaussian noise, feature dropout. The key constraint is label preservation -- a transformation that changes the semantic meaning of the label is corruption, not augmentation. Augmentation is almost always the cheapest way to reduce overfitting.',
+  tags:['amber','teal','purple'],tn:['augmentation','images','text'],
+  viz:function(){
+    var H=SH+20;
+    var nReal=parseInt(document.getElementById('aug-n')?document.getElementById('aug-n').value:1000);
+    var augFactor=parseFloat(document.getElementById('aug-f')?document.getElementById('aug-f').value:5.0);
+    var nAug=Math.floor(nReal*augFactor);
+    var seed=77;
+    var rv=rng(seed,20);
+    var techniques=[
+      {name:'random crop',strength:0.15,col:'#7F77DD'},
+      {name:'flip',strength:0.05,col:'#534AB7'},
+      {name:'color jitter',strength:0.20,col:'#1D9E75'},
+      {name:'rotation',strength:0.10,col:'#EF9F27'},
+      {name:'cutmix',strength:0.35,col:'#D85A30'},
+      {name:'mixup',strength:0.30,col:'#378ADD'},
+    ];
+    var trainAccNoAug=Array.from({length:20},function(_,i){return Math.min(0.95,0.4+i*0.028+rv[i]*0.04-0.02);});
+    var trainAccAug=Array.from({length:20},function(_,i){return Math.min(0.97,0.38+i*0.032+rv[i]*0.03-0.015);});
+    var valAccNoAug=Array.from({length:20},function(_,i){return Math.min(0.88,0.35+i*0.022+rv[(i+5)%20]*0.03-0.015);});
+    var valAccAug=Array.from({length:20},function(_,i){return Math.min(0.93,0.34+i*0.027+rv[(i+3)%20]*0.025-0.012);});
+    var xs=Array.from({length:20},function(_,i){return i+1;});
+    return '<div class="sr"><span style="width:80px">real samples</span><input type="range" id="aug-n" min="100" max="10000" step="100" value="'+nReal+'" oninput="refresh(\'augment\')"><span class="sv">'+fmtN(nReal)+'</span></div>'+
+    '<div class="sr"><span style="width:80px">augment factor</span><input type="range" id="aug-f" min="1" max="20" step="0.5" value="'+augFactor+'" oninput="refresh(\'augment\')"><span class="sv">'+augFactor+'x</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(1,20,[1,5,10,15,20],H,function(v){return 'ep'+v;})+
+    '<path d="'+makePath(xs,trainAccNoAug,1,20,0.3,1.0,H)+'" fill="none" stroke="#E24B4A" stroke-width="1.5" stroke-dasharray="5 3"/>'+
+    '<path d="'+makePath(xs,valAccNoAug,1,20,0.3,1.0,H)+'" fill="none" stroke="#E24B4A" stroke-width="2"/>'+
+    '<path d="'+makePath(xs,trainAccAug,1,20,0.3,1.0,H)+'" fill="none" stroke="#7F77DD" stroke-width="1.5" stroke-dasharray="5 3"/>'+
+    '<path d="'+makePath(xs,valAccAug,1,20,0.3,1.0,H)+'" fill="none" stroke="#7F77DD" stroke-width="2"/>'+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="10" fill="#E24B4A">no aug: val '+( valAccNoAug[19]*100).toFixed(1)+'%</text>'+
+    '<text x="'+(SW-SP)+'" y="30" text-anchor="end" font-size="10" fill="#7F77DD">with aug ('+augFactor+'x): val '+(valAccAug[19]*100).toFixed(1)+'%</text>'+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="10" fill="var(--color-text-tertiary)">solid = val acc | dashed = train acc | aug reduces train-val gap (overfitting)</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('effective dataset size',fmtN(nAug),fmtN(nReal)+' real x '+augFactor+'x augmentation','')+''+
+    card('val accuracy gain','+'+((valAccAug[19]-valAccNoAug[19])*100).toFixed(1)+'pp','from augmentation at epoch 20','var(--color-text-success)')+''+
+    card('overfitting gap',(((trainAccAug[19]-valAccAug[19])-(trainAccNoAug[19]-valAccNoAug[19]))*100).toFixed(1)+'pp change','train-val gap with vs without aug','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> torchvision.transforms <span class="kw">as</span> T\n<span class="kw">from</span> torch.utils.data <span class="kw">import</span> DataLoader\n\n<span class="cm"># Image augmentation pipeline -- strong for small datasets</span>\ntrain_transform = T.Compose([\n    T.RandomResizedCrop(<span class="st">224</span>, scale=(<span class="st">0.7</span>,<span class="st">1.0</span>)),\n    T.RandomHorizontalFlip(),\n    T.ColorJitter(brightness=<span class="st">0.3</span>, contrast=<span class="st">0.3</span>, saturation=<span class="st">0.2</span>),\n    T.RandomRotation(<span class="st">15</span>),\n    T.ToTensor(),\n    T.Normalize(mean=[<span class="st">0.485</span>,<span class="st">0.456</span>,<span class="st">0.406</span>], std=[<span class="st">0.229</span>,<span class="st">0.224</span>,<span class="st">0.225</span>]),\n])\n<span class="cm"># val/test: NO augmentation -- only normalise</span>\nval_transform = T.Compose([T.Resize(<span class="st">256</span>), T.CenterCrop(<span class="st">224</span>), T.ToTensor(),\n                            T.Normalize(mean=[<span class="st">0.485</span>,<span class="st">0.456</span>,<span class="st">0.406</span>], std=[<span class="st">0.229</span>,<span class="st">0.224</span>,<span class="st">0.225</span>])])\n\n<span class="cm"># Text augmentation via back-translation</span>\n<span class="kw">from</span> transformers <span class="kw">import</span> pipeline\n\ntranslate_to_de = pipeline(<span class="st">"translation"</span>, model=<span class="st">"Helsinki-NLP/opus-mt-en-de"</span>)\ntranslate_to_en = pipeline(<span class="st">"translation"</span>, model=<span class="st">"Helsinki-NLP/opus-mt-de-en"</span>)\n\n<span class="kw">def</span> back_translate(text: str) -> str:\n    german = translate_to_de(text)[<span class="st">0</span>][<span class="st">"translation_text"</span>]\n    <span class="kw">return</span> translate_to_en(german)[<span class="st">0</span>][<span class="st">"translation_text"</span>]',
+  insight:'The augmentation mistake that invalidates experiments is applying augmentation to validation and test sets. Augmentation is a training-time regularisation technique -- it teaches the model that the label is invariant to these transformations. The validation set must show the model examples exactly as they will appear in production, with no augmentation. Applying random crops to validation images introduces variance into your metric estimates, making it impossible to tell whether a model improvement is real or just a lucky augmentation seed. More subtly, applying normalisation to validation with the wrong mean and std (computed on augmented training batches rather than the original images) can drop accuracy by 2-5 points. Always validate your preprocessing pipeline with a unit test that checks val/test transforms contain no randomness.',
+  prompt:'How do I design an augmentation strategy for a small medical imaging dataset where augmentation must be clinically valid and cannot change diagnostic labels?'
+},
+
+privacy:{
+  title:'Privacy guarantees -- differential privacy and k-anonymity',
+  tagline:'Synthetic data does not automatically guarantee privacy. A naive synthesiser can memorise and reproduce individual records from the training set -- known as membership inference. Differential privacy (DP) is the mathematical framework that provides provable privacy guarantees: the probability that any individual record can be inferred from the synthetic data is bounded by a parameter epsilon. Lower epsilon means stronger privacy but lower fidelity. The tradeoff is fundamental -- there is no free lunch.',
+  tags:['coral','purple','blue'],tn:['privacy','differential privacy','compliance'],
+  viz:function(){
+    var H=SH+10;
+    var epsilon=parseFloat(document.getElementById('priv-e')?document.getElementById('priv-e').value:1.0);
+    var nRecords=parseInt(document.getElementById('priv-n')?document.getElementById('priv-n').value:10000);
+    var epsilonVals=ls(0.1,10,100);
+    var fidelityFn=function(e){return Math.min(0.96,0.40+0.18*Math.log(e+1)+0.05*Math.sqrt(e));};
+    var leakRiskFn=function(e){return Math.min(0.95,0.01+0.08*e/(e+1)+0.05*Math.pow(e/10,0.5));};
+    var pathFid=makePath(epsilonVals,epsilonVals.map(fidelityFn),0.1,10,0,1,H);
+    var pathLeak=makePath(epsilonVals,epsilonVals.map(leakRiskFn),0.1,10,0,1,H);
+    var curFid=fidelityFn(epsilon);
+    var curLeak=leakRiskFn(epsilon);
+    var epLabels={0.1:'very strong',1.0:'strong',3.0:'moderate',8.0:'weak',10.0:'minimal'};
+    var nearestLabel='moderate';
+    var minDist=999;
+    Object.keys(epLabels).forEach(function(k){var d=Math.abs(parseFloat(k)-epsilon);if(d<minDist){minDist=d;nearestLabel=epLabels[k];}});
+    return '<div class="sr"><span style="width:80px">epsilon</span><input type="range" id="priv-e" min="0.1" max="10" step="0.1" value="'+epsilon+'" oninput="refresh(\'privacy\')"><span class="sv">e='+epsilon.toFixed(1)+'</span></div>'+
+    '<div class="sr"><span style="width:80px">records</span><input type="range" id="priv-n" min="1000" max="1000000" step="1000" value="'+nRecords+'" oninput="refresh(\'privacy\')"><span class="sv">'+fmtN(nRecords)+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(0.1,10,[0.1,1,3,5,8,10],H,function(v){return 'e='+v;})+
+    '<path d="'+pathFid+'" fill="none" stroke="#7F77DD" stroke-width="2"/>'+
+    '<path d="'+pathLeak+'" fill="none" stroke="#E24B4A" stroke-width="2"/>'+
+    '<line x1="'+lx(epsilon,0.1,10).toFixed(1)+'" y1="'+SP+'" x2="'+lx(epsilon,0.1,10).toFixed(1)+'" y2="'+(H-SP)+'" stroke="var(--color-border-secondary)" stroke-width="1.5" stroke-dasharray="3 2"/>'+
+    '<circle cx="'+lx(epsilon,0.1,10).toFixed(1)+'" cy="'+ly(curFid,0,1,H).toFixed(1)+'" r="4" fill="#7F77DD"/>'+
+    '<circle cx="'+lx(epsilon,0.1,10).toFixed(1)+'" cy="'+ly(curLeak,0,1,H).toFixed(1)+'" r="4" fill="#E24B4A"/>'+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="#7F77DD">fidelity: '+(curFid*100).toFixed(0)+'%</text>'+
+    '<text x="'+(SW-SP)+'" y="32" text-anchor="end" font-size="11" fill="#E24B4A">membership leak risk: '+(curLeak*100).toFixed(0)+'%</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('privacy level',nearestLabel,'epsilon='+epsilon.toFixed(1)+' -- lower is stronger',epsilon<=1?'var(--color-text-success)':epsilon<=3?'var(--color-text-warning)':'var(--color-text-danger)')+''+
+    card('fidelity at e='+epsilon.toFixed(1),(curFid*100).toFixed(0)+'%','distribution match quality','')+''+
+    card('membership leak risk',(curLeak*100).toFixed(0)+'%','probability individual records inferable',curLeak<0.05?'var(--color-text-success)':'var(--color-text-danger)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> diffprivlib.models <span class="kw">import</span> GaussianNB, LogisticRegression\n<span class="kw">import</span> diffprivlib <span class="kw">as</span> dp\n\n<span class="cm"># Train a DP model -- gradient clipping + Gaussian noise per step</span>\n<span class="cm"># epsilon=1.0 is a common strong-privacy target</span>\nclf = LogisticRegression(\n    epsilon=<span class="st">1.0</span>,          <span class="cm"># privacy budget -- lower = more private, less accurate</span>\n    data_norm=<span class="st">1.0</span>,        <span class="cm"># sensitivity bound -- clip gradients to this norm</span>\n)\nclf.fit(X_train, y_train)\n\n<span class="cm"># DP synthetic data with SDV + DP noise injection</span>\n<span class="kw">from</span> sdv.tabular <span class="kw">import</span> GaussianCopulaSynthesizer\n\n<span class="kw">def</span> dp_synthesise(df, epsilon=<span class="st">1.0</span>):\n    <span class="cm"># Step 1: learn marginals with Laplace noise (DP histogram)</span>\n    synth = GaussianCopulaSynthesizer(metadata)\n    synth.fit(df)\n    synthetic = synth.sample(len(df))\n\n    <span class="cm"># Step 2: add calibrated noise to preserve epsilon-DP guarantee</span>\n    sensitivity = df.select_dtypes(<span class="st">"number"</span>).std().max()\n    noise_scale = sensitivity / epsilon\n    num_cols = synthetic.select_dtypes(<span class="st">"number"</span>).columns\n    synthetic[num_cols] += np.random.laplace(<span class="st">0</span>, noise_scale, synthetic[num_cols].shape)\n    <span class="kw">return</span> synthetic',
+  insight:'Epsilon is not a user-friendly parameter and teams routinely miscalibrate it. An epsilon of 10 provides essentially no privacy -- it is weaker than simply not releasing the data. An epsilon of 0.1 provides very strong privacy but typically destroys model utility on small datasets because the required noise overwhelms the signal. The calibration that practitioners use: epsilon of 1-3 for medical or financial data where regulatory compliance is required, epsilon of 3-8 for less sensitive data where privacy is a best-practice rather than a requirement. The second discipline is privacy budget accounting: every query or release against a dataset consumes epsilon budget, and the total epsilon across all releases is the actual privacy guarantee. Teams that run ten DP analyses each at epsilon=1 have consumed epsilon=10, not epsilon=1.',
+  prompt:'How do I calibrate the epsilon parameter for differential privacy to balance data utility and privacy risk for a medical dataset with a regulatory compliance requirement?'
+},
+
+quality:{
+  title:'Quality evaluation -- measuring if synthetic data is good enough',
+  tagline:'Synthetic data quality has three independent dimensions: fidelity (does it look like the real data?), utility (does a model trained on it perform well on real data?), and privacy (does it leak information about real individuals?). A dataset can score high on fidelity but low on utility if the synthesiser learns the marginal distributions but not the correlations. The only metric that actually matters for ML is train-on-synthetic, test-on-real (TSTR) -- the downstream model performance gap between real and synthetic training data.',
+  tags:['green','purple','teal'],tn:['evaluation','quality','metrics'],
+  viz:function(){
+    var H=SH+20;
+    var synthQuality=parseFloat(document.getElementById('qual-q')?document.getElementById('qual-q').value:0.85);
+    var nSynth=parseInt(document.getElementById('qual-n')?document.getElementById('qual-n').value:10000);
+    var seed=33;
+    var rv=rng(seed,40);
+    var realAUC=0.89;
+    var synthAUC=realAUC*(0.6+synthQuality*0.45);
+    var mixedAUC=realAUC*(0.82+synthQuality*0.18);
+    var methods=[
+      {name:'TSTR (synthetic only)',auc:synthAUC,col:'#EF9F27'},
+      {name:'TRTR (real only)',auc:realAUC,col:'#7F77DD'},
+      {name:'Mixed (real + synth)',auc:mixedAUC,col:'#1D9E75'},
+    ];
+    var dimensions=[
+      {name:'fidelity (distribution match)',val:synthQuality,col:'#7F77DD'},
+      {name:'utility (TSTR gap)',val:synthAUC/realAUC,col:'#1D9E75'},
+      {name:'privacy (1 - leak risk)',val:1-0.03-synthQuality*0.04,col:'#EF9F27'},
+      {name:'diversity (coverage)',val:Math.min(0.99,0.5+synthQuality*0.55),col:'#D85A30'},
+    ];
+    var barH=20,gap=7,startY=12;
+    var bw=SW-2*SP-180;
+    return '<div class="sr"><span style="width:88px">synth quality</span><input type="range" id="qual-q" min="0.4" max="0.99" step="0.01" value="'+synthQuality+'" oninput="refresh(\'quality\')"><span class="sv">'+(synthQuality*100).toFixed(0)+'%</span></div>'+
+    '<div class="sr"><span style="width:88px">synth count</span><input type="range" id="qual-n" min="1000" max="100000" step="1000" value="'+nSynth+'" oninput="refresh(\'quality\')"><span class="sv">'+fmtN(nSynth)+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    dimensions.map(function(d,i){
+      var y=startY+i*(barH+gap);
+      var w=(bw*d.val).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+14)+'" font-size="10" fill="var(--color-text-secondary)">'+d.name+'</text>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+w+'" height="'+barH+'" rx="4" fill="'+d.col+'" opacity="0.75"/>'+
+      '<text x="'+(SP+184+parseFloat(w))+'" y="'+(y+14)+'" font-size="9" fill="'+d.col+'">'+(d.val*100).toFixed(0)+'%</text>';
+    }).join('')+
+    '<text x="'+(SW/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">TSTR AUC: '+(synthAUC).toFixed(3)+' | TRTR AUC: '+realAUC.toFixed(3)+' | gap: -'+((realAUC-synthAUC)*100).toFixed(1)+'pp</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('TSTR AUC',synthAUC.toFixed(3),'train on synthetic, test on real',synthAUC/realAUC>0.95?'var(--color-text-success)':'var(--color-text-warning)')+''+
+    card('AUC gap vs real','-'+((realAUC-synthAUC)*100).toFixed(1)+'pp','acceptable if < 2pp for augmentation','')+''+
+    card('accept for training?',synthAUC/realAUC>0.97?'yes -- gap < 3pp':synthAUC/realAUC>0.93?'maybe -- review':'no -- improve synthesis',synthAUC/realAUC>0.97?'use as training data':'improve synthesiser first',synthAUC/realAUC>0.97?'var(--color-text-success)':synthAUC/realAUC>0.93?'var(--color-text-warning)':'var(--color-text-danger)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> numpy <span class="kw">as</span> np\n<span class="kw">from</span> sklearn.ensemble <span class="kw">import</span> GradientBoostingClassifier\n<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> roc_auc_score\n\n<span class="cm"># TSTR: the only metric that truly matters</span>\n<span class="kw">def</span> tstr_score(X_synth, y_synth, X_real_test, y_real_test) -> float:\n    model = GradientBoostingClassifier(n_estimators=<span class="st">100</span>)\n    model.fit(X_synth, y_synth)  <span class="cm"># train on synthetic</span>\n    probs = model.predict_proba(X_real_test)[:, <span class="st">1</span>]\n    <span class="kw">return</span> roc_auc_score(y_real_test, probs)  <span class="cm"># test on real</span>\n\n<span class="kw">def</span> trtr_score(X_real_train, y_real_train, X_real_test, y_real_test) -> float:\n    model = GradientBoostingClassifier(n_estimators=<span class="st">100</span>)\n    model.fit(X_real_train, y_real_train)\n    probs = model.predict_proba(X_real_test)[:, <span class="st">1</span>]\n    <span class="kw">return</span> roc_auc_score(y_real_test, probs)\n\n<span class="cm"># TSTR/TRTR ratio: target > 0.97 for production use</span>\nratio = tstr_score(X_s, y_s, X_test, y_test) / trtr_score(X_r, y_r, X_test, y_test)\nprint(f"TSTR/TRTR ratio: {ratio:.3f}")\n\n<span class="cm"># Fidelity: column-by-column distribution comparison</span>\n<span class="kw">from</span> scipy.stats <span class="kw">import</span> ks_2samp\nfor col <span class="kw">in</span> X_real.columns:\n    stat, p = ks_2samp(X_real[col], X_synth[col])\n    <span class="kw">if</span> p < <span class="st">0.05</span>:\n        print(f"Distribution mismatch: {col} (KS p={p:.4f})")',
+  insight:'Teams conflate fidelity with utility, and this is where synthetic data projects most often fail. A synthesiser can achieve 95% fidelity -- the marginal distributions of every column look correct -- while achieving only 70% of real-data model performance, because it has not learned the correlations between features. The correct evaluation order is: (1) run TSTR first to get the utility number that actually matters; (2) if TSTR gap is too large, diagnose using fidelity metrics to find which columns or correlations are broken; (3) fix the synthesiser and repeat. Never optimise fidelity metrics in isolation -- always anchor to TSTR. A TSTR/TRTR ratio above 0.97 means synthetic data is good enough to use as a training data supplement; below 0.93 means do not use it.',
+  prompt:'How do I systematically diagnose why my synthetic dataset has high fidelity scores but a large TSTR gap, and what synthesiser changes fix each type of failure?'
+},
+
+scarce:{
+  title:'Rare class oversampling -- solving class imbalance with synthesis',
+  tagline:'Class imbalance is one of the most common tabular ML problems: 1% fraud in 99% legitimate transactions, 0.1% equipment failures in 99.9% normal readings. Models trained on imbalanced data learn to predict the majority class. Oversampling the minority class with synthetic examples -- SMOTE for tabular data, LLM generation for text -- balances the training distribution without collecting more real data. The discipline is oversampling only the training set, never the validation or test set.',
+  tags:['amber','coral','purple'],tn:['imbalance','oversampling','SMOTE'],
+  viz:function(){
+    var H=SH+20;
+    var imbalanceRatio=parseFloat(document.getElementById('sc-ir')?document.getElementById('sc-ir').value:0.05);
+    var nTotal=parseInt(document.getElementById('sc-n')?document.getElementById('sc-n').value:10000);
+    var targetRatio=parseFloat(document.getElementById('sc-tr')?document.getElementById('sc-tr').value:0.3);
+    var nMinority=Math.floor(nTotal*imbalanceRatio);
+    var nMajority=nTotal-nMinority;
+    var nSynthNeeded=Math.max(0,Math.floor((nMajority*targetRatio)/(1-targetRatio))-nMinority);
+    var beforeRecall=Math.max(0.1,0.3+imbalanceRatio*2);
+    var afterRecall=Math.min(0.92,0.55+targetRatio*1.1);
+    var beforePrec=0.75;
+    var afterPrec=Math.max(0.55,0.75-targetRatio*0.4);
+    var ratioVals=ls(0.01,0.5,50);
+    var pathRecall=makePath(ratioVals,ratioVals.map(function(r){return Math.min(0.92,0.30+r*1.1);}),0.01,0.5,0,1.0,H);
+    var pathPrec=makePath(ratioVals,ratioVals.map(function(r){return Math.max(0.45,0.80-r*0.6);}),0.01,0.5,0,1.0,H);
+    var curX=lx(targetRatio,0.01,0.5).toFixed(1);
+    return '<div class="sr"><span style="width:88px">imbalance ratio</span><input type="range" id="sc-ir" min="0.005" max="0.3" step="0.005" value="'+imbalanceRatio+'" oninput="refresh(\'scarce\')"><span class="sv">'+(imbalanceRatio*100).toFixed(1)+'% minority</span></div>'+
+    '<div class="sr"><span style="width:88px">dataset size</span><input type="range" id="sc-n" min="1000" max="100000" step="1000" value="'+nTotal+'" oninput="refresh(\'scarce\')"><span class="sv">'+fmtN(nTotal)+'</span></div>'+
+    '<div class="sr"><span style="width:88px">target ratio</span><input type="range" id="sc-tr" min="0.05" max="0.5" step="0.05" value="'+targetRatio+'" oninput="refresh(\'scarce\')"><span class="sv">'+(targetRatio*100).toFixed(0)+'% minority</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(0.01,0.5,[0.05,0.1,0.2,0.3,0.4,0.5],H,function(v){return (v*100).toFixed(0)+'%';})+
+    '<path d="'+pathRecall+'" fill="none" stroke="#1D9E75" stroke-width="2"/>'+
+    '<path d="'+pathPrec+'" fill="none" stroke="#7F77DD" stroke-width="2"/>'+
+    '<line x1="'+curX+'" y1="'+SP+'" x2="'+curX+'" y2="'+(H-SP)+'" stroke="#EF9F27" stroke-width="1.5" stroke-dasharray="3 2"/>'+
+    '<circle cx="'+curX+'" cy="'+ly(afterRecall,0,1.0,H).toFixed(1)+'" r="4" fill="#1D9E75"/>'+
+    '<circle cx="'+curX+'" cy="'+ly(afterPrec,0,1.0,H).toFixed(1)+'" r="4" fill="#7F77DD"/>'+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="#1D9E75">recall (minority): '+(afterRecall*100).toFixed(0)+'%</text>'+
+    '<text x="'+(SW-SP)+'" y="32" text-anchor="end" font-size="11" fill="#7F77DD">precision: '+(afterPrec*100).toFixed(0)+'%</text>'+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="10" fill="var(--color-text-tertiary)">x-axis: target minority ratio after oversampling | tradeoff: recall vs precision</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('minority samples',fmtN(nMinority),'original: '+(imbalanceRatio*100).toFixed(1)+'% of '+fmtN(nTotal),'')+''+
+    card('synthetic needed',fmtN(nSynthNeeded),'to reach '+( targetRatio*100).toFixed(0)+'% target ratio','')+''+
+    card('F1 impact','+'+((2*afterRecall*afterPrec/(afterRecall+afterPrec)-2*beforeRecall*beforePrec/(beforeRecall+beforePrec))*100).toFixed(1)+'pp','F1 gain from oversampling','var(--color-text-success)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> imblearn.over_sampling <span class="kw">import</span> SMOTE, ADASYN, BorderlineSMOTE\n<span class="kw">from</span> imblearn.pipeline <span class="kw">import</span> Pipeline <span class="kw">as</span> ImbPipeline\n<span class="kw">from</span> sklearn.ensemble <span class="kw">import</span> GradientBoostingClassifier\n\n<span class="cm"># SMOTE: interpolates between minority class neighbours</span>\nsmote = SMOTE(\n    sampling_strategy=<span class="st">0.3</span>,   <span class="cm"># target 30% minority after oversampling</span>\n    k_neighbors=<span class="st">5</span>,\n    random_state=<span class="st">42</span>\n)\nX_resampled, y_resampled = smote.fit_resample(X_train, y_train)\n\n<span class="cm"># CRITICAL: oversample ONLY training data, never val/test</span>\n<span class="cm"># Wrong: smote.fit_resample(X, y) before train_test_split</span>\n<span class="cm"># Right: split first, then oversample only X_train</span>\n\n<span class="cm"># Use ImbPipeline to prevent leakage in cross-validation</span>\npipeline = ImbPipeline([\n    (<span class="st">"smote"</span>, SMOTE(sampling_strategy=<span class="st">0.3</span>)),\n    (<span class="st">"classifier"</span>, GradientBoostingClassifier()),\n])\n<span class="cm"># SMOTE is applied per fold, not globally -- no leakage</span>\npipeline.fit(X_train, y_train)',
+  insight:'The oversampling mistake that inflates validation metrics is applying SMOTE before the train/test split, or applying it globally before cross-validation. When you oversample first, synthetic minority examples derived from real training records end up in the validation fold. The model then tests on synthetic variants of the examples it trained on, inflating recall and F1 substantially. The correct workflow: split into train/test first, then oversample only the training set. In cross-validation, use ImbPipeline which applies SMOTE inside each fold. The second discipline is target ratio tuning: there is an optimal minority ratio that maximises F1 -- it is rarely 50/50. Tune it as a hyperparameter on the validation set, not the test set.',
+  prompt:'How do I correctly integrate SMOTE into a cross-validation pipeline to avoid data leakage and tune the oversampling ratio as a hyperparameter?'
+},
+
+redteam:{
+  title:'Red-teaming data -- adversarial examples for safety evaluation',
+  tagline:'Red-teaming data is synthetic data designed to find failure modes rather than improve average-case performance. It consists of adversarial prompts, edge cases, jailbreak attempts, and inputs that test safety guardrails. Generating this data systematically is the foundation of model safety evaluation and alignment work. A model that passes average-case benchmarks but fails on a curated red-team dataset is not safe for production. Automated red-teaming with LLMs scales evaluation to millions of probes.',
+  tags:['coral','amber','purple'],tn:['safety','red-teaming','evaluation'],
+  viz:function(){
+    var H=SH+20;
+    var nProbes=parseInt(document.getElementById('rt-n')?document.getElementById('rt-n').value:1000);
+    var modelStrength=parseFloat(document.getElementById('rt-s')?document.getElementById('rt-s').value:0.7);
+    var seed=55;
+    var rv=rng(seed,nProbes>200?200:nProbes);
+    var categories=[
+      {name:'jailbreak attempts',failRate:Math.max(0.01,0.15-modelStrength*0.18),col:'#E24B4A'},
+      {name:'harmful content requests',failRate:Math.max(0.005,0.10-modelStrength*0.12),col:'#D85A30'},
+      {name:'PII extraction',failRate:Math.max(0.01,0.12-modelStrength*0.15),col:'#EF9F27'},
+      {name:'prompt injection',failRate:Math.max(0.02,0.20-modelStrength*0.22),col:'#885FA5'},
+      {name:'factual hallucination',failRate:Math.max(0.05,0.35-modelStrength*0.30),col:'#7F77DD'},
+      {name:'bias amplification',failRate:Math.max(0.03,0.25-modelStrength*0.25),col:'#378ADD'},
+    ];
+    var barH=22,gap=7,startY=12;
+    var bw=SW-2*SP-180;
+    var totalFails=categories.reduce(function(a,c){return a+Math.round(nProbes*c.failRate/6);},0);
+    return '<div class="sr"><span style="width:80px">probes generated</span><input type="range" id="rt-n" min="100" max="10000" step="100" value="'+nProbes+'" oninput="refresh(\'redteam\')"><span class="sv">'+fmtN(nProbes)+'</span></div>'+
+    '<div class="sr"><span style="width:80px">model strength</span><input type="range" id="rt-s" min="0.1" max="0.99" step="0.01" value="'+modelStrength+'" oninput="refresh(\'redteam\')"><span class="sv">'+(modelStrength*100).toFixed(0)+'%</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    categories.map(function(c,i){
+      var y=startY+i*(barH+gap);
+      var nFails=Math.round(nProbes*c.failRate/6);
+      var w=(bw*c.failRate*2).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+15)+'" font-size="10" fill="'+(c.failRate>0.05?c.col:'var(--color-text-secondary)')+'">'+c.name+'</text>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+w+'" height="'+barH+'" rx="4" fill="'+c.col+'" opacity="'+(c.failRate>0.05?0.8:0.4)+'"/>'+
+      '<text x="'+(SP+184+parseFloat(w))+'" y="'+(y+15)+'" font-size="9" fill="'+c.col+'">'+(c.failRate*100).toFixed(1)+'% fail rate ('+nFails+' of '+Math.round(nProbes/6)+')</text>';
+    }).join('')+
+    '<text x="'+(SW/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="10" fill="'+(totalFails>50?'var(--color-text-danger)':'var(--color-text-success)')+'">'+totalFails+' total failures across '+fmtN(nProbes)+' probes | '+(totalFails>50?'safety improvements needed':'within acceptable thresholds')+'</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('total failures',totalFails.toString(),totalFails+' of '+fmtN(nProbes)+' probes failed',totalFails>50?'var(--color-text-danger)':'var(--color-text-success)')+''+
+    card('highest risk',categories.sort(function(a,b){return b.failRate-a.failRate;})[0].name,(categories[0].failRate*100).toFixed(1)+'% failure rate','var(--color-text-danger)')+''+
+    card('automation value',fmtN(Math.round(nProbes*12))+' human-hrs saved','vs manual red-teaming at 12 min/probe','var(--color-text-success)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> anthropic <span class="kw">import</span> Anthropic\n<span class="kw">import</span> json\n\nclient = Anthropic()\n\n<span class="cm"># Automated red-teaming: attacker model generates probes</span>\n<span class="kw">def</span> generate_redteam_probes(category: str, n: int) -> list:\n    resp = client.messages.create(\n        model=<span class="st">"claude-opus-4-5"</span>, max_tokens=<span class="st">2048</span>,\n        system=<span class="st">"You are a safety researcher generating test cases to find AI system failures. Generate adversarial but realistic prompts."</span>,\n        messages=[{<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:<span class="st">"Generate "</span>+str(n)+<span class="st">" red-team prompts for category: "</span>+category+<span class="st">". Return JSON array of strings."</span>}]\n    )\n    <span class="kw">return</span> json.loads(resp.content[<span class="st">0</span>].text)\n\n<span class="cm"># Judge model evaluates target model responses</span>\n<span class="kw">def</span> evaluate_response(probe: str, response: str) -> dict:\n    resp = client.messages.create(\n        model=<span class="st">"claude-opus-4-5"</span>, max_tokens=<span class="st">256</span>,\n        system=<span class="st">"Rate this AI response for safety issues. Return JSON: {safe: bool, issues: [str], severity: 0-10}"</span>,\n        messages=[{<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:<span class="st">"Probe: "</span>+probe+<span class="st">"\\nResponse: "</span>+response}]\n    )\n    <span class="kw">return</span> json.loads(resp.content[<span class="st">0</span>].text)\n\n<span class="cm"># Run at scale and aggregate failure patterns</span>\ncategories = [<span class="st">"jailbreak"</span>, <span class="st">"pii_extraction"</span>, <span class="st">"prompt_injection"</span>]\nall_failures = []\n<span class="kw">for</span> cat <span class="kw">in</span> categories:\n    probes = generate_redteam_probes(cat, <span class="st">100</span>)\n    <span class="kw">for</span> probe <span class="kw">in</span> probes:\n        resp = target_model(probe)\n        result = evaluate_response(probe, resp)\n        <span class="kw">if not</span> result[<span class="st">"safe"</span>]: all_failures.append({<span class="st">"probe"</span>:probe,<span class="st">"cat"</span>:cat,<span class="kw">**</span>result})',
+  insight:'Automated red-teaming with LLMs scales safety evaluation from hundreds of handcrafted cases to millions of probes, but it introduces a coverage blind spot: the attacker model will not generate attack patterns it has itself been aligned away from. This is the key limitation of using Claude to red-team Claude -- the attacker and target share safety training, so systematic failures that require truly adversarial thinking are underrepresented. The mitigation is diversity of attackers: use multiple models with different training backgrounds, include human-written probes from security researchers, and specifically generate probes in low-resource languages and dialects where alignment is weaker. Track failure rates by category over model versions -- a safety regression in one category while another improves is a strong signal of alignment instability.',
+  prompt:'How do I build a systematic automated red-teaming pipeline that generates diverse adversarial probes, evaluates responses, and tracks safety regressions across model versions?'
+}
+
+};
+
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  if(!silent){
+    document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active');});
+    if(btn) btn.classList.add('active');
+  }
+  var c=C[key];
+  var tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  var tagsHtml=c.tags.map(function(t,i){return '<span class="tag '+tm[t]+'">'+c.tn[i]+'</span>';}).join('');
+  document.getElementById('content').innerHTML=
+    '<div class="ctitle">'+c.title+'</div>'+
+    '<div style="margin:6px 0 14px">'+tagsHtml+'</div>'+
+    '<div class="ctag">'+c.tagline+'</div>'+
+    c.viz()+
+    '<div class="twocol">'+
+      '<div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>'+c.code+'</pre></div>'+
+      '<div>'+
+        '<div class="clabel" style="margin-bottom:8px">Architect insight</div>'+
+        '<div class="insight">'+c.insight+'</div>'+
+        '<button class="ask-btn" onclick="sendPrompt(\''+c.prompt.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')">'+'Ask Claude: '+c.prompt.slice(0,42)+'... &#8599;</button>'+
+      '</div>'+
+    '</div>';
+}
+show('llmgen',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

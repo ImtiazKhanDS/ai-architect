@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans, sans-serif); background: transparent; color: var(--color-text-primary); padding: 20px 0; }
+
+  h2.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+
+  .intro { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 20px; line-height: 1.5; }
+
+  .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+
+  .pillar { border-radius: 12px; border: 1px solid; padding: 14px 14px 12px; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+  .pillar:hover { transform: translateY(-2px); }
+  .pillar.active { outline: 2px solid; outline-offset: 2px; }
+
+  .pillar-icon { font-size: 20px; margin-bottom: 6px; display: block; }
+  .pillar-title { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
+  .pillar-sub { font-size: 11px; line-height: 1.4; }
+
+  /* Colors */
+  .p-foundations { background: #EEEDFE; border-color: #AFA9EC; color: #3C3489; }
+  .p-foundations .pillar-sub { color: #534AB7; }
+  .p-foundations.active { outline-color: #534AB7; }
+
+  .p-ml { background: #E1F5EE; border-color: #5DCAA5; color: #085041; }
+  .p-ml .pillar-sub { color: #0F6E56; }
+  .p-ml.active { outline-color: #0F6E56; }
+
+  .p-systems { background: #E6F1FB; border-color: #85B7EB; color: #0C447C; }
+  .p-systems .pillar-sub { color: #185FA5; }
+  .p-systems.active { outline-color: #185FA5; }
+
+  .p-data { background: #FAEEDA; border-color: #EF9F27; color: #633806; }
+  .p-data .pillar-sub { color: #854F0B; }
+  .p-data.active { outline-color: #854F0B; }
+
+  .p-product { background: #FAECE7; border-color: #F0997B; color: #4A1B0C; }
+  .p-product .pillar-sub { color: #993C1D; }
+  .p-product.active { outline-color: #993C1D; }
+
+  .p-ethics { background: #FCEBEB; border-color: #F09595; color: #501313; }
+  .p-ethics .pillar-sub { color: #A32D2D; }
+  .p-ethics.active { outline-color: #A32D2D; }
+
+  @media (prefers-color-scheme: dark) {
+    .p-foundations { background: #26215C; border-color: #7F77DD; color: #CECBF6; }
+    .p-foundations .pillar-sub { color: #AFA9EC; }
+    .p-ml { background: #04342C; border-color: #1D9E75; color: #9FE1CB; }
+    .p-ml .pillar-sub { color: #5DCAA5; }
+    .p-systems { background: #042C53; border-color: #378ADD; color: #B5D4F4; }
+    .p-systems .pillar-sub { color: #85B7EB; }
+    .p-data { background: #412402; border-color: #BA7517; color: #FAC775; }
+    .p-data .pillar-sub { color: #EF9F27; }
+    .p-product { background: #4A1B0C; border-color: #D85A30; color: #F5C4B3; }
+    .p-product .pillar-sub { color: #F0997B; }
+    .p-ethics { background: #501313; border-color: #E24B4A; color: #F7C1C1; }
+    .p-ethics .pillar-sub { color: #F09595; }
+  }
+
+  .detail-panel { border-radius: 12px; border: 1px solid var(--color-border-tertiary); background: var(--color-background-secondary); padding: 18px; min-height: 200px; }
+  .detail-panel h3 { font-size: 15px; font-weight: 500; margin-bottom: 12px; color: var(--color-text-primary); }
+
+  .topics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .topic { border-radius: 8px; border: 1px solid var(--color-border-tertiary); background: var(--color-background-primary); padding: 10px 12px; cursor: pointer; transition: border-color 0.15s; }
+  .topic:hover { border-color: var(--color-border-primary); }
+  .topic-name { font-size: 13px; font-weight: 500; margin-bottom: 2px; color: var(--color-text-primary); }
+  .topic-desc { font-size: 11px; color: var(--color-text-secondary); line-height: 1.4; }
+
+  .depth-tag { display: inline-block; font-size: 10px; font-weight: 500; border-radius: 4px; padding: 1px 5px; margin-left: 5px; vertical-align: middle; }
+  .depth-core { background: #E1F5EE; color: #0F6E56; }
+  .depth-deep { background: #EEEDFE; color: #534AB7; }
+  .depth-edge { background: #FAEEDA; color: #854F0B; }
+
+  @media (prefers-color-scheme: dark) {
+    .depth-core { background: #04342C; color: #5DCAA5; }
+    .depth-deep { background: #26215C; color: #AFA9EC; }
+    .depth-edge { background: #412402; color: #EF9F27; }
+  }
+
+  .legend { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .legend-item { font-size: 11px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 4px; }
+
+  .prompt-hint { margin-top: 12px; font-size: 11px; color: var(--color-text-tertiary); }
+</style>
+</head>
+<body>
+<h2 class="sr-only">AI Architect learning roadmap — six pillars with topics and depth indicators</h2>
+
+<p class="intro">Click any pillar to explore its topics. Use the depth tags to prioritize what to learn first.</p>
+
+<div class="pillars">
+  <div class="pillar p-foundations active" onclick="show('foundations', this)">
+    <span class="pillar-icon">⬡</span>
+    <div class="pillar-title">Foundations</div>
+    <div class="pillar-sub">Math, stats & core ML theory</div>
+  </div>
+  <div class="pillar p-ml" onclick="show('ml', this)">
+    <span class="pillar-icon">◈</span>
+    <div class="pillar-title">Model knowledge</div>
+    <div class="pillar-sub">Architectures, training, fine-tuning</div>
+  </div>
+  <div class="pillar p-systems" onclick="show('systems', this)">
+    <span class="pillar-icon">◫</span>
+    <div class="pillar-title">Systems design</div>
+    <div class="pillar-sub">Infra, deployment, scale</div>
+  </div>
+  <div class="pillar p-data" onclick="show('data', this)">
+    <span class="pillar-icon">◎</span>
+    <div class="pillar-title">Data engineering</div>
+    <div class="pillar-sub">Pipelines, quality, storage</div>
+  </div>
+  <div class="pillar p-product" onclick="show('product', this)">
+    <span class="pillar-icon">◉</span>
+    <div class="pillar-title">Product & strategy</div>
+    <div class="pillar-sub">Use cases, evals, ROI</div>
+  </div>
+  <div class="pillar p-ethics" onclick="show('ethics', this)">
+    <span class="pillar-icon">◌</span>
+    <div class="pillar-title">Safety & ethics</div>
+    <div class="pillar-sub">Governance, alignment, risk</div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><span class="depth-tag depth-core">core</span> Start here</div>
+  <div class="legend-item"><span class="depth-tag depth-deep">deep</span> Go deeper</div>
+  <div class="legend-item"><span class="depth-tag depth-edge">edge</span> Cutting edge</div>
+</div>
+
+<div class="detail-panel" id="panel">
+  <h3 id="panel-title">Foundations</h3>
+  <div class="topics" id="panel-topics"></div>
+  <p class="prompt-hint">Click any topic to ask Claude about it →</p>
+</div>
+
+<script>
+const data = {
+  foundations: {
+    title: "Foundations",
+    topics: [
+      { name: "Linear algebra", desc: "Vectors, matrices, eigenvalues — the language of tensors", depth: "core" },
+      { name: "Probability & stats", desc: "Distributions, Bayes, MLE — reasoning under uncertainty", depth: "core" },
+      { name: "Calculus & optimisation", desc: "Gradients, chain rule, gradient descent intuition", depth: "core" },
+      { name: "Information theory", desc: "Entropy, KL divergence, cross-entropy loss", depth: "deep" },
+      { name: "Numerical computing", desc: "Floating point, stability, vectorised ops (NumPy)", depth: "core" },
+      { name: "Complexity theory", desc: "Big-O, NP-hardness, approximation algorithms", depth: "deep" },
+    ]
+  },
+  ml: {
+    title: "Model knowledge",
+    topics: [
+      { name: "Neural network basics", desc: "Backprop, activations, regularisation, CNNs/RNNs", depth: "core" },
+      { name: "Transformers & attention", desc: "Self-attention, positional encoding, BERT/GPT family", depth: "core" },
+      { name: "LLM internals", desc: "Tokenisation, context windows, KV cache, quantisation", depth: "deep" },
+      { name: "Fine-tuning & RLHF", desc: "LoRA, instruction tuning, PPO, DPO", depth: "deep" },
+      { name: "Multimodal models", desc: "Vision-language, embeddings, diffusion models", depth: "deep" },
+      { name: "Emerging architectures", desc: "SSMs, mixture-of-experts, test-time compute", depth: "edge" },
+    ]
+  },
+  systems: {
+    title: "Systems design",
+    topics: [
+      { name: "ML serving & inference", desc: "Batching, latency/throughput tradeoffs, vLLM, TGI", depth: "core" },
+      { name: "Cloud & GPU infra", desc: "AWS/GCP/Azure AI services, spot instances, CUDA basics", depth: "core" },
+      { name: "MLOps & CI/CD", desc: "Experiment tracking, model registry, retraining pipelines", depth: "core" },
+      { name: "Distributed training", desc: "Data/model parallelism, FSDP, DeepSpeed", depth: "deep" },
+      { name: "RAG & vector search", desc: "Embeddings, FAISS/pgvector, chunking strategies", depth: "deep" },
+      { name: "Agents & orchestration", desc: "Tool use, planning loops, LangGraph, multi-agent", depth: "edge" },
+    ]
+  },
+  data: {
+    title: "Data engineering",
+    topics: [
+      { name: "Data pipelines", desc: "ETL/ELT, Airflow/Prefect, batch vs stream", depth: "core" },
+      { name: "Feature engineering", desc: "Feature stores, transformations, leakage prevention", depth: "core" },
+      { name: "Data quality", desc: "Schema validation, drift detection, labelling workflows", depth: "core" },
+      { name: "Storage & formats", desc: "Parquet, Arrow, lakehouses (Delta, Iceberg)", depth: "deep" },
+      { name: "Synthetic data", desc: "Generation strategies, augmentation, red-teaming data", depth: "edge" },
+      { name: "Evaluation datasets", desc: "Benchmark design, contamination, held-out evals", depth: "deep" },
+    ]
+  },
+  product: {
+    title: "Product & strategy",
+    topics: [
+      { name: "Use-case scoping", desc: "Feasibility, build vs buy, ROI framing", depth: "core" },
+      { name: "Prompt engineering", desc: "CoT, few-shot, structured output, system prompts", depth: "core" },
+      { name: "Evals & metrics", desc: "LLM-as-judge, human evals, regression suites", depth: "core" },
+      { name: "Cost optimisation", desc: "Token budgets, caching, model tiering strategies", depth: "deep" },
+      { name: "Stakeholder comms", desc: "Translating model limits to execs & PMs", depth: "core" },
+      { name: "AI roadmapping", desc: "Platform thinking, capability gaps, vendor strategy", depth: "deep" },
+    ]
+  },
+  ethics: {
+    title: "Safety & ethics",
+    topics: [
+      { name: "Bias & fairness", desc: "Measurement frameworks, disparate impact, mitigations", depth: "core" },
+      { name: "Privacy & security", desc: "PII handling, prompt injection, data governance", depth: "core" },
+      { name: "AI alignment basics", desc: "RLHF, constitutional AI, reward hacking", depth: "deep" },
+      { name: "Regulatory landscape", desc: "EU AI Act, NIST RMF, sector-specific rules", depth: "core" },
+      { name: "Model auditing", desc: "Red-teaming, interpretability, audit trails", depth: "deep" },
+      { name: "Long-horizon risks", desc: "Misuse, systemic risk, agentic safety research", depth: "edge" },
+    ]
+  }
+};
+
+function show(key, el) {
+  document.querySelectorAll('.pillar').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  const d = data[key];
+  document.getElementById('panel-title').textContent = d.title;
+  document.getElementById('panel-topics').innerHTML = d.topics.map(t =>
+    `<div class="topic" onclick="sendPrompt('Explain ${t.name} in the context of AI architecture. Give me concrete examples and what a senior AI architect must know about it.')">
+      <div class="topic-name">${t.name}<span class="depth-tag depth-${t.depth}">${t.depth}</span></div>
+      <div class="topic-desc">${t.desc}</div>
+    </div>`
+  ).join('');
+}
+
+show('foundations', document.querySelector('.p-foundations'));
+</script>
+</body>
+</html>

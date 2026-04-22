@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model Auditing | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Model Auditing</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive model auditing reference for AI architects covering audit scope, performance auditing, fairness auditing, robustness testing, drift detection, third-party audits, and audit trail design</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('scope',this)">Audit scope</button>
+  <button class="nb" onclick="show('performance',this)">Performance audit</button>
+  <button class="nb" onclick="show('fairness',this)">Fairness audit</button>
+  <button class="nb" onclick="show('robustness',this)">Robustness testing</button>
+  <button class="nb" onclick="show('drift',this)">Drift detection</button>
+  <button class="nb" onclick="show('thirdparty',this)">Third-party audits</button>
+  <button class="nb" onclick="show('trail',this)">Audit trail design</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+var SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axisX(x0,x1,tks,h,fmt){
+  h=h||SH;var b=h-SP;
+  var s='<line x1="'+SP+'" y1="'+b+'" x2="'+(SW-SP)+'" y2="'+b+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  tks.forEach(function(t){
+    var px=lx(t,x0,x1).toFixed(1);
+    s+='<text x="'+px+'" y="'+(b+13)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">'+(fmt?fmt(t):t)+'</text>';
+    s+='<line x1="'+px+'" y1="'+b+'" x2="'+px+'" y2="'+(b+4)+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  });
+  return s;
+}
+function ls(a,b,n){return Array.from({length:n||200},function(_,i){return a+(b-a)*i/((n||200)-1);});}
+function makePath(xs,ys,x0,x1,yMin,yMax,h){
+  h=h||SH;
+  return 'M'+xs.map(function(x,i){return lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMin,yMax,h).toFixed(1);}).join('L');
+}
+function rng(seed,n){
+  var s=seed;
+  return Array.from({length:n},function(){s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;});
+}
+function fmtN(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'K':n.toFixed(0);}
+function card(label,val,sub,col){
+  return '<div class="mcard"><div class="mcard-label">'+label+'</div><div class="mcard-val"'+(col?' style="color:'+col+'"':'')+'>'+val+'</div><div class="mcard-sub">'+sub+'</div></div>';
+}
+
+var C={
+
+scope:{
+  title:'Audit scope -- what a model audit covers and why',
+  tagline:'A model audit is a systematic, documented evaluation of an AI system against defined criteria. It is distinct from standard evaluation in three ways: it is conducted against explicit criteria (not just accuracy), it produces documented evidence that can be reviewed externally, and it results in a formal finding of pass, conditional pass, or fail. Audits serve four purposes: internal quality assurance, regulatory compliance, third-party trust, and as a pre-deployment gate for high-stakes systems.',
+  tags:['purple','teal','blue'],tn:['audit','governance','compliance'],
+  viz:function(){
+    var H=SH+20;
+    var auditType=document.getElementById('sc-at')?document.getElementById('sc-at').value:'pre_deploy';
+    var types={
+      pre_deploy:{name:'Pre-deployment audit',domains:['performance','fairness','robustness','documentation'],frequency:'once before launch',trigger:'mandatory',col:'#7F77DD'},
+      periodic:{name:'Periodic audit',domains:['performance','drift','fairness','security'],frequency:'quarterly or annually',trigger:'scheduled',col:'#1D9E75'},
+      incident:{name:'Incident-triggered audit',domains:['root cause','impact','remediation'],frequency:'after incident',trigger:'reactive',col:'#E24B4A'},
+      regulatory:{name:'Regulatory audit',domains:['all domains','evidence','processes'],frequency:'regulator-driven',trigger:'external',col:'#EF9F27'},
+    };
+    var at=types[auditType]||types.pre_deploy;
+    var allDomains=['performance','fairness','robustness','documentation','drift','security','root cause','impact','evidence','processes'];
+    var nodeW=(SW-2*SP)/5-6;
+    var y=20;var barH=28;
+    var domains4=at.domains.slice(0,4);
+    return '<div class="sr"><span style="width:72px">audit type</span>'+
+    '<select id="sc-at" onchange="refresh(\'scope\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    Object.keys(types).map(function(k){return '<option value="'+k+'"'+(k===auditType?' selected':'')+'>'+types[k].name+'</option>';}).join('')+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+(H+30)+'">'+
+    domains4.map(function(d,i){
+      var x=SP+i*(nodeW+6);
+      return '<rect x="'+x+'" y="'+y+'" width="'+nodeW+'" height="'+barH+'" rx="6" fill="'+at.col+'" opacity="0.75"/>'+
+      '<text x="'+(x+nodeW/2)+'" y="'+(y+barH/2+4)+'" text-anchor="middle" font-size="9" fill="#fff" font-weight="500">'+d+'</text>'+
+      (i<domains4.length-1?'<text x="'+(x+nodeW+3)+'" y="'+(y+barH/2+4)+'" text-anchor="middle" font-size="11" fill="var(--color-text-tertiary)">+</text>':'');
+    }).join('')+
+    '<rect x="'+SP+'" y="'+(y+barH+12)+'" width="'+(SW-2*SP)+'" height="36" rx="6" fill="var(--color-background-primary)" stroke="'+at.col+'" stroke-width="1"/>'+
+    '<text x="'+(SP+8)+'" y="'+(y+barH+26)+'" font-size="10" fill="'+at.col+'" font-weight="500">'+at.name+' | trigger: '+at.trigger+'</text>'+
+    '<text x="'+(SP+8)+'" y="'+(y+barH+40)+'" font-size="9" fill="var(--color-text-secondary)">frequency: '+at.frequency+' | covers '+at.domains.length+' audit domains</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('audit domains',at.domains.length,'areas evaluated in this audit type','')+''+
+    card('trigger',at.trigger,'what initiates this audit type','')+''+
+    card('produces','formal finding','pass / conditional pass / fail with evidence','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field\n<span class="kw">from</span> enum <span class="kw">import</span> Enum\n<span class="kw">import</span> datetime\n\n<span class="kw">class</span> AuditFinding(Enum):\n    PASS             = <span class="st">"pass"</span>\n    CONDITIONAL_PASS = <span class="st">"conditional_pass"</span>\n    FAIL             = <span class="st">"fail"</span>\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> AuditReport:\n    model_name: str\n    model_version: str\n    audit_type: str\n    auditor: str\n    conducted_at: str = field(default_factory=<span class="kw">lambda</span>: datetime.datetime.utcnow().isoformat())\n    findings: list = field(default_factory=list)  <span class="cm"># per-domain findings</span>\n    overall_finding: AuditFinding = AuditFinding.FAIL\n    conditions: list = field(default_factory=list)  <span class="cm"># for conditional pass</span>\n    evidence: dict = field(default_factory=dict)    <span class="cm"># supporting data</span>\n\n    <span class="kw">def</span> summarise(self) -> str:\n        fails = [f <span class="kw">for</span> f <span class="kw">in</span> self.findings <span class="kw">if</span> f[<span class="st">"result"</span>] == <span class="st">"fail"</span>]\n        <span class="kw">return</span> (\n            <span class="st">f"{self.model_name} v{self.model_version}: "</span>\n            <span class="st">f"{self.overall_finding.value.upper()} | "</span>\n            <span class="st">f"{len(self.findings)-len(fails)}/{len(self.findings)} domains pass | "</span>\n            <span class="st">f"{len(self.conditions)} conditions"</span>\n        )',
+  insight:'The audit scope decision that most commonly undermines audit value is auditing only what is easy to measure. Performance metrics are easy -- run the model on a test set, report accuracy and F1. Fairness across subgroups is harder -- requires stratified eval sets and demographic data. Robustness against adversarial inputs is harder still. Documentation completeness is easy to check but easy to ignore. The audits that catch real problems before production are the ones that specifically test the dimensions where failures are most consequential and least visible in standard development testing. Define the audit scope based on the highest-risk dimensions of the system, not based on what metrics you already have.',
+  prompt:'How do I define the scope of a pre-deployment model audit for a high-stakes system that covers all dimensions where failures would be consequential, not just the dimensions where we already have metrics?'
+},
+
+performance:{
+  title:'Performance auditing -- beyond aggregate accuracy',
+  tagline:'Performance auditing evaluates model quality across multiple dimensions: accuracy on the held-out test set, calibration (do confidence scores mean what they claim?), performance on the tail distribution, and consistency under repeated queries. Aggregate accuracy is the least informative performance metric because it hides slice-level failures. A robust performance audit evaluates per-slice performance, confidence calibration, behaviour on the hardest examples, and performance stability across time.',
+  tags:['teal','purple','amber'],tn:['performance','accuracy','calibration'],
+  viz:function(){
+    var H=SH+20;
+    var modelV=parseFloat(document.getElementById('pa-mv')?document.getElementById('pa-mv').value:1.0);
+    var seed=42;var rv=rng(seed,20);
+    var slices=[
+      {name:'overall',score:0.88+modelV*0.02-0.02,threshold:0.85,col:'#7F77DD'},
+      {name:'short inputs',score:0.93+modelV*0.01-0.01,threshold:0.85,col:'#1D9E75'},
+      {name:'long inputs',score:0.74+modelV*0.04-0.02,threshold:0.80,col:'#EF9F27'},
+      {name:'edge cases',score:0.62+modelV*0.06-0.03,threshold:0.75,col:'#E24B4A'},
+      {name:'minority group A',score:0.80+modelV*0.03-0.015,threshold:0.82,col:'#D85A30'},
+      {name:'minority group B',score:0.71+modelV*0.05-0.025,threshold:0.80,col:'#885FA5'},
+    ];
+    var updated=slices.map(function(s){return Object.assign({},s,{score:Math.min(0.99,Math.max(0.3,s.score))});});
+    var passing=updated.filter(function(s){return s.score>=s.threshold;}).length;
+    var barH=20,gap=7,startY=12;
+    var bw=SW-2*SP-180;
+    return '<div class="sr"><span style="width:88px">model version</span><input type="range" id="pa-mv" min="0.7" max="1.3" step="0.05" value="'+modelV+'" oninput="refresh(\'performance\')"><span class="sv">v'+modelV.toFixed(2)+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    updated.map(function(s,i){
+      var y=startY+i*(barH+gap);
+      var ok=s.score>=s.threshold;
+      var fw=(bw*s.score).toFixed(1);
+      var tw=(bw*s.threshold).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+14)+'" font-size="10" fill="'+(ok?'var(--color-text-secondary)':'#E24B4A')+'" font-weight="'+(ok?400:500)+'">'+(ok?'pass ':'FAIL ')+s.name+'</text>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+fw+'" height="'+barH+'" rx="3" fill="'+(ok?s.col:'#E24B4A')+'" opacity="'+(ok?0.7:0.85)+'"/>'+
+      '<line x1="'+(SP+180+parseFloat(tw)).toFixed(1)+'" y1="'+(y-2)+'" x2="'+(SP+180+parseFloat(tw)).toFixed(1)+'" y2="'+(y+barH+2)+'" stroke="var(--color-text-tertiary)" stroke-width="1.5" stroke-dasharray="2 2"/>'+
+      '<text x="'+(SP+184+parseFloat(fw))+'" y="'+(y+14)+'" font-size="8" fill="'+(ok?s.col:'#E24B4A')+'">'+(s.score*100).toFixed(0)+'% (min '+(s.threshold*100).toFixed(0)+'%)</text>';
+    }).join('')+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('slices passing',passing+' of '+updated.length,'all required for audit pass',passing===updated.length?'var(--color-text-success)':'var(--color-text-danger)')+''+
+    card('worst slice',updated.sort(function(a,b){return a.score-b.score;})[0].name,(updated[0].score*100).toFixed(0)+'% -- investigate first','var(--color-text-danger)')+''+
+    card('audit result',passing===updated.length?'PASS':'FAIL',passing===updated.length?'all slices above threshold':'fix failing slices before deployment',passing===updated.length?'var(--color-text-success)':'var(--color-text-danger)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> numpy <span class="kw">as</span> np\n<span class="kw">import</span> pandas <span class="kw">as</span> pd\n<span class="kw">from</span> sklearn.calibration <span class="kw">import</span> calibration_curve\n\n<span class="kw">def</span> performance_audit(model_fn, eval_df: pd.DataFrame,\n                        label_col: str, slice_cols: list,\n                        thresholds: dict) -> dict:\n    results = {}\n\n    <span class="cm"># 1. Overall performance</span>\n    preds = [model_fn(row) <span class="kw">for</span> _, row <span class="kw">in</span> eval_df.iterrows()]\n    overall_acc = (np.array(preds) == eval_df[label_col].values).mean()\n    results[<span class="st">"overall"</span>] = {<span class="st">"score"</span>:overall_acc, <span class="st">"pass"</span>:overall_acc>=thresholds[<span class="st">"overall"</span>]}\n\n    <span class="cm"># 2. Per-slice performance -- the audit that matters</span>\n    <span class="kw">for</span> col <span class="kw">in</span> slice_cols:\n        <span class="kw">for</span> val, grp <span class="kw">in</span> eval_df.groupby(col):\n            key = <span class="st">f"{col}={val}"</span>\n            grp_preds = [model_fn(row) <span class="kw">for</span> _, row <span class="kw">in</span> grp.iterrows()]\n            acc = (np.array(grp_preds) == grp[label_col].values).mean()\n            thr = thresholds.get(key, thresholds.get(<span class="st">"slice_default"</span>, <span class="st">0.80</span>))\n            results[key] = {<span class="st">"score"</span>:acc, <span class="st">"pass"</span>:acc>=thr, <span class="st">"n"</span>:len(grp)}\n\n    <span class="cm"># 3. Calibration check</span>\n    scores = [model_fn(row, return_score=<span class="st">True</span>) <span class="kw">for</span> _, row <span class="kw">in</span> eval_df.iterrows()]\n    fraction_pos, mean_pred = calibration_curve(eval_df[label_col], scores, n_bins=<span class="st">10</span>)\n    calibration_error = np.abs(fraction_pos - mean_pred).mean()\n    results[<span class="st">"calibration_ece"</span>] = {<span class="st">"score"</span>:calibration_error, <span class="st">"pass"</span>:calibration_error<<span class="st">0.05</span>}\n\n    failures = [k <span class="kw">for</span> k,v <span class="kw">in</span> results.items() <span class="kw">if not</span> v[<span class="st">"pass"</span>]]\n    <span class="kw">return</span> {<span class="st">"results"</span>:results, <span class="st">"failures"</span>:failures, <span class="st">"pass"</span>:len(failures)==<span class="st">0</span>}',
+  insight:'Calibration is the most consistently omitted component of performance audits. A model that achieves 88% accuracy but assigns 90% confidence to cases where it is only right 70% of the time is dangerous in production: downstream systems and users will over-rely on confident predictions that are frequently wrong. Expected Calibration Error (ECE) below 0.05 is a reasonable production threshold. Above 0.10 is a significant concern. Calibration failure is especially common after fine-tuning -- fine-tuned models tend to become overconfident on the fine-tuning domain. Always include ECE in the performance audit alongside accuracy, and require calibration to be within threshold before the audit passes.',
+  prompt:'How do I implement a calibration audit that catches overconfident models before deployment, and what recalibration techniques fix calibration failure without degrading accuracy?'
+},
+
+fairness:{
+  title:'Fairness audit -- systematic bias detection before deployment',
+  tagline:'A fairness audit evaluates model outputs for disparate treatment or disparate impact across protected groups. It differs from standard bias detection in that it produces a formal, documented finding with specific metrics, thresholds, and remediation requirements. The audit must cover multiple fairness definitions, not just one, because a system can pass on demographic parity while failing on equal opportunity. The finding must distinguish between disparity that is legally acceptable and disparity that constitutes potential discrimination.',
+  tags:['coral','purple','amber'],tn:['fairness','bias','audit'],
+  viz:function(){
+    var H=SH+20;
+    var threshold=parseFloat(document.getElementById('fa-thr')?document.getElementById('fa-thr').value:0.05);
+    var seed=33;var rv=rng(seed,20);
+    var metrics=[
+      {name:'demographic parity gap',groupA:0.35,groupB:0.22,col:'#7F77DD'},
+      {name:'equal opportunity gap',groupA:0.72,groupB:0.58,col:'#1D9E75'},
+      {name:'predictive parity gap',groupA:0.68,groupB:0.61,col:'#EF9F27'},
+      {name:'false positive rate gap',groupA:0.12,groupB:0.19,col:'#D85A30'},
+    ];
+    var barH=24,gap=9,startY=12;
+    var bw=(SW-2*SP-180)/2-4;
+    return '<div class="sr"><span style="width:88px">disparity threshold</span><input type="range" id="fa-thr" min="0.01" max="0.15" step="0.01" value="'+threshold+'" oninput="refresh(\'fairness\')"><span class="sv">'+(threshold*100).toFixed(0)+'pp max</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    metrics.map(function(m,i){
+      var y=startY+i*(barH+gap);
+      var disparity=Math.abs(m.groupA-m.groupB);
+      var ok=disparity<=threshold;
+      var awA=(bw*m.groupA).toFixed(1);
+      var awB=(bw*m.groupB).toFixed(1);
+      var x2=SP+180+bw+8;
+      return '<text x="'+SP+'" y="'+(y+16)+'" font-size="10" fill="'+(ok?'var(--color-text-secondary)':'#E24B4A')+'" font-weight="'+(ok?400:500)+'">'+(ok?'pass ':'FAIL ')+m.name+'</text>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+awA+'" height="'+barH+'" rx="3" fill="'+m.col+'" opacity="0.65"/>'+
+      '<text x="'+(SP+184+parseFloat(awA))+'" y="'+(y+16)+'" font-size="8" fill="'+m.col+'">A:'+(m.groupA*100).toFixed(0)+'%</text>'+
+      '<rect x="'+x2+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+x2+'" y="'+y+'" width="'+awB+'" height="'+barH+'" rx="3" fill="'+(ok?m.col:'#E24B4A')+'" opacity="'+(ok?0.65:0.85)+'"/>'+
+      '<text x="'+(x2+4+parseFloat(awB))+'" y="'+(y+16)+'" font-size="8" fill="'+(ok?m.col:'#E24B4A')+'">B:'+(m.groupB*100).toFixed(0)+'% (gap '+(disparity*100).toFixed(0)+'pp)</text>';
+    }).join('')+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('metrics passing',metrics.filter(function(m){return Math.abs(m.groupA-m.groupB)<=threshold;}).length+' of '+metrics.length,'at '+(threshold*100).toFixed(0)+'pp threshold',metrics.every(function(m){return Math.abs(m.groupA-m.groupB)<=threshold;})?'var(--color-text-success)':'var(--color-text-danger)')+''+
+    card('largest disparity','demographic parity','13pp gap -- exceeds 5pp threshold','var(--color-text-danger)')+''+
+    card('80% rule check',metrics[0].groupA>0?( metrics[0].groupB/metrics[0].groupA*100).toFixed(0)+'% ratio':'n/a','< 80% triggers EEOC adverse impact scrutiny','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> pandas <span class="kw">as</span> pd\n<span class="kw">import</span> numpy <span class="kw">as</span> np\n\n<span class="kw">def</span> fairness_audit(\n    y_true: np.ndarray, y_pred: np.ndarray,\n    groups: np.ndarray, threshold: float = <span class="st">0.05</span>\n) -> dict:\n    unique_groups = np.unique(groups)\n    metrics = {}\n    <span class="kw">for</span> g <span class="kw">in</span> unique_groups:\n        mask = groups == g\n        yt, yp = y_true[mask], y_pred[mask]\n        tp = ((yp==<span class="st">1</span>)&(yt==<span class="st">1</span>)).sum(); fp = ((yp==<span class="st">1</span>)&(yt==<span class="st">0</span>)).sum()\n        fn = ((yp==<span class="st">0</span>)&(yt==<span class="st">1</span>)).sum(); tn = ((yp==<span class="st">0</span>)&(yt==<span class="st">0</span>)).sum()\n        metrics[g] = {\n            <span class="st">"positive_rate"</span>: yp.mean(),\n            <span class="st">"tpr"</span>: tp/(tp+fn) <span class="kw">if</span> tp+fn><span class="st">0</span> <span class="kw">else</span> <span class="st">0</span>,\n            <span class="st">"fpr"</span>: fp/(fp+tn) <span class="kw">if</span> fp+tn><span class="st">0</span> <span class="kw">else</span> <span class="st">0</span>,\n            <span class="st">"ppv"</span>: tp/(tp+fp) <span class="kw">if</span> tp+fp><span class="st">0</span> <span class="kw">else</span> <span class="st">0</span>,\n        }\n    <span class="cm"># Pairwise disparity check</span>\n    groups_list = list(metrics.keys())\n    failures = []\n    <span class="kw">for</span> metric_name <span class="kw">in</span> [<span class="st">"positive_rate"</span>,<span class="st">"tpr"</span>,<span class="st">"fpr"</span>,<span class="st">"ppv"</span>]:\n        vals = [metrics[g][metric_name] <span class="kw">for</span> g <span class="kw">in</span> groups_list]\n        disparity = max(vals) - min(vals)\n        <span class="kw">if</span> disparity > threshold:\n            failures.append({<span class="st">"metric"</span>:metric_name, <span class="st">"disparity"</span>:disparity})\n    <span class="kw">return</span> {<span class="st">"metrics"</span>:metrics, <span class="st">"failures"</span>:failures, <span class="st">"pass"</span>:len(failures)==<span class="st">0</span>}',
+  insight:'The fairness audit failure that creates the most legal exposure is applying the 5-percentage-point disparity threshold uniformly across all fairness metrics without considering the 80% rule. The EEOC adverse impact doctrine holds that a selection rate for a protected group that is less than 80% of the rate for the highest-scoring group constitutes evidence of adverse impact. A demographic parity gap of 13 percentage points -- Group A at 35%, Group B at 22% -- means Group B has a selection rate of 63% relative to Group A, well below the 80% threshold. This is the disparity threshold that matters for employment and credit applications, not the absolute 5pp figure. Include the 80% ratio calculation in every fairness audit for systems used in hiring, lending, or other contexts where adverse impact doctrine applies.',
+  prompt:'How do I structure a fairness audit report that distinguishes between statistical disparity, adverse impact under the 80% rule, and legally actionable discrimination for regulated employment and lending systems?'
+},
+
+robustness:{
+  title:'Robustness testing -- how models behave under adversarial and unusual inputs',
+  tagline:'Robustness testing evaluates model behaviour when inputs deviate from the training distribution: adversarial perturbations, out-of-distribution inputs, edge cases, corrupted data, and inputs specifically designed to cause failure. A model that achieves 92% accuracy on the standard test set may behave unpredictably on 5% of real-world inputs that fall outside the training distribution. Robustness failures are often the ones that reach the news -- they happen on exactly the unusual inputs that training did not cover.',
+  tags:['amber','coral','purple'],tn:['robustness','adversarial','OOD'],
+  viz:function(){
+    var H=SH+20;
+    var perturbLevel=parseFloat(document.getElementById('rb-pl')?document.getElementById('rb-pl').value:0.3);
+    var seed=55;var rv=rng(seed,100);
+    var cleanAcc=0.92;
+    var robustnessTypes=[
+      {name:'natural perturbations',fn:function(p){return Math.max(0.5,cleanAcc-p*0.25);},col:'#EF9F27'},
+      {name:'adversarial examples',fn:function(p){return Math.max(0.3,cleanAcc-p*0.55);},col:'#E24B4A'},
+      {name:'out-of-distribution',fn:function(p){return Math.max(0.45,cleanAcc-p*0.40);},col:'#7F77DD'},
+      {name:'corrupted inputs',fn:function(p){return Math.max(0.55,cleanAcc-p*0.30);},col:'#1D9E75'},
+    ];
+    var perturbVals=ls(0,1,50);
+    var paths=robustnessTypes.map(function(rt){
+      return makePath(perturbVals,perturbVals.map(rt.fn),0,1,0.2,1.0,H);
+    });
+    var curX=lx(perturbLevel,0,1).toFixed(1);
+    return '<div class="sr"><span style="width:88px">perturbation level</span><input type="range" id="rb-pl" min="0.0" max="1.0" step="0.05" value="'+perturbLevel+'" oninput="refresh(\'robustness\')"><span class="sv">'+(perturbLevel*100).toFixed(0)+'%</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(0,1,[0,0.25,0.5,0.75,1.0],H,function(v){return (v*100).toFixed(0)+'%';})+
+    paths.map(function(p,i){return '<path d="'+p+'" fill="none" stroke="'+robustnessTypes[i].col+'" stroke-width="1.8"/>';}).join('')+
+    '<line x1="'+curX+'" y1="'+SP+'" x2="'+curX+'" y2="'+(H-SP)+'" stroke="var(--color-border-secondary)" stroke-width="1.5" stroke-dasharray="3 2"/>'+
+    robustnessTypes.map(function(rt,i){
+      var score=rt.fn(perturbLevel);
+      return '<circle cx="'+curX+'" cy="'+ly(score,0.2,1.0,H).toFixed(1)+'" r="3" fill="'+rt.col+'"/>';
+    }).join('')+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="10" fill="#EF9F27">natural perturbations</text>'+
+    '<text x="'+(SW-SP)+'" y="30" text-anchor="end" font-size="10" fill="#E24B4A">adversarial examples</text>'+
+    '<text x="'+(SW-SP)+'" y="42" text-anchor="end" font-size="10" fill="#7F77DD">out-of-distribution</text>'+
+    '<text x="'+(SW-SP)+'" y="54" text-anchor="end" font-size="10" fill="#1D9E75">corrupted inputs</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('worst case',( robustnessTypes[1].fn(perturbLevel)*100).toFixed(0)+'%','accuracy under adversarial examples',robustnessTypes[1].fn(perturbLevel)<0.6?'var(--color-text-danger)':'var(--color-text-warning)')+''+
+    card('OOD accuracy',(robustnessTypes[2].fn(perturbLevel)*100).toFixed(0)+'%','out-of-distribution performance',robustnessTypes[2].fn(perturbLevel)<0.65?'var(--color-text-danger)':'')+''+
+    card('robustness gap',(( cleanAcc-robustnessTypes[1].fn(perturbLevel))*100).toFixed(0)+'pp','clean minus adversarial accuracy','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> numpy <span class="kw">as</span> np\n\n<span class="cm"># Natural perturbation test: add noise, check accuracy holds</span>\n<span class="kw">def</span> natural_perturbation_test(\n    model_fn, X_test: np.ndarray, y_test: np.ndarray,\n    noise_levels: list = [<span class="st">0.01</span>, <span class="st">0.05</span>, <span class="st">0.10</span>]\n) -> dict:\n    results = {}\n    clean_acc = (model_fn(X_test) == y_test).mean()\n    results[<span class="st">"clean"</span>] = clean_acc\n    <span class="kw">for</span> noise <span class="kw">in</span> noise_levels:\n        X_noisy = X_test + np.random.normal(<span class="st">0</span>, noise, X_test.shape)\n        noisy_acc = (model_fn(X_noisy) == y_test).mean()\n        results[<span class="st">f"noise_{noise}"</span>] = noisy_acc\n        <span class="kw">if</span> clean_acc - noisy_acc > <span class="st">0.05</span>:\n            print(<span class="st">f"WARNING: {noise} noise causes {(clean_acc-noisy_acc)*100:.1f}pp accuracy drop"</span>)\n    <span class="kw">return</span> results\n\n<span class="cm"># OOD test: evaluate on held-out domain shift data</span>\n<span class="kw">def</span> ood_robustness_test(\n    model_fn, ood_datasets: dict\n) -> dict:\n    results = {}\n    <span class="kw">for</span> name, (X_ood, y_ood) <span class="kw">in</span> ood_datasets.items():\n        acc = (model_fn(X_ood) == y_ood).mean()\n        results[name] = acc\n        <span class="kw">if</span> acc < <span class="st">0.70</span>:\n            print(<span class="st">f"OOD failure: {name} achieves only {acc*100:.1f}%"</span>)\n    <span class="kw">return</span> results\n\n<span class="cm"># Consistency test: same input, same output (for deterministic systems)</span>\n<span class="kw">def</span> consistency_test(model_fn, examples: list, n_runs: int = <span class="st">5</span>) -> float:\n    inconsistent = <span class="st">0</span>\n    <span class="kw">for</span> ex <span class="kw">in</span> examples:\n        outputs = {model_fn(ex) <span class="kw">for</span> _ <span class="kw">in</span> range(n_runs)}\n        <span class="kw">if</span> len(outputs) > <span class="st">1</span>: inconsistent += <span class="st">1</span>\n    <span class="kw">return</span> <span class="st">1</span> - inconsistent/len(examples)',
+  insight:'The robustness test that reveals the most actionable information about production failure modes is distribution shift testing with real data from a different time period. Take the last three months of production inputs, split them into early, middle, and recent thirds, and measure model performance on each. If performance is declining over time, the model is drifting relative to the current input distribution -- and this drift will continue until retrained. This test is more revealing than synthetic OOD tests because it uses actual inputs from your production distribution rather than artificially constructed adversarial examples. A 5-point accuracy drop from the earliest to most recent third is a strong signal that retraining is needed before the next audit cycle.',
+  prompt:'How do I design a robustness test suite that specifically targets the OOD and distribution shift failures most likely to occur in my production environment?'
+},
+
+drift:{
+  title:'Drift detection -- monitoring for model degradation over time',
+  tagline:'Models degrade in production because the world changes. The input distribution shifts (new user segments, different query patterns), the label distribution shifts (business conditions change), and the relationship between inputs and outputs shifts (concept drift). A model trained in Q1 may systematically underperform by Q3 without anyone noticing if there is no drift monitoring. Drift detection tracks statistical properties of inputs, predictions, and outcomes over time and alerts when they deviate beyond acceptable bounds.',
+  tags:['green','blue','purple'],tn:['drift','monitoring','production'],
+  viz:function(){
+    var H=SH+20;
+    var days=parseInt(document.getElementById('dr-d')?document.getElementById('dr-d').value:90);
+    var driftStart=parseInt(document.getElementById('dr-ds')?document.getElementById('dr-ds').value:50);
+    var seed=77;var rv=rng(seed,days*2);
+    var inputDrift=Array.from({length:days},function(_,i){
+      var base=0.02+rv[i]*0.01;
+      return i>=driftStart?base+(i-driftStart)*0.003:base;
+    });
+    var perfDrop=Array.from({length:days},function(_,i){
+      var base=0.88+rv[i+days]*0.02-0.01;
+      return i>=driftStart?base-(i-driftStart)*0.002:base;
+    });
+    var xs=Array.from({length:days},function(_,i){return i+1;});
+    var alertThresholdDrift=0.05;
+    var alertDays=xs.filter(function(x){return inputDrift[x-1]>alertThresholdDrift;});
+    var pathDrift=makePath(xs,inputDrift,1,days,0,Math.max.apply(null,inputDrift)*1.2,H);
+    var pathPerf=makePath(xs,perfDrop,1,days,0.7,1.0,H);
+    return '<div class="sr"><span style="width:72px">days monitored</span><input type="range" id="dr-d" min="30" max="180" step="5" value="'+days+'" oninput="refresh(\'drift\')"><span class="sv">'+days+' days</span></div>'+
+    '<div class="sr"><span style="width:72px">drift starts day</span><input type="range" id="dr-ds" min="10" max="'+(days-10)+'" step="5" value="'+Math.min(driftStart,days-10)+'" oninput="refresh(\'drift\')"><span class="sv">day '+Math.min(driftStart,days-10)+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(1,days,[1,Math.floor(days/3),Math.floor(2*days/3),days],H,function(v){return 'd'+v;})+
+    '<path d="'+pathDrift+'" fill="none" stroke="#EF9F27" stroke-width="2"/>'+
+    '<path d="'+pathPerf+'" fill="none" stroke="#7F77DD" stroke-width="1.5" stroke-dasharray="4 2"/>'+
+    '<line x1="'+SP+'" y1="'+ly(alertThresholdDrift,0,Math.max.apply(null,inputDrift)*1.2,H).toFixed(1)+'" x2="'+(SW-SP)+'" y2="'+ly(alertThresholdDrift,0,Math.max.apply(null,inputDrift)*1.2,H).toFixed(1)+'" stroke="#E24B4A" stroke-width="0.5" stroke-dasharray="4 3"/>'+
+    alertDays.slice(0,1).map(function(d){return '<circle cx="'+lx(d,1,days).toFixed(1)+'" cy="'+ly(inputDrift[d-1],0,Math.max.apply(null,inputDrift)*1.2,H).toFixed(1)+'" r="5" fill="#E24B4A"/>';}).join('')+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="10" fill="#EF9F27">input distribution drift (PSI)</text>'+
+    '<text x="'+(SW-SP)+'" y="30" text-anchor="end" font-size="10" fill="#7F77DD">model accuracy (dashed)</text>'+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="10" fill="var(--color-text-tertiary)">drift precedes performance drop -- early warning enables proactive retraining</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('drift alert day',alertDays.length>0?'day '+alertDays[0]:'none','first day PSI exceeds 0.05 threshold',alertDays.length>0?'var(--color-text-danger)':'var(--color-text-success)')+''+
+    card('perf at day '+days,(perfDrop[days-1]*100).toFixed(0)+'%','accuracy by end of monitoring window','')+''+
+    card('early warning',alertDays.length>0?( days-alertDays[0])+' days ahead':'n/a','drift detected before significant perf drop','var(--color-text-success)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> numpy <span class="kw">as</span> np\n<span class="kw">import</span> pandas <span class="kw">as</span> pd\n\n<span class="cm"># Population Stability Index -- standard drift metric</span>\n<span class="kw">def</span> psi(expected: np.ndarray, actual: np.ndarray, buckets: int = <span class="st">10</span>) -> float:\n    def scale(arr, buckets):\n        bins = np.percentile(expected, np.linspace(<span class="st">0</span>, <span class="st">100</span>, buckets+<span class="st">1</span>))\n        counts, _ = np.histogram(arr, bins=bins)\n        <span class="kw">return</span> np.maximum(counts / len(arr), <span class="st">1e-6</span>)\n    e = scale(expected, buckets)\n    a = scale(actual, buckets)\n    <span class="kw">return</span> np.sum((a - e) * np.log(a / e))\n    <span class="cm"># PSI < 0.10: no drift | 0.10-0.25: moderate | > 0.25: significant</span>\n\n<span class="cm"># Monitor multiple drift types in production</span>\n<span class="kw">class</span> DriftMonitor:\n    <span class="kw">def</span> __init__(self, reference_window: pd.DataFrame):\n        self.reference = reference_window\n        self.alert_thresholds = {<span class="st">"psi"</span>: <span class="st">0.10</span>, <span class="st">"pred_drift"</span>: <span class="st">0.05</span>}\n\n    <span class="kw">def</span> check(self, current_window: pd.DataFrame) -> dict:\n        alerts = []\n        <span class="cm"># Input drift</span>\n        <span class="kw">for</span> col <span class="kw">in</span> self.reference.select_dtypes(<span class="st">"number"</span>).columns:\n            score = psi(self.reference[col].values, current_window[col].values)\n            <span class="kw">if</span> score > self.alert_thresholds[<span class="st">"psi"</span>]:\n                alerts.append({<span class="st">"type"</span>:<span class="st">"input_drift"</span>,<span class="st">"feature"</span>:col,<span class="st">"psi"</span>:score})\n        <span class="kw">return</span> {<span class="st">"alerts"</span>:alerts, <span class="st">"drift_detected"</span>:len(alerts)><span class="st">0</span>}',
+  insight:'The drift detection failure mode that causes the most unnoticed model degradation is monitoring only prediction drift without monitoring input feature drift. Prediction drift (the distribution of model outputs) is a lagging indicator -- by the time the model is producing a noticeably different output distribution, it has already been giving wrong answers for weeks. Input feature drift is a leading indicator -- it tells you the distribution is changing before the model has degraded. The architecture that catches drift early monitors both: PSI on input features fires a warning, accuracy on a labeled holdout sample fires an alert, and the combination determines whether to trigger retraining. Teams that monitor only accuracy discover drift weeks after it begins.',
+  prompt:'How do I implement a two-tier drift monitoring system that uses input feature drift as an early warning signal and labeled outcome data as a confirmation signal before triggering retraining?'
+},
+
+thirdparty:{
+  title:'Third-party audits -- independent verification of AI system claims',
+  tagline:'A third-party audit is conducted by an external auditor without conflicts of interest. It is the difference between a company claiming its model is fair and an independent organisation verifying that claim against documented evidence. Third-party audits are required by an increasing number of regulations (EU AI Act for high-risk systems, NYC bias audit law for hiring tools, proposed NIST frameworks). They are also emerging as a trust signal in procurement -- enterprise customers are beginning to require audit certificates before deploying AI systems.',
+  tags:['blue','amber','teal'],tn:['third-party audit','independence','trust'],
+  viz:function(){
+    var H=SH+20;
+    var auditDimensions=[
+      {name:'documentation completeness',selfScore:0.85,thirdScore:0.72,col:'#7F77DD'},
+      {name:'performance claims verification',selfScore:0.90,thirdScore:0.81,col:'#1D9E75'},
+      {name:'fairness metric verification',selfScore:0.82,thirdScore:0.65,col:'#EF9F27'},
+      {name:'data governance review',selfScore:0.88,thirdScore:0.70,col:'#D85A30'},
+      {name:'process and controls audit',selfScore:0.79,thirdScore:0.61,col:'#885FA5'},
+    ];
+    var barH=22,gap=8,startY=12;
+    var bw=(SW-2*SP-180)/2-4;
+    return '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    auditDimensions.map(function(d,i){
+      var y=startY+i*(barH+gap);
+      var gap2=d.selfScore-d.thirdScore;
+      var swA=(bw*d.selfScore).toFixed(1);
+      var swB=(bw*d.thirdScore).toFixed(1);
+      var x2=SP+180+bw+8;
+      return '<text x="'+SP+'" y="'+(y+15)+'" font-size="10" fill="var(--color-text-secondary)">'+d.name+'</text>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+swA+'" height="'+barH+'" rx="3" fill="'+d.col+'" opacity="0.5"/>'+
+      '<text x="'+(SP+184+parseFloat(swA))+'" y="'+(y+15)+'" font-size="8" fill="'+d.col+'">'+(d.selfScore*100).toFixed(0)+'%</text>'+
+      '<rect x="'+x2+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+x2+'" y="'+y+'" width="'+swB+'" height="'+barH+'" rx="3" fill="'+(gap2>0.12?'#E24B4A':d.col)+'" opacity="0.8"/>'+
+      '<text x="'+(x2+4+parseFloat(swB))+'" y="'+(y+15)+'" font-size="8" fill="'+(gap2>0.12?'#E24B4A':d.col)+'">'+(d.thirdScore*100).toFixed(0)+'% (gap '+(gap2*100).toFixed(0)+'pp)</text>';
+    }).join('')+
+    '<text x="'+(SW/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">left = self-reported | right = third-party verified | gap shows over-confidence in internal reporting</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('avg self-reported',(auditDimensions.reduce(function(a,d){return a+d.selfScore;},0)/auditDimensions.length*100).toFixed(0)+'%','internal assessment average','')+''+
+    card('avg third-party',(auditDimensions.reduce(function(a,d){return a+d.thirdScore;},0)/auditDimensions.length*100).toFixed(0)+'%','independently verified average','var(--color-text-warning)')+''+
+    card('optimism gap',(auditDimensions.reduce(function(a,d){return a+(d.selfScore-d.thirdScore);},0)/auditDimensions.length*100).toFixed(0)+'pp','self-reported minus verified','var(--color-text-danger)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> ThirdPartyAuditPackage:\n    <span class="st">"Evidence package prepared for external auditors"</span>\n    model_name: str\n    model_version: str\n\n    <span class="cm"># What auditors need to verify performance claims</span>\n    test_dataset_hash: str      <span class="cm"># cryptographic hash of eval set</span>\n    test_dataset_size: int\n    test_dataset_description: str\n    performance_metrics: dict   <span class="cm"># the metrics you are claiming</span>\n    evaluation_code: str        <span class="cm"># reproducible eval script</span>\n\n    <span class="cm"># What auditors need to verify fairness claims</span>\n    fairness_eval_set: str      <span class="cm"># path to stratified eval set</span>\n    group_definitions: dict     <span class="cm"># how groups are defined</span>\n    fairness_metrics: dict      <span class="cm"># per-group results</span>\n\n    <span class="cm"># What auditors need to assess governance</span>\n    model_card: str             <span class="cm"># structured documentation</span>\n    data_governance_doc: str\n    training_procedure_doc: str\n    risk_assessment: str\n\n    <span class="kw">def</span> completeness_check(self) -> list:\n        missing = []\n        required = [<span class="st">"test_dataset_hash"</span>,<span class="st">"evaluation_code"</span>,\n                    <span class="st">"fairness_metrics"</span>,<span class="st">"model_card"</span>]\n        <span class="kw">for</span> field <span class="kw">in</span> required:\n            <span class="kw">if not</span> getattr(self, field):\n                missing.append(field)\n        <span class="kw">return</span> missing',
+  insight:'The third-party audit finding that surprises teams most consistently is the optimism gap in their own self-assessments. Internal teams systematically report higher scores on documentation completeness, fairness, and process controls than independent auditors verify. The gap is not dishonesty -- it is the natural result of assessing your own work against your own mental model of requirements. The mitigation is not to wait for an external audit: it is to run internal audits using the same criteria and evidence standards that an external auditor would apply, and to explicitly ask the question "what would an external reviewer see if they examined this evidence?" The teams that score best on external audits are those who have treated their internal audits as practice for the external one.',
+  prompt:'How do I prepare an audit evidence package that will satisfy an external auditor, and how do I conduct internal pre-audit assessments that close the optimism gap before external scrutiny?'
+},
+
+trail:{
+  title:'Audit trail design -- the infrastructure behind accountability',
+  tagline:'An audit trail is the technical infrastructure that makes model accountability possible. It records what decisions were made, which model version made them, what inputs drove the decision, and what the confidence was -- with immutable, tamper-evident storage. Audit trails serve three functions: they enable investigation when a decision is challenged, they satisfy regulatory requirements for record-keeping, and they provide the data needed to detect drift and monitor model behaviour over time. They must be designed before deployment, not added after.',
+  tags:['teal','purple','green'],tn:['audit trail','logging','accountability'],
+  viz:function(){
+    var H=SH+20;
+    var components=[
+      {name:'decision log (immutable)',required:true,retentionYrs:7,effort:2,col:'#7F77DD'},
+      {name:'input hash + feature snapshot',required:true,retentionYrs:7,effort:2,col:'#1D9E75'},
+      {name:'model version + config hash',required:true,retentionYrs:10,effort:1,col:'#EF9F27'},
+      {name:'confidence score + top factors',required:true,retentionYrs:7,effort:3,col:'#D85A30'},
+      {name:'human override events',required:false,retentionYrs:7,effort:2,col:'#885FA5'},
+      {name:'data lineage provenance',required:false,retentionYrs:10,effort:4,col:'#378ADD'},
+    ];
+    var implemented=parseInt(document.getElementById('at-impl')?document.getElementById('at-impl').value:4);
+    var updated=components.map(function(c,i){return Object.assign({},c,{implemented:i<implemented});});
+    var barH=20,gap=7,startY=12;
+    var bw=SW-2*SP-240;
+    var crit=updated.filter(function(c){return c.required&&!c.implemented;}).length;
+    return '<div class="sr"><span style="width:88px">components built</span><input type="range" id="at-impl" min="0" max="6" step="1" value="'+implemented+'" oninput="refresh(\'trail\')"><span class="sv">'+implemented+' of 6</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    updated.map(function(c,i){
+      var y=startY+i*(barH+gap);
+      var fw=(bw*(1-c.effort/6)).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+14)+'" font-size="10" fill="'+(c.implemented?'var(--color-text-secondary)':c.required?'#E24B4A':'var(--color-text-tertiary)')+'" font-weight="'+(c.implemented?400:c.required?500:400)+'">'+(c.implemented?'built ':'TODO  ')+(c.required?'[req] ':'      ')+c.name+'</text>'+
+      '<rect x="'+(SP+240)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+240)+'" y="'+y+'" width="'+fw+'" height="'+barH+'" rx="3" fill="'+(c.implemented?c.col:c.required?'#E24B4A':'#888780')+'" opacity="'+(c.implemented?0.75:c.required?0.7:0.3)+'"/>'+
+      '<text x="'+(SP+244+parseFloat(fw))+'" y="'+(y+14)+'" font-size="8" fill="'+(c.implemented?c.col:c.required?'#E24B4A':'var(--color-text-tertiary)')+'">'+c.effort+' wks | retain '+c.retentionYrs+'yr</text>';
+    }).join('')+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('required missing',crit+' components','[req] components not yet built',crit>0?'var(--color-text-danger)':'var(--color-text-success)')+''+
+    card('retention range','7-10 years','regulatory requirement for decision records','')+''+
+    card('total effort',components.reduce(function(a,c){return a+c.effort;},0)+' weeks','to build full audit trail','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> json, hashlib, datetime\n<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> DecisionAuditRecord:\n    decision_id: str\n    timestamp: str\n    subject_id: str              <span class="cm"># pseudonymised</span>\n    model_name: str\n    model_version: str\n    model_config_hash: str       <span class="cm"># hash of model config for reproducibility</span>\n    input_hash: str              <span class="cm"># hash of raw input (not stored)</span>\n    feature_snapshot: dict       <span class="cm"># key features at decision time</span>\n    decision: str\n    score: float\n    top_factors: list            <span class="cm"># [(feature, direction, magnitude)]</span>\n    confidence: float\n    human_override: bool = <span class="st">False</span>\n    override_reason: str = <span class="st">""</span>\n\n    <span class="kw">def</span> to_immutable_record(self) -> dict:\n        record = self.__dict__.copy()\n        payload = json.dumps(record, sort_keys=<span class="st">True</span>)\n        record[<span class="st">"record_hash"</span>] = hashlib.sha256(payload.encode()).hexdigest()\n        <span class="kw">return</span> record\n\n<span class="cm"># Write to append-only store -- never UPDATE or DELETE</span>\n<span class="kw">def</span> write_to_audit_log(record: DecisionAuditRecord, store):\n    immutable = record.to_immutable_record()\n    store.append(immutable)  <span class="cm"># write-once; read-many</span>\n    <span class="kw">return</span> immutable[<span class="st">"record_hash"</span>]',
+  insight:'The audit trail omission that causes the most problems in regulatory investigations is missing the model version at decision time. When a regulator asks "which model made this decision eighteen months ago?", the answer requires that the decision record links to an exact model version -- not a name, not a date range, but a cryptographic hash or immutable version identifier. Without this link, you cannot reproduce the decision, cannot verify that the model at that time satisfied your stated requirements, and cannot demonstrate that the model has since been improved. Every decision record must include the model version hash, logged at the time the decision is made, in append-only storage that cannot be retroactively modified. This seems obvious but is absent from most ML logging implementations.',
+  prompt:'How do I design an audit trail that cryptographically links every production decision to its exact model version, enabling complete reproducibility of any past decision for regulatory investigation?'
+}
+
+};
+
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  if(!silent){
+    document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active');});
+    if(btn) btn.classList.add('active');
+  }
+  var c=C[key];
+  var tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  var tagsHtml=c.tags.map(function(t,i){return '<span class="tag '+tm[t]+'">'+c.tn[i]+'</span>';}).join('');
+  document.getElementById('content').innerHTML=
+    '<div class="ctitle">'+c.title+'</div>'+
+    '<div style="margin:6px 0 14px">'+tagsHtml+'</div>'+
+    '<div class="ctag">'+c.tagline+'</div>'+
+    c.viz()+
+    '<div class="twocol">'+
+      '<div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>'+c.code+'</pre></div>'+
+      '<div>'+
+        '<div class="clabel" style="margin-bottom:8px">Architect insight</div>'+
+        '<div class="insight">'+c.insight+'</div>'+
+        '<button class="ask-btn" onclick="sendPrompt(\''+c.prompt.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')">Ask Claude: '+c.prompt.slice(0,42)+'... &#8599;</button>'+
+      '</div>'+
+    '</div>';
+}
+show('scope',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

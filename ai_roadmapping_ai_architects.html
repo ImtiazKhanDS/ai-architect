@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Roadmapping | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">AI Roadmapping</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive AI roadmapping reference for AI architects covering maturity ladder, initiative prioritisation, dependency mapping, portfolio balancing, capability sequencing, org readiness, and roadmap communication</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('maturity',this)">Maturity ladder</button>
+  <button class="nb" onclick="show('prioritisation',this)">Prioritisation</button>
+  <button class="nb" onclick="show('dependencies',this)">Dependencies</button>
+  <button class="nb" onclick="show('portfolio',this)">Portfolio balance</button>
+  <button class="nb" onclick="show('sequencing',this)">Capability sequencing</button>
+  <button class="nb" onclick="show('orgreadiness',this)">Org readiness</button>
+  <button class="nb" onclick="show('commsroadmap',this)">Roadmap comms</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+var SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axisX(x0,x1,tks,h,fmt){
+  h=h||SH;var b=h-SP;
+  var s='<line x1="'+SP+'" y1="'+b+'" x2="'+(SW-SP)+'" y2="'+b+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  tks.forEach(function(t){
+    var px=lx(t,x0,x1).toFixed(1);
+    s+='<text x="'+px+'" y="'+(b+13)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">'+(fmt?fmt(t):t)+'</text>';
+    s+='<line x1="'+px+'" y1="'+b+'" x2="'+px+'" y2="'+(b+4)+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  });
+  return s;
+}
+function ls(a,b,n){return Array.from({length:n||200},function(_,i){return a+(b-a)*i/((n||200)-1);});}
+function makePath(xs,ys,x0,x1,yMin,yMax,h){
+  h=h||SH;
+  return 'M'+xs.map(function(x,i){return lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMin,yMax,h).toFixed(1);}).join('L');
+}
+function rng(seed,n){
+  var s=seed;
+  return Array.from({length:n},function(){s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;});
+}
+function fmtN(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'K':n.toFixed(0);}
+function card(label,val,sub,col){
+  return '<div class="mcard"><div class="mcard-label">'+label+'</div><div class="mcard-val"'+(col?' style="color:'+col+'"':'')+'>'+val+'</div><div class="mcard-sub">'+sub+'</div></div>';
+}
+
+var C={
+
+maturity:{
+  title:'The maturity ladder -- where you are and where to go next',
+  tagline:'AI roadmapping starts with an honest assessment of current maturity per capability area. The maturity ladder runs from L0 (no AI, fully manual) through rule-based systems, ML-assisted decisions, ML-automated decisions, self-improving feedback loops, to L5 AI-native products. Most organisations sit at different levels across different capability areas simultaneously. The roadmap is the plan to climb specific rungs in a specific order based on value, dependencies, and organisational readiness.',
+  tags:['purple','teal','blue'],tn:['maturity','assessment','strategy'],
+  viz:function(){
+    var H=SH+30;
+    var capability=document.getElementById('ml-cap')?document.getElementById('ml-cap').value:'routing';
+    var capabilities={
+      routing:{name:'Request routing',current:1,target:3},
+      personalisation:{name:'Personalisation',current:0,target:3},
+      forecasting:{name:'Demand forecasting',current:2,target:4},
+      support:{name:'Support automation',current:1,target:4},
+      content:{name:'Content generation',current:0,target:2},
+    };
+    var cap=capabilities[capability]||capabilities.routing;
+    var levels=[
+      {id:0,name:'L0 Manual',desc:'no AI, fully manual',col:'#888780'},
+      {id:1,name:'L1 Rules',desc:'if/else, heuristics',col:'#EF9F27'},
+      {id:2,name:'L2 ML-assisted',desc:'model helps, human decides',col:'#378ADD'},
+      {id:3,name:'L3 ML-automated',desc:'model decides, human audits',col:'#7F77DD'},
+      {id:4,name:'L4 Optimised',desc:'feedback loops, self-improving',col:'#1D9E75'},
+      {id:5,name:'L5 AI-native',desc:'AI is the core product',col:'#534AB7'},
+    ];
+    var nodeW=(SW-2*SP)/levels.length-6;
+    var y=20;var barH=34;
+    var timeToTarget=Math.max(1,(cap.target-cap.current)*4);
+    return '<div class="sr"><span style="width:72px">capability</span>'+
+    '<select id="ml-cap" onchange="refresh(\'maturity\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    Object.keys(capabilities).map(function(k){return '<option value="'+k+'"'+(k===capability?' selected':'')+'>'+capabilities[k].name+'</option>';}).join('')+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+(H)+'">'+
+    levels.map(function(lv,i){
+      var x=SP+i*(nodeW+6);
+      var isCurrent=lv.id===cap.current;
+      var isTarget=lv.id===cap.target;
+      var isPath=lv.id>cap.current&&lv.id<=cap.target;
+      var opacity=isCurrent||isTarget?0.9:isPath?0.55:0.25;
+      return '<rect x="'+x+'" y="'+y+'" width="'+nodeW+'" height="'+barH+'" rx="6" fill="'+lv.col+'" opacity="'+opacity+'"/>'+
+      '<text x="'+(x+nodeW/2)+'" y="'+(y+13)+'" text-anchor="middle" font-size="9" fill="#fff" font-weight="500">'+lv.name+'</text>'+
+      '<text x="'+(x+nodeW/2)+'" y="'+(y+25)+'" text-anchor="middle" font-size="7.5" fill="rgba(255,255,255,0.85)">'+lv.desc+'</text>'+
+      (isCurrent?'<text x="'+(x+nodeW/2)+'" y="'+(y+barH+14)+'" text-anchor="middle" font-size="9" fill="'+lv.col+'" font-weight="500">NOW</text>':'')+
+      (isTarget?'<text x="'+(x+nodeW/2)+'" y="'+(y+barH+14)+'" text-anchor="middle" font-size="9" fill="'+lv.col+'" font-weight="500">TARGET</text>':'')+
+      (isPath&&!isTarget?'<text x="'+(x+nodeW/2)+'" y="'+(y+barH+14)+'" text-anchor="middle" font-size="8" fill="var(--color-text-tertiary)">step</text>':'')+
+      (i<levels.length-1?'<text x="'+(x+nodeW+3)+'" y="'+(y+barH/2+4)+'" text-anchor="middle" font-size="12" fill="var(--color-text-tertiary)">&#8594;</text>':'');
+    }).join('')+
+    '<text x="'+(SW/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">'+cap.name+': L'+cap.current+' to L'+cap.target+' | estimated '+timeToTarget+' months | '+(cap.target-cap.current)+' rungs to climb</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('current level','L'+cap.current+' -- '+levels[cap.current].name,levels[cap.current].desc,'')+''+
+    card('target level','L'+cap.target+' -- '+levels[cap.target].name,levels[cap.target].desc,'var(--color-text-success)')+''+
+    card('estimated time',timeToTarget+' months','~4 months per maturity level climbed','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> enum <span class="kw">import</span> Enum\n<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">class</span> AIMaturityLevel(Enum):\n    L0 = <span class="st">"manual"</span>\n    L1 = <span class="st">"rule_based"</span>\n    L2 = <span class="st">"ml_assisted"</span>\n    L3 = <span class="st">"ml_automated"</span>\n    L4 = <span class="st">"ml_optimised"</span>\n    L5 = <span class="st">"ai_native"</span>\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> MaturityAssessment:\n    capability: str\n    current: AIMaturityLevel\n    target: AIMaturityLevel\n    blockers: list\n    value_at_target: float  <span class="cm"># annual $ value unlocked</span>\n\n    <span class="kw">def</span> rungs(self) -> int:\n        order = list(AIMaturityLevel)\n        <span class="kw">return</span> order.index(self.target) - order.index(self.current)\n\n    <span class="kw">def</span> months_estimate(self) -> int:\n        <span class="kw">return</span> self.rungs() * <span class="st">4</span>  <span class="cm"># ~4 months per level</span>\n\n    <span class="kw">def</span> value_per_month(self) -> float:\n        <span class="kw">return</span> self.value_at_target / <span class="st">12</span>\n\nassessments = [\n    MaturityAssessment(<span class="st">"ticket routing"</span>, AIMaturityLevel.L1, AIMaturityLevel.L3,\n                       [<span class="st">"labelled data needed"</span>], <span class="st">480000</span>),\n    MaturityAssessment(<span class="st">"demand forecast"</span>, AIMaturityLevel.L2, AIMaturityLevel.L4,\n                       [<span class="st">"feature pipeline"</span>], <span class="st">1200000</span>),\n]',
+  insight:'The maturity ladder trap is targeting L5 AI-native from L0 in one roadmap cycle. Every level requires the infrastructure and organisational learning of the previous level. Teams that skip from L1 rules-based to L4 optimised without building ML-assisted and ML-automated capability in between fail because they lack the data pipelines, eval infrastructure, model monitoring, and human-in-the-loop workflows that earlier levels build. The right question is not "what is our target maturity?" but "what is the next rung, and do we have the prerequisites to climb it?" A realistic roadmap targets one or two rungs per capability area per year, not the top of the ladder in twelve months.',
+  prompt:'How do I run a maturity assessment across ten capability areas, identify which rungs are feasible in the next 12 months, and sequence them to build on each other rather than starting from scratch each time?'
+},
+
+prioritisation:{
+  title:'Prioritisation -- sequencing initiatives by value and feasibility',
+  tagline:'AI initiative prioritisation requires two independent scores that are then combined. Value measures what the organisation gains if the initiative succeeds: revenue, cost reduction, risk mitigation, strategic optionality. Feasibility measures how likely it is to succeed given current data, team capability, and technical readiness. High-value, high-feasibility initiatives are the obvious first picks. High-value, low-feasibility ones need prerequisite work first. Low-value initiatives should not be on the roadmap regardless of feasibility.',
+  tags:['amber','purple','teal'],tn:['prioritisation','value','feasibility'],
+  viz:function(){
+    var H=SH+20;
+    var selected=document.getElementById('pr-sel')?parseInt(document.getElementById('pr-sel').value):2;
+    var initiatives=[
+      {name:'Ticket routing',value:0.82,feasibility:0.88,effort:3,col:'#1D9E75'},
+      {name:'Churn prediction',value:0.91,feasibility:0.60,effort:6,col:'#7F77DD'},
+      {name:'Doc generation',value:0.55,feasibility:0.92,effort:2,col:'#EF9F27'},
+      {name:'Demand forecast',value:0.85,feasibility:0.70,effort:5,col:'#378ADD'},
+      {name:'Fraud detection',value:0.95,feasibility:0.45,effort:9,col:'#E24B4A'},
+      {name:'Search ranking',value:0.72,feasibility:0.78,effort:4,col:'#885FA5'},
+    ];
+    var cx=SP,cy=H-SP,rng2=SW-2*SP,rng3=H-2*SP;
+    var quadrantX=lx(0.65,0,1);
+    var quadrantY=ly(0.65,0,1,H);
+    return '<div class="sr"><span style="width:72px">highlight</span>'+
+    '<select id="pr-sel" onchange="refresh(\'prioritisation\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    initiatives.map(function(ini,i){return '<option value="'+i+'"'+(i===selected?' selected':'')+'>'+ini.name+'</option>';}).join('')+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    '<rect x="'+lx(0.65,0,1).toFixed(1)+'" y="'+SP+'" width="'+(SW-SP-lx(0.65,0,1)).toFixed(1)+'" height="'+(ly(0.65,0,1,H)-SP).toFixed(1)+'" fill="#1D9E75" opacity="0.06" rx="4"/>'+
+    '<rect x="'+SP+'" y="'+SP+'" width="'+(lx(0.65,0,1)-SP).toFixed(1)+'" height="'+(ly(0.65,0,1,H)-SP).toFixed(1)+'" fill="#E24B4A" opacity="0.05" rx="4"/>'+
+    '<line x1="'+lx(0.65,0,1).toFixed(1)+'" y1="'+SP+'" x2="'+lx(0.65,0,1).toFixed(1)+'" y2="'+(H-SP)+'" stroke="var(--color-border-secondary)" stroke-width="0.5" stroke-dasharray="4 3"/>'+
+    '<line x1="'+SP+'" y1="'+ly(0.65,0,1,H).toFixed(1)+'" x2="'+(SW-SP)+'" y2="'+ly(0.65,0,1,H).toFixed(1)+'" stroke="var(--color-border-secondary)" stroke-width="0.5" stroke-dasharray="4 3"/>'+
+    axisX(0,1,[0,0.25,0.5,0.75,1.0],H,function(v){return 'feas '+(v*100).toFixed(0)+'%';})+
+    '<text x="'+SP+'" y="'+(H/2)+'" font-size="9" fill="var(--color-text-tertiary)" transform="rotate(-90,'+(SP)+','+(H/2)+')">value</text>'+
+    '<text x="'+(lx(0.85,0,1))+'" y="'+(ly(0.90,0,1,H)-6)+'" font-size="8" fill="#1D9E75" opacity="0.7">do first</text>'+
+    '<text x="'+(SP+4)+'" y="'+(ly(0.90,0,1,H)-6)+'" font-size="8" fill="#EF9F27" opacity="0.7">prerequisites needed</text>'+
+    initiatives.map(function(ini,i){
+      var cx2=lx(ini.feasibility,0,1).toFixed(1);
+      var cy2=ly(ini.value,0,1,H).toFixed(1);
+      var isSel=i===selected;
+      var r=ini.effort*1.8+6;
+      return '<circle cx="'+cx2+'" cy="'+cy2+'" r="'+r+'" fill="'+ini.col+'" opacity="'+(isSel?0.9:0.35)+'"/>'+
+      '<text x="'+cx2+'" y="'+(parseFloat(cy2)+3)+'" text-anchor="middle" font-size="8" fill="'+(isSel?'#fff':'var(--color-text-secondary)')+'" font-weight="'+(isSel?500:400)+'">'+ini.name.split(' ')[0]+'</text>';
+    }).join('')+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('value score',(initiatives[selected].value*100).toFixed(0)+'%','business value if successful','')+''+
+    card('feasibility score',(initiatives[selected].feasibility*100).toFixed(0)+'%','likelihood of success given current state','')+''+
+    card('effort estimate',initiatives[selected].effort+' months','circle size = relative effort','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> Initiative:\n    name: str\n    value_score: float       <span class="cm"># 0-1: business impact if succeeds</span>\n    feasibility_score: float <span class="cm"># 0-1: likelihood of success</span>\n    effort_months: int\n    prerequisites: list\n\n    <span class="kw">def</span> priority_score(self) -> float:\n        <span class="cm"># Expected value = value * probability of success</span>\n        ev = self.value_score * self.feasibility_score\n        <span class="cm"># Discount by effort -- earlier ROI is better</span>\n        <span class="kw">return</span> ev / (self.effort_months ** <span class="st">0.5</span>)\n\n    <span class="kw">def</span> quadrant(self) -> str:\n        <span class="kw">if</span> self.value_score >= <span class="st">0.65</span> <span class="kw">and</span> self.feasibility_score >= <span class="st">0.65</span>:\n            <span class="kw">return</span> <span class="st">"do first"</span>\n        <span class="kw">elif</span> self.value_score >= <span class="st">0.65</span>:\n            <span class="kw">return</span> <span class="st">"invest in prerequisites"</span>\n        <span class="kw">elif</span> self.feasibility_score >= <span class="st">0.65</span>:\n            <span class="kw">return</span> <span class="st">"quick win -- low strategic value"</span>\n        <span class="kw">else</span>:\n            <span class="kw">return</span> <span class="st">"do not prioritise"</span>\n\n<span class="kw">def</span> ranked_roadmap(initiatives: list) -> list:\n    <span class="cm"># Sort by expected value / sqrt(effort)</span>\n    feasible = [i <span class="kw">for</span> i <span class="kw">in</span> initiatives <span class="kw">if not</span> i.prerequisites]\n    <span class="kw">return</span> sorted(feasible, key=<span class="kw">lambda</span> i: i.priority_score(), reverse=<span class="st">True</span>)',
+  insight:'The prioritisation framework that produces the most useful roadmaps is expected value divided by square root of effort. Pure value-ranking ignores feasibility and produces roadmaps full of ambitious initiatives that fail. Pure feasibility-ranking produces roadmaps full of safe quick wins that do not matter. Expected value (value times probability of success) captures both, and dividing by the square root of effort prioritises earlier ROI without completely penalising large important initiatives. The number that teams almost always underestimate in this calculation is the feasibility score for ML initiatives specifically -- the base rate of ML projects that deliver production value within twelve months is around 30-40%, not the 80-90% that appears in roadmap assumptions. Calibrate feasibility scores to actual historical delivery rates, not optimistic projections.',
+  prompt:'How do I calibrate the feasibility scores in my AI initiative prioritisation framework using historical delivery data rather than optimistic project-level assumptions?'
+},
+
+dependencies:{
+  title:'Dependencies -- what must be true before each initiative can succeed',
+  tagline:'AI initiatives fail not because the model is bad but because a prerequisite was not in place. Labelled data takes months to collect. A real-time feature pipeline takes a quarter to build. Platform team bandwidth is constrained for six months. Dependency mapping identifies what each initiative requires and whether those requirements are met. Initiatives whose prerequisites are not met cannot start regardless of their priority score. Mapping dependencies before committing to a roadmap prevents schedule surprises that arrive six months in.',
+  tags:['coral','purple','teal'],tn:['dependencies','planning','prerequisites'],
+  viz:function(){
+    var H=SH+30;
+    var showInit=document.getElementById('dep-ini')?document.getElementById('dep-ini').value:'churn';
+    var initiatives2={
+      churn:{name:'Churn prediction',deps:['labelled_data','feature_pipeline','eval_infra'],col:'#7F77DD'},
+      routing:{name:'Ticket routing',deps:['labelled_data','eval_infra'],col:'#1D9E75'},
+      fraud:{name:'Fraud detection',deps:['labelled_data','feature_pipeline','realtime_serving','eval_infra'],col:'#E24B4A'},
+      forecast:{name:'Demand forecast',deps:['feature_pipeline','eval_infra'],col:'#EF9F27'},
+    };
+    var prereqs={
+      labelled_data:{name:'Labelled data',ready:false,months:3,col:'#E24B4A'},
+      feature_pipeline:{name:'Feature pipeline',ready:true,months:0,col:'#1D9E75'},
+      eval_infra:{name:'Eval infrastructure',ready:false,months:2,col:'#EF9F27'},
+      realtime_serving:{name:'Realtime serving',ready:false,months:4,col:'#D85A30'},
+      model_registry:{name:'Model registry',ready:true,months:0,col:'#1D9E75'},
+    };
+    var ini=initiatives2[showInit]||initiatives2.churn;
+    var depList=ini.deps.map(function(d){return prereqs[d];});
+    var blockers=depList.filter(function(d){return !d.ready;});
+    var maxBlockMonths=blockers.length>0?Math.max.apply(null,blockers.map(function(d){return d.months;})):0;
+    var nodeW=90,nodeH=30,gap=10;
+    var startY=16;
+    return '<div class="sr"><span style="width:72px">initiative</span>'+
+    '<select id="dep-ini" onchange="refresh(\'dependencies\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    Object.keys(initiatives2).map(function(k){return '<option value="'+k+'"'+(k===showInit?' selected':'')+'>'+initiatives2[k].name+'</option>';}).join('')+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+(H)+'">'+
+    '<rect x="'+(SW/2-60)+'" y="'+startY+'" width="120" height="'+nodeH+'" rx="8" fill="'+ini.col+'" opacity="0.85"/>'+
+    '<text x="'+(SW/2)+'" y="'+(startY+nodeH/2+4)+'" text-anchor="middle" font-size="10" fill="#fff" font-weight="500">'+ini.name+'</text>'+
+    depList.map(function(dep,i){
+      var totalW=depList.length*(nodeW+gap)-gap;
+      var x=SW/2-totalW/2+i*(nodeW+gap);
+      var y2=startY+nodeH+40;
+      var ready=dep.ready;
+      return '<line x1="'+(SW/2)+'" y1="'+(startY+nodeH)+'" x2="'+(x+nodeW/2)+'" y2="'+y2+'" stroke="'+(ready?'#1D9E75':'#E24B4A')+'" stroke-width="1.5" stroke-dasharray="'+(ready?'':'4 2')+'"/>'+
+      '<rect x="'+x+'" y="'+y2+'" width="'+nodeW+'" height="'+nodeH+'" rx="6" fill="'+(ready?'#1D9E75':'#E24B4A')+'" opacity="0.75"/>'+
+      '<text x="'+(x+nodeW/2)+'" y="'+(y2+11)+'" text-anchor="middle" font-size="8" fill="#fff">'+(ready?'check ':' x ')+dep.name+'</text>'+
+      '<text x="'+(x+nodeW/2)+'" y="'+(y2+22)+'" text-anchor="middle" font-size="7.5" fill="rgba(255,255,255,0.85)">'+(ready?'ready':'needs '+dep.months+'mo')+'</text>';
+    }).join('')+
+    '<text x="'+(SW/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="10" fill="'+(blockers.length>0?'#E24B4A':'#1D9E75')+'">'+(blockers.length>0?blockers.length+' blocker(s) -- earliest start: month '+maxBlockMonths:'all prerequisites met -- can start now')+'</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('blockers',blockers.length+' unmet','prerequisites not yet ready',blockers.length>0?'var(--color-text-danger)':'var(--color-text-success)')+''+
+    card('earliest start','month '+maxBlockMonths,maxBlockMonths===0?'can begin immediately':'wait for slowest prerequisite','')+''+
+    card('critical path',blockers.length>0?blockers.sort(function(a,b){return b.months-a.months;})[0].name:'none','longest prerequisite determines start date','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field\n<span class="kw">from</span> typing <span class="kw">import</span> Optional\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> Prerequisite:\n    name: str\n    ready: bool\n    months_to_ready: int  <span class="cm"># 0 if already ready</span>\n    owner: str\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> RoadmapInitiative:\n    name: str\n    prerequisites: list\n    priority_score: float\n\n    <span class="kw">def</span> can_start(self) -> bool:\n        <span class="kw">return</span> all(p.ready <span class="kw">for</span> p <span class="kw">in</span> self.prerequisites)\n\n    <span class="kw">def</span> earliest_start_month(self) -> int:\n        <span class="kw">if</span> self.can_start(): <span class="kw">return</span> <span class="st">0</span>\n        <span class="kw">return</span> max(p.months_to_ready <span class="kw">for</span> p <span class="kw">in</span> self.prerequisites)\n\n    <span class="kw">def</span> critical_path(self) -> Optional[str]:\n        unmet = [p <span class="kw">for</span> p <span class="kw">in</span> self.prerequisites <span class="kw">if not</span> p.ready]\n        <span class="kw">if not</span> unmet: <span class="kw">return</span> <span class="st">None</span>\n        <span class="kw">return</span> max(unmet, key=<span class="kw">lambda</span> p: p.months_to_ready).name\n\n<span class="kw">def</span> schedule_roadmap(initiatives: list) -> list:\n    <span class="cm"># Sort by priority, respecting dependency constraints</span>\n    <span class="kw">return</span> sorted(\n        initiatives,\n        key=<span class="kw">lambda</span> i: (i.earliest_start_month(), -i.priority_score)\n    )',
+  insight:'The dependency that causes the most roadmap slippage is labelled data. Teams assume they can start model development in month one and collect labels in parallel. In practice, the data collection, annotation pipeline setup, quality review, and inter-annotator calibration process takes two to four months minimum for a new task. The model cannot be properly trained or evaluated until this data exists. The roadmap implication: labelled data collection must start before the initiative is formally kicked off, not after. The correct sequence is: scope the initiative, immediately start data collection, use the collection period to build infrastructure and run baselines, and begin full model development only when sufficient labelled data exists. Teams that start data collection late finish three to four months behind schedule even when everything else goes right.',
+  prompt:'How do I map the complete dependency graph for my AI roadmap, identify the critical path, and ensure prerequisite work starts early enough to avoid schedule slippage on dependent initiatives?'
+},
+
+portfolio:{
+  title:'Portfolio balance -- managing risk across the initiative mix',
+  tagline:'A roadmap composed entirely of high-risk, high-reward initiatives will fail most of them and deliver little value. A roadmap composed entirely of safe quick wins builds no strategic capability. The right portfolio balance mixes quick wins that demonstrate value and maintain momentum, core investments that build the capability platform, and strategic bets that create long-term competitive advantage. The ratio depends on organisational AI maturity: earlier-stage organisations need more quick wins, mature organisations can carry more strategic bets.',
+  tags:['blue','amber','purple'],tn:['portfolio','risk','strategy'],
+  viz:function(){
+    var H=SH+20;
+    var quickPct=parseInt(document.getElementById('pf-qw')?document.getElementById('pf-qw').value:30);
+    var corePct=parseInt(document.getElementById('pf-co')?document.getElementById('pf-co').value:50);
+    var betPct=100-quickPct-corePct;
+    var maturity=parseFloat(document.getElementById('pf-mat')?document.getElementById('pf-mat').value:0.4);
+    var recommended={
+      quick:Math.round((1-maturity)*40+10),
+      core:50,
+      bet:Math.round(maturity*40+10),
+    };
+    recommended.core=100-recommended.quick-recommended.bet;
+    var categories=[
+      {name:'Quick wins',pct:quickPct,rec:recommended.quick,col:'#1D9E75',desc:'3-6 months, clear ROI, low risk'},
+      {name:'Core investments',pct:corePct,rec:recommended.core,col:'#7F77DD',desc:'6-12 months, platform building'},
+      {name:'Strategic bets',pct:betPct,rec:recommended.bet,col:'#EF9F27',desc:'12-24 months, high uncertainty'},
+    ];
+    var totalW=SW-2*SP;var curX=SP;var y=28;var barH=38;
+    var actualW=SW-2*SP;var curX2=SP;var y2=y+barH+50;
+    return '<div class="sr"><span style="width:80px">quick wins %</span><input type="range" id="pf-qw" min="0" max="60" step="5" value="'+quickPct+'" oninput="refresh(\'portfolio\')"><span class="sv">'+quickPct+'%</span></div>'+
+    '<div class="sr"><span style="width:80px">core invest %</span><input type="range" id="pf-co" min="20" max="70" step="5" value="'+corePct+'" oninput="refresh(\'portfolio\')"><span class="sv">'+corePct+'%</span></div>'+
+    '<div class="sr"><span style="width:80px">org maturity</span><input type="range" id="pf-mat" min="0.0" max="1.0" step="0.1" value="'+maturity+'" oninput="refresh(\'portfolio\')"><span class="sv">'+(maturity*100).toFixed(0)+'%</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+(H+20)+'">'+
+    '<text x="'+SP+'" y="'+(y-8)+'" font-size="9" fill="var(--color-text-tertiary)">your portfolio:</text>'+
+    categories.map(function(cat){
+      var w=Math.max(4,totalW*(cat.pct/100));
+      var seg='<rect x="'+curX.toFixed(1)+'" y="'+y+'" width="'+w.toFixed(1)+'" height="'+barH+'" fill="'+cat.col+'" opacity="0.75"/>'+
+      (w>60?'<text x="'+(curX+w/2).toFixed(1)+'" y="'+(y+barH/2+4)+'" text-anchor="middle" font-size="9" fill="#fff" font-weight="500">'+cat.name+' '+cat.pct+'%</text>':'');
+      curX+=w;
+      return seg;
+    }).join('')+
+    '<text x="'+SP+'" y="'+(y+barH+18)+'" font-size="9" fill="var(--color-text-tertiary)">recommended at '+(maturity*100).toFixed(0)+'% maturity:</text>'+
+    categories.map(function(cat){
+      var w=Math.max(4,actualW*(cat.rec/100));
+      var seg='<rect x="'+curX2.toFixed(1)+'" y="'+y2+'" width="'+w.toFixed(1)+'" height="'+barH+'" fill="'+cat.col+'" opacity="0.45"/>'+
+      (w>60?'<text x="'+(curX2+w/2).toFixed(1)+'" y="'+(y2+barH/2+4)+'" text-anchor="middle" font-size="9" fill="'+cat.col+'" font-weight="500">'+cat.name+' '+cat.rec+'%</text>':'');
+      curX2+=w;
+      return seg;
+    }).join('')+
+    '<text x="'+(SW/2)+'" y="'+(H+18)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">solid = your mix | faded = recommended | adjust as org AI maturity grows</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('quick wins gap',(quickPct-recommended.quick>0?'+':'')+(quickPct-recommended.quick)+'pp vs recommended',Math.abs(quickPct-recommended.quick)>10?'rebalance portfolio':'within acceptable range',Math.abs(quickPct-recommended.quick)>10?'var(--color-text-warning)':'')+''+
+    card('strategic bets gap',(betPct-recommended.bet>0?'+':'')+(betPct-recommended.bet)+'pp vs recommended',maturity>0.6?'increase bets as maturity grows':'keep bets limited until platform is stable','')+''+
+    card('portfolio health',Math.abs(quickPct-recommended.quick)<=10&&Math.abs(betPct-recommended.bet)<=10?'balanced':'needs rebalance','compare to recommended split for your maturity',Math.abs(quickPct-recommended.quick)<=10&&Math.abs(betPct-recommended.bet)<=10?'var(--color-text-success)':'var(--color-text-warning)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> PortfolioRecommendation:\n    org_maturity: float  <span class="cm"># 0-1: how mature the AI org is</span>\n\n    <span class="kw">def</span> recommended_mix(self) -> dict:\n        <span class="cm"># Low maturity: more quick wins, fewer bets</span>\n        <span class="cm"># High maturity: can carry more strategic uncertainty</span>\n        quick_wins  = int((1 - self.org_maturity) * 40 + 10)\n        strat_bets  = int(self.org_maturity * 40 + 10)\n        core_invest = 100 - quick_wins - strat_bets\n        <span class="kw">return</span> {\n            <span class="st">"quick_wins"</span>:   quick_wins,\n            <span class="st">"core_invest"</span>:  core_invest,\n            <span class="st">"strat_bets"</span>:   strat_bets,\n        }\n\n    <span class="kw">def</span> evaluate_portfolio(self, initiatives: list) -> dict:\n        actual = {\n            <span class="st">"quick_wins"</span>:   sum(1 <span class="kw">for</span> i <span class="kw">in</span> initiatives <span class="kw">if</span> i.months <= <span class="st">6</span>),\n            <span class="st">"strat_bets"</span>:   sum(1 <span class="kw">for</span> i <span class="kw">in</span> initiatives <span class="kw">if</span> i.months >= <span class="st">12</span>),\n        }\n        rec = self.recommended_mix()\n        n = len(initiatives)\n        gaps = {\n            k: actual.get(k, <span class="st">0</span>)/n*<span class="st">100</span> - rec[k]\n            <span class="kw">for</span> k <span class="kw">in</span> rec\n        }\n        <span class="kw">return</span> {<span class="st">"actual"</span>: actual, <span class="st">"recommended"</span>: rec, <span class="st">"gaps"</span>: gaps}',
+  insight:'The portfolio imbalance that causes the most AI programme failures is overloading strategic bets too early. A team that commits 60% of its roadmap to 18-month moonshot initiatives will have nothing concrete to show at the 6-month review, lose stakeholder confidence, and face budget pressure before the bets have time to pay off. Quick wins are not a consolation prize -- they are the credibility engine that gives strategic bets room to breathe. The organisations that successfully build transformative AI capability almost universally follow the same pattern: deliver three to five high-visibility quick wins in the first six months, use those wins to build internal credibility and platform infrastructure, then gradually increase the proportion of longer-horizon bets as the organisation learns to execute AI projects reliably.',
+  prompt:'How do I assess my organisation\'s current AI maturity to determine the right portfolio balance, and how do I rebalance a roadmap that is currently over-indexed on strategic bets?'
+},
+
+sequencing:{
+  title:'Capability sequencing -- building blocks in the right order',
+  tagline:'AI capabilities are not independent -- they form a dependency graph where foundational capabilities enable more advanced ones. Data pipelines enable model training. Model training enables experimentation. Experimentation enables fine-tuning. Fine-tuning enables specialised applications. Building specialised applications before the foundational pipeline exists is the most common AI roadmap sequencing mistake. The sequence must be: foundations first, platform second, applications third, optimisation fourth.',
+  tags:['green','purple','amber'],tn:['sequencing','architecture','foundations'],
+  viz:function(){
+    var H=SH+20;
+    var currentMonth=parseInt(document.getElementById('sq-mo')?document.getElementById('sq-mo').value:4);
+    var layers=[
+      {name:'Data foundations',start:0,duration:3,layer:0,col:'#534AB7',desc:'pipelines, labelling, storage'},
+      {name:'Eval infrastructure',start:1,duration:2,layer:1,col:'#1D9E75',desc:'golden sets, judge models'},
+      {name:'Baseline models',start:3,duration:2,layer:2,col:'#7F77DD',desc:'first working models, API integration'},
+      {name:'MLOps platform',start:3,duration:3,layer:3,col:'#EF9F27',desc:'tracking, registry, CI/CD'},
+      {name:'First applications',start:5,duration:3,layer:2,col:'#378ADD',desc:'production ML features'},
+      {name:'Fine-tuning',start:7,duration:2,layer:3,col:'#D85A30',desc:'domain adaptation'},
+      {name:'Feedback loops',start:9,duration:3,layer:4,col:'#885FA5',desc:'online learning, RLHF'},
+    ];
+    var totalMonths=12;
+    var barH=18,gap=5,startY=14;
+    var bw=(SW-2*SP)/totalMonths;
+    return '<div class="sr"><span style="width:72px">current month</span><input type="range" id="sq-mo" min="0" max="12" step="1" value="'+currentMonth+'" oninput="refresh(\'sequencing\')"><span class="sv">month '+currentMonth+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+(H+10)+'">'+
+    axisX(0,totalMonths,Array.from({length:13},function(_,i){return i;}),H+10,function(v){return v?'m'+v:'';})+
+    layers.map(function(lv){
+      var x=SP+lv.start*bw;
+      var w=lv.duration*bw-3;
+      var y=startY+lv.layer*(barH+gap);
+      var done=lv.start+lv.duration<=currentMonth;
+      var active=lv.start<=currentMonth&&lv.start+lv.duration>currentMonth;
+      return '<rect x="'+x.toFixed(1)+'" y="'+y+'" width="'+w.toFixed(1)+'" height="'+barH+'" rx="4" fill="'+lv.col+'" opacity="'+(done?0.9:active?0.75:0.35)+'"/>'+
+      '<text x="'+(x+w/2).toFixed(1)+'" y="'+(y+barH/2+4)+'" text-anchor="middle" font-size="8" fill="'+(done||active?'#fff':'var(--color-text-secondary)')+'" font-weight="'+(active?500:400)+'">'+lv.name+'</text>'+
+      (done?'<text x="'+(x+w-4).toFixed(1)+'" y="'+(y+barH/2+4)+'" text-anchor="end" font-size="9" fill="rgba(255,255,255,0.8)">done</text>':'')+
+      (active?'<text x="'+(x+w-4).toFixed(1)+'" y="'+(y+barH/2+4)+'" text-anchor="end" font-size="9" fill="rgba(255,255,255,0.9)">active</text>':'');
+    }).join('')+
+    '<line x1="'+lx(currentMonth,0,totalMonths).toFixed(1)+'" y1="'+startY+'" x2="'+lx(currentMonth,0,totalMonths).toFixed(1)+'" y2="'+(H-2)+'" stroke="#E24B4A" stroke-width="1.5"/>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('active now',layers.filter(function(lv){return lv.start<=currentMonth&&lv.start+lv.duration>currentMonth;}).map(function(lv){return lv.name;}).join(', ')||'none','initiatives running at month '+currentMonth,'')+''+
+    card('completed',layers.filter(function(lv){return lv.start+lv.duration<=currentMonth;}).length+' of '+layers.length,'capabilities delivered so far','')+''+
+    card('next to start',layers.filter(function(lv){return lv.start>currentMonth;}).sort(function(a,b){return a.start-b.start;})[0]?layers.filter(function(lv){return lv.start>currentMonth;}).sort(function(a,b){return a.start-b.start;})[0].name:'all started','next initiative to kick off','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> CapabilityBlock:\n    name: str\n    layer: int          <span class="cm"># 0=foundations, 1=platform, 2=apps, 3=opt</span>\n    start_month: int\n    duration_months: int\n    unlocks: list       <span class="cm"># capabilities this block enables</span>\n\nROADMAP_SEQUENCE = [\n    CapabilityBlock(<span class="st">"Data pipelines"</span>,    <span class="st">0</span>, <span class="st">0</span>, <span class="st">3</span>, [<span class="st">"baseline_models"</span>, <span class="st">"eval_infra"</span>]),\n    CapabilityBlock(<span class="st">"Eval infra"</span>,        <span class="st">1</span>, <span class="st">1</span>, <span class="st">2</span>, [<span class="st">"baseline_models"</span>, <span class="st">"fine_tuning"</span>]),\n    CapabilityBlock(<span class="st">"Baseline models"</span>,   <span class="st">2</span>, <span class="st">3</span>, <span class="st">2</span>, [<span class="st">"first_applications"</span>]),\n    CapabilityBlock(<span class="st">"MLOps platform"</span>,    <span class="st">1</span>, <span class="st">3</span>, <span class="st">3</span>, [<span class="st">"fine_tuning"</span>, <span class="st">"feedback_loops"</span>]),\n    CapabilityBlock(<span class="st">"First applications"</span>, <span class="st">2</span>, <span class="st">5</span>, <span class="st">3</span>, [<span class="st">"feedback_loops"</span>]),\n]\n\n<span class="kw">def</span> validate_sequence(blocks: list) -> list:\n    <span class="cm"># Check no block starts before its dependencies are complete</span>\n    errors = []\n    completed = {}\n    <span class="kw">for</span> b <span class="kw">in</span> sorted(blocks, key=<span class="kw">lambda</span> x: x.start_month):\n        <span class="kw">for</span> req <span class="kw">in</span> getattr(b, <span class="st">"requires"</span>, []):\n            <span class="kw">if</span> completed.get(req, 999) > b.start_month:\n                errors.append(<span class="st">f"{b.name} starts before {req} completes"</span>)\n        completed[b.name] = b.start_month + b.duration_months\n    <span class="kw">return</span> errors',
+  insight:'The sequencing failure that sets back AI programmes by six to twelve months is building applications before building the evaluation infrastructure. It feels wrong to spend the first eight weeks building a golden set and a judge model before writing a single line of production ML code. But without eval infrastructure, every model decision is made on gut feel, every prompt change is a guess, and every deployment is a leap of faith. Teams that skip eval infrastructure spend months in a quality triage loop they cannot escape because they have no objective measure of whether things are getting better or worse. Eval infrastructure is not overhead -- it is the instrument panel without which you are flying blind.',
+  prompt:'How do I convince an engineering organisation to invest two months in evaluation infrastructure before starting model development, and what does that infrastructure need to contain?'
+},
+
+orgreadiness:{
+  title:'Org readiness -- people, process, and culture prerequisites',
+  tagline:'Technical capability is rarely the binding constraint on AI roadmap progress. The binding constraints are almost always organisational: data teams that do not own ML pipelines, product teams that do not trust model outputs, legal review processes that add three months to every deployment, and leadership that expects certainty from probabilistic systems. Org readiness assessment identifies these constraints before they become roadmap blockers and builds a mitigation plan for each.',
+  tags:['teal','blue','coral'],tn:['org readiness','culture','change management'],
+  viz:function(){
+    var H=SH+20;
+    var dimensions=[
+      {name:'data literacy',score:0.55,threshold:0.60,desc:'team understands data quality requirements',col:'#7F77DD'},
+      {name:'ML engineering',score:0.70,threshold:0.65,desc:'ability to build and maintain ML systems',col:'#1D9E75'},
+      {name:'product trust',score:0.45,threshold:0.60,desc:'willingness to ship probabilistic outputs',col:'#EF9F27'},
+      {name:'legal/compliance',score:0.50,threshold:0.65,desc:'AI review process speed and clarity',col:'#D85A30'},
+      {name:'exec sponsorship',score:0.80,threshold:0.70,desc:'leadership commitment and air cover',col:'#378ADD'},
+      {name:'failure tolerance',score:0.40,threshold:0.55,desc:'culture accepts model errors as learning',col:'#885FA5'},
+    ];
+    var overallReady=dimensions.every(function(d){return d.score>=d.threshold;});
+    var barH=20,gap=7,startY=12;
+    var bw=SW-2*SP-180;
+    var updated=document.getElementById('or-ml')?parseFloat(document.getElementById('or-ml').value):0.70;
+    dimensions[1].score=updated;
+    return '<div class="sr"><span style="width:88px">ML eng score</span><input type="range" id="or-ml" min="0.1" max="1.0" step="0.05" value="'+updated+'" oninput="refresh(\'orgreadiness\')"><span class="sv">'+(updated*100).toFixed(0)+'%</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    dimensions.map(function(d,i){
+      var y=startY+i*(barH+gap);
+      var ok=d.score>=d.threshold;
+      var fw=(bw*d.score).toFixed(1);
+      var tw=(bw*d.threshold).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+14)+'" font-size="10" fill="'+(ok?'var(--color-text-secondary)':'#E24B4A')+'" font-weight="'+(ok?400:500)+'">'+(ok?'ok  ':'fail ')+d.name+'</text>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+fw+'" height="'+barH+'" rx="3" fill="'+(ok?d.col:'#E24B4A')+'" opacity="'+(ok?0.7:0.85)+'"/>'+
+      '<line x1="'+(SP+180+parseFloat(tw)).toFixed(1)+'" y1="'+(y-2)+'" x2="'+(SP+180+parseFloat(tw)).toFixed(1)+'" y2="'+(y+barH+2)+'" stroke="var(--color-text-tertiary)" stroke-width="1.5" stroke-dasharray="2 2"/>'+
+      '<text x="'+(SP+184+parseFloat(fw))+'" y="'+(y+14)+'" font-size="8" fill="'+(ok?d.col:'#E24B4A')+'">'+(d.score*100).toFixed(0)+'% (min '+(d.threshold*100).toFixed(0)+'%)</text>';
+    }).join('')+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('dimensions ready',dimensions.filter(function(d){return d.score>=d.threshold;}).length+' of '+dimensions.length,'must pass all six to proceed',overallReady?'var(--color-text-success)':'var(--color-text-danger)')+''+
+    card('biggest gap',dimensions.sort(function(a,b){return (a.score-a.threshold)-(b.score-b.threshold);})[0].name,'most below threshold -- highest priority to fix','var(--color-text-warning)')+''+
+    card('org verdict',overallReady?'ready':'not ready',overallReady?'proceed with roadmap':'address gaps first',overallReady?'var(--color-text-success)':'var(--color-text-danger)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> OrgReadinessDimension:\n    name: str\n    score: float       <span class="cm"># 0-1 current state</span>\n    threshold: float   <span class="cm"># 0-1 minimum to proceed</span>\n    mitigation: str    <span class="cm"># how to close the gap</span>\n    weeks_to_close: int\n\nDIMENSIONS = [\n    OrgReadinessDimension(<span class="st">"data_literacy"</span>, <span class="st">0.55</span>, <span class="st">0.60</span>,\n        <span class="st">"run ML fundamentals workshop for data team"</span>, <span class="st">4</span>),\n    OrgReadinessDimension(<span class="st">"product_trust"</span>, <span class="st">0.45</span>, <span class="st">0.60</span>,\n        <span class="st">"show internal demo, discuss failure modes explicitly"</span>, <span class="st">6</span>),\n    OrgReadinessDimension(<span class="st">"legal_compliance"</span>, <span class="st">0.50</span>, <span class="st">0.65</span>,\n        <span class="st">"run AI review workshop with legal team, agree process"</span>, <span class="st">8</span>),\n    OrgReadinessDimension(<span class="st">"failure_tolerance"</span>, <span class="st">0.40</span>, <span class="st">0.55</span>,\n        <span class="st">"establish blameless postmortem culture, celebrate learnings"</span>, <span class="st">12</span>),\n]\n\n<span class="kw">def</span> readiness_gap(dims: list) -> list:\n    <span class="kw">return</span> sorted(\n        [d <span class="kw">for</span> d <span class="kw">in</span> dims <span class="kw">if</span> d.score < d.threshold],\n        key=<span class="kw">lambda</span> d: d.score - d.threshold\n    )',
+  insight:'The org readiness gap that kills more AI roadmaps than any technical failure is product team trust. Engineers build models that work. Product managers do not ship them because they do not trust probabilistic outputs. The symptom: the model reaches 88% accuracy, passes all eval gates, and then sits in staging for four months while the product team adds "one more test" or requests "better explainability" for features they did not require of the rule-based system it replaced. The mitigation must start before the model is built: involve product in defining the success criteria, show them the failure modes explicitly during development (not after), and agree upfront on the accuracy threshold that constitutes shippable. Trust is built by demonstrating that you understand the failure modes and have mitigated them, not by claiming the model is good.',
+  prompt:'How do I build product team trust in ML model outputs before the model is deployed, using a structured evaluation-sharing process that surfaces failure modes rather than hiding them?'
+},
+
+commsroadmap:{
+  title:'Roadmap communication -- presenting AI plans to different audiences',
+  tagline:'An AI roadmap communicated poorly is worse than no roadmap -- it creates misaligned expectations, missed dependencies, and stakeholders who think they agreed to something they did not. The same roadmap needs three different presentations: an executive version that shows value delivered over time, an engineering version that shows technical sequence and dependencies, and an operational version that shows what changes for users. None of these is the master roadmap -- they are views of it, each optimised for its audience.',
+  tags:['purple','amber','green'],tn:['communication','roadmap','strategy'],
+  viz:function(){
+    var H=SH+30;
+    var audience=document.getElementById('cr-aud')?document.getElementById('cr-aud').value:'executive';
+    var audiences={
+      executive:{
+        name:'Executive view',
+        focus:'value delivered over time',
+        format:'quarterly milestones + cumulative value curve',
+        includes:['business outcomes','budget consumption','key risks'],
+        excludes:['architecture details','model metrics','infra decisions'],
+        col:'#534AB7'
+      },
+      engineering:{
+        name:'Engineering view',
+        focus:'technical sequence and dependencies',
+        format:'dependency graph + Gantt with critical path',
+        includes:['tech components','team allocation','infra requirements'],
+        excludes:['business case details','exec sponsorship','legal process'],
+        col:'#1D9E75'
+      },
+      operations:{
+        name:'Operations view',
+        focus:'what changes for users and processes',
+        format:'before/after workflow + training plan + rollout schedule',
+        includes:['user impact','process changes','training needs'],
+        excludes:['model internals','engineering detail','funding discussion'],
+        col:'#EF9F27'
+      },
+      legal:{
+        name:'Legal/compliance view',
+        focus:'risk surface and review checkpoints',
+        format:'initiative risk register + review gate timeline',
+        includes:['data handling','model explainability','audit points'],
+        excludes:['engineering timelines','business case','user journey'],
+        col:'#D85A30'
+      },
+    };
+    var aud=audiences[audience]||audiences.executive;
+    var months=ls(1,12,12);
+    var seed=42;var rv=rng(seed,12);
+    var valueDelivered=months.map(function(m,i){return Math.max(0,Math.min(1,(m-2)/10+rv[i]*0.08-0.04));});
+    var pathVal=makePath(months,valueDelivered,1,12,0,1.2,H);
+    var quarters=[3,6,9,12];
+    return '<div class="sr"><span style="width:72px">audience</span>'+
+    '<select id="cr-aud" onchange="refresh(\'commsroadmap\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    Object.keys(audiences).map(function(k){return '<option value="'+k+'"'+(k===audience?' selected':'')+'>'+audiences[k].name+'</option>';}).join('')+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(1,12,[3,6,9,12],H,function(v){return 'Q'+(v/3);})+
+    '<path d="'+pathVal+'" fill="none" stroke="'+aud.col+'" stroke-width="2"/>'+
+    quarters.map(function(q){
+      var qv=valueDelivered[q-1];
+      return '<circle cx="'+lx(q,1,12).toFixed(1)+'" cy="'+ly(qv,0,1.2,H).toFixed(1)+'" r="6" fill="'+aud.col+'" opacity="0.85"/>'+
+      '<text x="'+(lx(q,1,12)+8).toFixed(1)+'" y="'+(ly(qv,0,1.2,H)-4).toFixed(1)+'" font-size="9" fill="'+aud.col+'">Q'+(q/3)+': '+(qv*100).toFixed(0)+'%</text>';
+    }).join('')+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('focus',aud.focus,'what this audience cares about','')+''+
+    card('format',aud.format,'how to present to this audience','')+''+
+    card('exclude',aud.excludes[0]+' + more','what not to include -- reduces noise','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> RoadmapView:\n    audience: str\n    focus: str\n    milestones: list       <span class="cm"># what they see as progress markers</span>\n    metrics: list          <span class="cm"># what they measure success by</span>\n    risks: list            <span class="cm"># what they worry about</span>\n\n    <span class="kw">def</span> format_quarterly_update(self, quarter: int, value_delivered: float) -> str:\n        <span class="kw">return</span> (\n            <span class="st">f"Q{quarter} AI Programme Update ({self.audience})\\n"</span>\n            <span class="st">f"Value delivered: {value_delivered*100:.0f}% of annual target\\n"</span>\n            <span class="st">f"Key milestones: {self.milestones[min(quarter-1, len(self.milestones)-1)]}\\n"</span>\n            <span class="st">f"Primary risk: {self.risks[0] if self.risks else \'none identified\'}\\n"</span>\n        )\n\nEXECUTIVE_VIEW = RoadmapView(\n    audience=<span class="st">"CFO/CEO"</span>,\n    focus=<span class="st">"value and risk"</span>,\n    milestones=[<span class="st">"first production model"</span>, <span class="st">"cost target hit"</span>, <span class="st">"scale proven"</span>, <span class="st">"platform complete"</span>],\n    metrics=[<span class="st">"$ saved"</span>, <span class="st">"payback months"</span>, <span class="st">"incidents"</span>],\n    risks=[<span class="st">"delivery timeline"</span>, <span class="st">"adoption rate"</span>],\n)',
+  insight:'The roadmap communication mistake with the highest cost is showing the engineering Gantt chart to executives. A Gantt chart communicates effort, not value. Executives see twelve months of tasks with no indication of when value arrives or what the value is. The result is the question every AI architect dreads: "so what are we getting for the money we are spending?" The executive view should show a single curve: cumulative business value over time, with quarterly checkpoints. The first checkpoint should show something real within ninety days -- not a complete product, but a measurable proof point. If the roadmap cannot show value within ninety days, the sequencing needs to change, not the presentation.',
+  prompt:'How do I design a roadmap that delivers a credible, measurable proof of value within 90 days while still sequencing the foundational work that longer-term initiatives depend on?'
+}
+
+};
+
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  if(!silent){
+    document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active');});
+    if(btn) btn.classList.add('active');
+  }
+  var c=C[key];
+  var tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  var tagsHtml=c.tags.map(function(t,i){return '<span class="tag '+tm[t]+'">'+c.tn[i]+'</span>';}).join('');
+  document.getElementById('content').innerHTML=
+    '<div class="ctitle">'+c.title+'</div>'+
+    '<div style="margin:6px 0 14px">'+tagsHtml+'</div>'+
+    '<div class="ctag">'+c.tagline+'</div>'+
+    c.viz()+
+    '<div class="twocol">'+
+      '<div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>'+c.code+'</pre></div>'+
+      '<div>'+
+        '<div class="clabel" style="margin-bottom:8px">Architect insight</div>'+
+        '<div class="insight">'+c.insight+'</div>'+
+        '<button class="ask-btn" onclick="sendPrompt(\''+c.prompt.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')">Ask Claude: '+c.prompt.slice(0,42)+'... &#8599;</button>'+
+      '</div>'+
+    '</div>';
+}
+show('maturity',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

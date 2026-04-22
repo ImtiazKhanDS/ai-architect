@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agents & Orchestration | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Agents & Orchestration</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive agents and orchestration reference for AI architects — seven topics covering the agent loop, tool use, planning patterns, multi-agent systems, memory, reliability and error handling, and human-in-the-loop</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('loop',this)">Agent loop</button>
+  <button class="nb" onclick="show('tools',this)">Tool use</button>
+  <button class="nb" onclick="show('planning',this)">Planning patterns</button>
+  <button class="nb" onclick="show('multi',this)">Multi-agent</button>
+  <button class="nb" onclick="show('memory',this)">Agent memory</button>
+  <button class="nb" onclick="show('reliability',this)">Reliability</button>
+  <button class="nb" onclick="show('hitl',this)">Human-in-the-loop</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+const SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axX(x0,x1,tks,h,fmt){h=h||SH;const b=h-SP;return`<line x1="${SP}" y1="${b}" x2="${SW-SP}" y2="${b}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`+tks.map(t=>`<text x="${lx(t,x0,x1).toFixed(1)}" y="${b+13}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">${fmt?fmt(t):t}</text><line x1="${lx(t,x0,x1).toFixed(1)}" y1="${b}" x2="${lx(t,x0,x1).toFixed(1)}" y2="${b+4}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`).join('');}
+function ls(a,b,n){return Array.from({length:n||200},(_,i)=>a+(b-a)*i/((n||200)-1));}
+function pth(xs,ys,x0,x1,yMin,yMax,h){h=h||SH;return'M'+xs.map((x,i)=>lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMin,yMax,h).toFixed(1)).join('L');}
+function rng(seed,n){let s=seed;return Array.from({length:n},()=>{s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;});}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+const C={
+
+loop:{
+  title:"The agent loop — LLM as a reasoning engine in a cycle",
+  tagline:"An agent is an LLM running in a loop: observe → think → act → observe. Each iteration the model receives the current state of the world (goal, history, tool results), decides what to do next (or whether to stop), executes the action, and feeds the result back. The loop continues until the goal is achieved, a step budget is exhausted, or an error condition triggers a halt. Everything else in agent architecture is scaffolding around this core loop.",
+  tags:['purple','teal','blue'],tn:['architecture','agents','reasoning'],
+  viz(){
+    const steps=parseInt(document.getElementById('loop-s')?.value??6);
+    const toolRate=parseFloat(document.getElementById('loop-tr')?.value??0.65);
+    const H=SH+20;
+    const seed=42;
+    const rv=rng(seed,steps*2);
+    const actions=Array.from({length:steps},(_,i)=>rv[i]<toolRate?'tool':'think');
+    const nodeR=20;
+    const phases=['goal','observe','think','act','observe','done'];
+    const loopNodes=['observe','think','act'];
+    const cx=SW/2,cy=H/2-10,radius=62;
+    const angles=loopNodes.map((_,i)=>(-Math.PI/2)+(2*Math.PI*i/loopNodes.length));
+    const cols={observe:'#1D9E75',think:'#534AB7',act:'#D85A30'};
+    const stepH=14,stepGap=4;
+    const stepStartY=12;
+    return`
+<div class="sr"><span style="width:80px">steps taken</span><input type="range" id="loop-s" min="2" max="12" step="1" value="${steps}" oninput="refresh('loop')"><span class="sv">${steps} steps</span></div>
+<div class="sr"><span style="width:80px">tool call rate</span><input type="range" id="loop-tr" min="0.1" max="1.0" step="0.05" value="${toolRate}" oninput="refresh('loop')"><span class="sv">${(toolRate*100).toFixed(0)}%</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${loopNodes.map((n,i)=>{
+    const ax=cx+radius*Math.cos(angles[i]);
+    const ay=cy+radius*Math.sin(angles[i]);
+    const nx=loopNodes[(i+1)%loopNodes.length];
+    const bx=cx+radius*Math.cos(angles[(i+1)%loopNodes.length]);
+    const by=cy+radius*Math.sin(angles[(i+1)%loopNodes.length]);
+    const col=cols[n];
+    const dx=bx-ax,dy=by-ay,len=Math.sqrt(dx*dx+dy*dy);
+    const mx=ax+dx*0.5-dy*0.12,my=ay+dy*0.5+dx*0.12;
+    return`<path d="M${ax.toFixed(1)},${ay.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}" fill="none" stroke="${cols[nx]}" stroke-width="1.5" marker-end="url(#arr)"/>
+    <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${nodeR}" fill="${col}" opacity="0.85"/>
+    <text x="${ax.toFixed(1)}" y="${(ay+4).toFixed(1)}" text-anchor="middle" font-size="10" fill="#fff" font-weight="500">${n}</text>`;
+  }).join('')}
+  <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="var(--color-text-tertiary)"/></marker></defs>
+  <text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="9" fill="var(--color-text-tertiary)">max_steps</text>
+  <text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="9" fill="var(--color-text-tertiary)">budget</text>
+  ${Array.from({length:Math.min(steps,10)},(_,i)=>{
+    const x=SW-SP-130;
+    const y=stepStartY+i*(stepH+stepGap);
+    const isTool=actions[i]==='tool';
+    const col=isTool?'#D85A30':'#534AB7';
+    return`<rect x="${x}" y="${y}" width="120" height="${stepH}" rx="4" fill="${col}" opacity="0.7"/>
+    <text x="${x+60}" y="${y+10}" text-anchor="middle" font-size="9" fill="#fff">step ${i+1}: ${isTool?'tool call':'reasoning'}</text>`;
+  }).join('')}
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">steps taken</div><div class="mcard-val">${steps}</div><div class="mcard-sub">each step = 1 LLM call minimum</div></div>
+  <div class="mcard"><div class="mcard-label">tool calls</div><div class="mcard-val" style="color:#D85A30">${actions.filter(a=>a==='tool').length}</div><div class="mcard-sub">${(toolRate*100).toFixed(0)}% of steps invoke a tool</div></div>
+  <div class="mcard"><div class="mcard-label">cost multiplier</div><div class="mcard-val" style="color:${steps>6?'var(--color-text-warning)':'var(--color-text-primary)'}">~${steps}× single call</div><div class="mcard-sub">latency and token cost scale with steps</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> anthropic <span class="kw">import</span> Anthropic
+<span class="kw">import</span> json
+
+client = Anthropic()
+
+<span class="kw">def</span> agent_loop(goal: str, tools: list, max_steps: int = <span class="st">10</span>) -> str:
+    messages = [{<span class="st">"role"</span>: <span class="st">"user"</span>, <span class="st">"content"</span>: goal}]
+
+    <span class="kw">for</span> step <span class="kw">in</span> range(max_steps):
+        response = client.messages.create(
+            model=<span class="st">"claude-sonnet-4-5"</span>, max_tokens=<span class="st">4096</span>,
+            tools=tools, messages=messages
+        )
+        <span class="cm"># Model finished — return final answer</span>
+        <span class="kw">if</span> response.stop_reason == <span class="st">"end_turn"</span>:
+            <span class="kw">return</span> next(b.text <span class="kw">for</span> b <span class="kw">in</span> response.content <span class="kw">if</span> b.type==<span class="st">"text"</span>)
+
+        <span class="cm"># Model wants to call a tool</span>
+        messages.append({<span class="st">"role"</span>: <span class="st">"assistant"</span>, <span class="st">"content"</span>: response.content})
+        tool_results = []
+        <span class="kw">for</span> block <span class="kw">in</span> response.content:
+            <span class="kw">if</span> block.type == <span class="st">"tool_use"</span>:
+                result = execute_tool(block.name, block.input)
+                tool_results.append({
+                    <span class="st">"type"</span>: <span class="st">"tool_result"</span>,
+                    <span class="st">"tool_use_id"</span>: block.id,
+                    <span class="st">"content"</span>: json.dumps(result)
+                })
+        messages.append({<span class="st">"role"</span>: <span class="st">"user"</span>, <span class="st">"content"</span>: tool_results})
+
+    <span class="kw">raise</span> RuntimeError(<span class="st">f"Agent did not finish within {max_steps} steps"</span>)`,
+  insight:"The step budget is the most important safety primitive in an agent loop. Without it, a confused or looping agent will run indefinitely, burning tokens and potentially taking unintended actions. Every production agent needs a hard step limit, and the limit should be set based on the expected number of steps for the task plus a small buffer — not an arbitrary large number. A coding agent that normally completes in 8 steps should have a limit of 12, not 100. The second critical discipline: every tool call and its result should be logged with a unique trace ID so you can replay exactly what happened when an agent does something unexpected. Agents without observability are undebuggable.",
+  prompt:"How do I add structured observability and tracing to an agent loop so I can debug unexpected behaviour in production?"
+},
+
+tools:{
+  title:"Tool use — giving agents access to the world",
+  tagline:"Tools are functions the LLM can invoke: web search, code execution, database queries, API calls, file operations. The model sees tool definitions as structured JSON schemas, decides when to call them, and receives results back as context. Tool design is the most impactful architectural decision in an agent system — poorly designed tools cause the majority of agent failures. A tool that does too much, or whose failure modes are not handled, will derail an otherwise capable agent.",
+  tags:['teal','purple','amber'],tn:['tools','architecture','reliability'],
+  viz(){
+    const nTools=parseInt(document.getElementById('tool-n')?.value??6);
+    const toolComp=parseFloat(document.getElementById('tool-c')?.value??0.4);
+    const H=SH+20;
+    const tools=[
+      {name:'web_search',risk:0.2,latMs:800,col:'#378ADD'},
+      {name:'run_python',risk:0.7,latMs:2000,col:'#D85A30'},
+      {name:'read_file',risk:0.1,latMs:50,col:'#1D9E75'},
+      {name:'write_file',risk:0.8,latMs:60,col:'#E24B4A'},
+      {name:'sql_query',risk:0.5,latMs:200,col:'#EF9F27'},
+      {name:'send_email',risk:0.9,latMs:300,col:'#885FA5'},
+      {name:'http_post',risk:0.75,latMs:400,col:'#D85A30'},
+      {name:'list_dir',risk:0.05,latMs:20,col:'#1D9E75'},
+    ].slice(0,nTools);
+    const barH=20,gap=6,startY=12;
+    const bw=SW-2*SP-160;
+    return`
+<div class="sr"><span style="width:72px">tool count</span><input type="range" id="tool-n" min="2" max="8" step="1" value="${nTools}" oninput="refresh('tools')"><span class="sv">${nTools} tools</span></div>
+<div class="sr"><span style="width:72px">complexity</span><input type="range" id="tool-c" min="0.1" max="1.0" step="0.05" value="${toolComp}" oninput="refresh('tools')"><span class="sv">${(toolComp*100).toFixed(0)}% overlap</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${tools.map((t,i)=>{
+    const y=startY+i*(barH+gap);
+    const riskW=(bw*t.risk).toFixed(1);
+    const riskCol=t.risk>0.7?'#E24B4A':t.risk>0.4?'#EF9F27':'#1D9E75';
+    return`<text x="${SP}" y="${y+14}" font-size="10" fill="var(--color-text-secondary)" font-family="var(--font-mono)">${t.name}</text>
+    <rect x="${SP+160}" y="${y}" width="${bw}" height="${barH}" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>
+    <rect x="${SP+160}" y="${y}" width="${riskW}" height="${barH}" rx="4" fill="${riskCol}" opacity="0.7"/>
+    <text x="${SP+164+parseFloat(riskW)}" y="${y+14}" font-size="9" fill="${riskCol}">risk ${(t.risk*100).toFixed(0)}%  |  ~${t.latMs}ms</text>`;
+  }).join('')}
+  <text x="${SP}" y="${H-4}" font-size="10" fill="var(--color-text-tertiary)">risk = irreversibility score  |  write/send/post tools need confirmation gates</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">high-risk tools</div><div class="mcard-val" style="color:var(--color-text-danger)">${tools.filter(t=>t.risk>0.7).length} / ${nTools}</div><div class="mcard-sub">irreversible actions — need human gate</div></div>
+  <div class="mcard"><div class="mcard-label">avg tool latency</div><div class="mcard-val">${Math.round(tools.reduce((s,t)=>s+t.latMs,0)/tools.length)}ms</div><div class="mcard-sub">per tool call — multiplied by step count</div></div>
+  <div class="mcard"><div class="mcard-label">schema overlap</div><div class="mcard-val" style="color:${toolComp>0.6?'var(--color-text-danger)':'var(--color-text-success)'}">  ${(toolComp*100).toFixed(0)}%</div><div class="mcard-sub">${toolComp>0.6?'high overlap confuses model':'distinct tools improve selection'}</div></div>
+</div>`;
+  },
+  code:`<span class="cm"># Tool definition — the schema is the contract between architect and model</span>
+tools = [
+    {
+        <span class="st">"name"</span>: <span class="st">"web_search"</span>,
+        <span class="st">"description"</span>: <span class="st">"Search the web for current information. Use for facts that may have changed after training cutoff. Do NOT use for reasoning or math."</span>,
+        <span class="st">"input_schema"</span>: {
+            <span class="st">"type"</span>: <span class="st">"object"</span>,
+            <span class="st">"properties"</span>: {
+                <span class="st">"query"</span>: {<span class="st">"type"</span>: <span class="st">"string"</span>, <span class="st">"description"</span>: <span class="st">"Concise search query, 2-6 words"</span>},
+                <span class="st">"max_results"</span>: {<span class="st">"type"</span>: <span class="st">"integer"</span>, <span class="st">"default"</span>: <span class="st">5</span>},
+            },
+            <span class="st">"required"</span>: [<span class="st">"query"</span>],
+        },
+    },
+    {
+        <span class="st">"name"</span>: <span class="st">"run_python"</span>,
+        <span class="st">"description"</span>: <span class="st">"Execute Python in a sandboxed environment. Use for calculations, data processing, and file operations. Timeout: 30s."</span>,
+        <span class="st">"input_schema"</span>: {
+            <span class="st">"type"</span>: <span class="st">"object"</span>,
+            <span class="st">"properties"</span>: {
+                <span class="st">"code"</span>: {<span class="st">"type"</span>: <span class="st">"string"</span>},
+            },
+            <span class="st">"required"</span>: [<span class="st">"code"</span>],
+        },
+    },
+]
+
+<span class="cm"># Tool executor with timeout, sandboxing, and structured error return</span>
+<span class="kw">import</span> subprocess, signal
+
+<span class="kw">def</span> execute_tool(name: str, inputs: dict) -> dict:
+    <span class="kw">try</span>:
+        <span class="kw">if</span> name == <span class="st">"run_python"</span>:
+            result = subprocess.run(
+                [<span class="st">"python3"</span>, <span class="st">"-c"</span>, inputs[<span class="st">"code"</span>]],
+                capture_output=<span class="st">True</span>, text=<span class="st">True</span>, timeout=<span class="st">30</span>
+            )
+            <span class="kw">return</span> {<span class="st">"stdout"</span>: result.stdout, <span class="st">"stderr"</span>: result.stderr, <span class="st">"ok"</span>: result.returncode==<span class="st">0</span>}
+    <span class="kw">except</span> subprocess.TimeoutExpired:
+        <span class="kw">return</span> {<span class="st">"error"</span>: <span class="st">"timeout after 30s"</span>, <span class="st">"ok"</span>: <span class="st">False</span>}
+    <span class="kw">except</span> Exception <span class="kw">as</span> e:
+        <span class="kw">return</span> {<span class="st">"error"</span>: str(e), <span class="st">"ok"</span>: <span class="st">False</span>}`,
+  insight:"Tool description quality is the most underestimated factor in agent performance. The model decides which tool to call based almost entirely on the description — not the name, not the schema. A description that says 'search the web' will be used indiscriminately; a description that says 'search the web for facts that may have changed after training cutoff — do NOT use for reasoning, math, or coding' dramatically reduces misuse. The second design principle: never give agents tools that are both read and write in one call. Separate read_file and write_file rather than a combined file_manager. Smaller, single-purpose tools with unambiguous names make correct tool selection dramatically easier.",
+  prompt:"What are the principles for designing tool schemas and descriptions that minimise tool selection errors and misuse by an LLM agent?"
+},
+
+planning:{
+  title:"Planning patterns — ReAct, CoT, and plan-then-execute",
+  tagline:"Planning determines how the agent decides what to do next. ReAct (Reasoning + Acting) interleaves thinking and tool calls in a single stream — simple and effective for most tasks. Plan-then-execute generates a full plan upfront, then executes steps sequentially — more reliable for structured multi-step tasks but brittle when early steps fail. Tree of Thoughts explores multiple reasoning branches in parallel and selects the best — expensive but effective for complex planning problems.",
+  tags:['purple','amber','teal'],tn:['planning','reasoning','architecture'],
+  viz(){
+    const pattern=document.getElementById('plan-p')?.value??'react';
+    const complexity=parseInt(document.getElementById('plan-c')?.value??5);
+    const H=SH+20;
+    const patterns={
+      react:{
+        steps:complexity,cost:complexity,reliability:Math.min(0.95,0.6+complexity*0.04),
+        latency:complexity*1.2,col:'#7F77DD',
+        desc:'interleaved think+act — adapts to tool results in real time'
+      },
+      plan:{
+        steps:complexity+2,cost:complexity*0.9,reliability:Math.min(0.90,0.7+complexity*0.02),
+        latency:complexity*1.0+2,col:'#1D9E75',
+        desc:'plan upfront, execute sequentially — brittle if step 1 fails'
+      },
+      tot:{
+        steps:complexity*3,cost:complexity*3,reliability:Math.min(0.98,0.8+complexity*0.03),
+        latency:complexity*1.5,col:'#EF9F27',
+        desc:'explore N branches, pick best — expensive but highest quality'
+      },
+    };
+    const p=patterns[pattern];
+    const allP=Object.values(patterns);
+    const maxCost=Math.max(...allP.map(x=>x.cost))*1.1;
+    const barW=(SW-2*SP)/3-12;
+    const metrics=['LLM calls','reliability','latency (rel)'];
+    const vals={
+      react:[patterns.react.cost/maxCost,patterns.react.reliability,patterns.react.latency/patterns.tot.latency],
+      plan:[patterns.plan.cost/maxCost,patterns.plan.reliability,patterns.plan.latency/patterns.tot.latency],
+      tot:[patterns.tot.cost/maxCost,patterns.tot.reliability,patterns.tot.latency/patterns.tot.latency],
+    };
+    const keys=Object.keys(patterns);
+    const bh=22,bg=8,sy=12;
+    const bwChart=SW-2*SP-160;
+    return`
+<div class="sr"><span style="width:72px">pattern</span>
+<select id="plan-p" onchange="refresh('planning')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">
+<option value="react" ${pattern==='react'?'selected':''}>ReAct</option>
+<option value="plan" ${pattern==='plan'?'selected':''}>Plan-then-execute</option>
+<option value="tot" ${pattern==='tot'?'selected':''}>Tree of thoughts</option>
+</select></div>
+<div class="sr"><span style="width:72px">task complexity</span><input type="range" id="plan-c" min="2" max="10" step="1" value="${complexity}" oninput="refresh('planning')"><span class="sv">${complexity}/10</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${metrics.map((m,i)=>{
+    const y=sy+i*(bh+bg);
+    return`<text x="${SP}" y="${y+15}" font-size="11" fill="var(--color-text-secondary)">${m}</text>
+    ${keys.map((k,j)=>{
+      const v=vals[k][i];
+      const w=(bwChart/3-4)*v;
+      const x=SP+160+j*(bwChart/3);
+      const isSel=k===pattern;
+      const col=patterns[k].col;
+      return`<rect x="${x}" y="${y}" width="${(bwChart/3-4).toFixed(1)}" height="${bh}" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>
+      <rect x="${x}" y="${y}" width="${w.toFixed(1)}" height="${bh}" rx="4" fill="${col}" opacity="${isSel?0.85:0.4}"/>
+      <text x="${x+(bwChart/3-4)/2}" y="${y+15}" text-anchor="middle" font-size="9" fill="${col}" font-weight="${isSel?500:400}">${i===1?(v*100).toFixed(0)+'%':v.toFixed(1)+'×'}</text>`;
+    }).join('')}`;
+  }).join('')}
+  <text x="${SP+160+0*(bwChart/3)+(bwChart/3-4)/2}" y="${H-28}" text-anchor="middle" font-size="10" fill="${patterns.react.col}" font-weight="${pattern==='react'?500:400}">ReAct</text>
+  <text x="${SP+160+1*(bwChart/3)+(bwChart/3-4)/2}" y="${H-28}" text-anchor="middle" font-size="10" fill="${patterns.plan.col}" font-weight="${pattern==='plan'?500:400}">Plan-exec</text>
+  <text x="${SP+160+2*(bwChart/3)+(bwChart/3-4)/2}" y="${H-28}" text-anchor="middle" font-size="10" fill="${patterns.tot.col}" font-weight="${pattern==='tot'?500:400}">ToT</text>
+  <text x="${SW/2}" y="${H-10}" text-anchor="middle" font-size="10" fill="${p.col}" font-style="italic">${p.desc}</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">LLM calls (complexity ${complexity})</div><div class="mcard-val" style="color:${p.col}">${p.steps}</div><div class="mcard-sub">${pattern==='tot'?'3× task complexity':'~= task complexity'}</div></div>
+  <div class="mcard"><div class="mcard-label">estimated reliability</div><div class="mcard-val" style="color:var(--color-text-success)">${(p.reliability*100).toFixed(0)}%</div><div class="mcard-sub">on ${complexity}/10 complexity tasks</div></div>
+  <div class="mcard"><div class="mcard-label">recommended for</div><div class="mcard-val" style="font-size:12px">${{react:'most use cases',plan:'structured workflows',tot:'high-stakes reasoning'}[pattern]}</div><div class="mcard-sub">${{react:'adaptive, low overhead',plan:'predictable steps only',tot:'when quality > cost'}[pattern]}</div></div>
+</div>`;
+  },
+  code:`<span class="cm"># ReAct pattern — thinking and acting interleaved in one stream</span>
+REACT_SYSTEM = <span class="st">"""You are an agent. For each step:
+1. Think: reason about what to do next (write your reasoning)
+2. Act: call a tool OR write Final Answer: <answer>
+Never skip the Think step — always reason before acting."""</span>
+
+<span class="cm"># Plan-then-execute — separate planning and execution phases</span>
+<span class="kw">def</span> plan_then_execute(goal: str, tools: list) -> str:
+    <span class="cm"># Phase 1: generate structured plan (no tool calls yet)</span>
+    plan_resp = client.messages.create(
+        model=<span class="st">"claude-sonnet-4-5"</span>, max_tokens=<span class="st">1024</span>,
+        system=<span class="st">"Generate a numbered step-by-step plan. Output JSON: {steps: [str]}"</span>,
+        messages=[{<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:goal}]
+    )
+    plan = json.loads(plan_resp.content[<span class="st">0</span>].text)[<span class="st">"steps"</span>]
+
+    <span class="cm"># Phase 2: execute each step, passing prior results as context</span>
+    results = []
+    <span class="kw">for</span> i, step <span class="kw">in</span> enumerate(plan):
+        context = <span class="st">f"Plan: {plan}\nCompleted: {results}\nNow do: {step}"</span>
+        result = agent_loop(context, tools, max_steps=<span class="st">3</span>)
+        results.append({<span class="st">"step"</span>: step, <span class="st">"result"</span>: result})
+    <span class="kw">return</span> results
+
+<span class="cm"># LangGraph — graph-based agent with explicit state transitions</span>
+<span class="kw">from</span> langgraph.graph <span class="kw">import</span> StateGraph, END
+graph = StateGraph(AgentState)
+graph.add_node(<span class="st">"reason"</span>, reasoning_node)
+graph.add_node(<span class="st">"act"</span>, action_node)
+graph.add_conditional_edges(<span class="st">"reason"</span>, should_continue, {<span class="st">"act"</span>:<span class="st">"act"</span>,<span class="st">"end"</span>:END})
+graph.add_edge(<span class="st">"act"</span>, <span class="st">"reason"</span>)`,
+  insight:"ReAct is the right default because it adapts to tool results — if a web search returns unexpected information, the model can change strategy on the next think step. Plan-then-execute looks more structured but is fragile: if step 2 fails or returns unexpected results, the remaining steps in the plan become invalid, and the executor has no mechanism to replan. The fix is plan-then-execute with a replanning trigger: if any step fails or its result deviates significantly from expectation, re-invoke the planner with the updated context. This hybrid gives you the structure of planning with the adaptability of ReAct, at the cost of occasional extra planner calls.",
+  prompt:"How do I implement a plan-then-execute agent that can replan mid-execution when a step fails or returns unexpected results?"
+},
+
+multi:{
+  title:"Multi-agent systems — orchestrators and specialists",
+  tagline:"Multi-agent architecture assigns different agents to different roles: an orchestrator that plans and delegates, and specialist sub-agents that execute specific tasks (research, coding, writing, verification). This separation of concerns improves quality — a coding specialist with a tight system prompt outperforms a generalist on code tasks. It also improves reliability — a verifier agent reviewing the output of a worker agent catches errors that the worker would not self-correct. The cost is coordination overhead and compounding failure probability.",
+  tags:['blue','purple','coral'],tn:['architecture','multi-agent','reliability'],
+  viz(){
+    const nAgents=parseInt(document.getElementById('ma-n')?.value??4);
+    const failRate=parseFloat(document.getElementById('ma-f')?.value??0.05);
+    const H=SH+20;
+    const roles=['orchestrator','researcher','coder','verifier','writer','critic'].slice(0,nAgents);
+    const cols=['#534AB7','#1D9E75','#D85A30','#378ADD','#EF9F27','#885FA5'];
+    const serialReliability=Math.pow(1-failRate,nAgents);
+    const parallelReliability=1-Math.pow(failRate,nAgents);
+    const cx=SW/2,cy=H/2,r=70;
+    const orchX=SP+50,orchY=cy;
+    return`
+<div class="sr"><span style="width:72px">agent count</span><input type="range" id="ma-n" min="2" max="6" step="1" value="${nAgents}" oninput="refresh('multi')"><span class="sv">${nAgents} agents</span></div>
+<div class="sr"><span style="width:72px">per-agent fail rate</span><input type="range" id="ma-f" min="0.01" max="0.20" step="0.01" value="${failRate}" oninput="refresh('multi')"><span class="sv">${(failRate*100).toFixed(0)}%</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  <circle cx="${orchX}" cy="${orchY}" r="26" fill="${cols[0]}" opacity="0.85"/>
+  <text x="${orchX}" y="${orchY+4}" text-anchor="middle" font-size="9" fill="#fff" font-weight="500">orch</text>
+  ${roles.slice(1).map((role,i)=>{
+    const n=roles.length-1;
+    const angle=-Math.PI/2+(2*Math.PI*i/n);
+    const ax=cx+r*Math.cos(angle);
+    const ay=cy+r*Math.sin(angle);
+    const col=cols[i+1];
+    return`<line x1="${orchX+26}" y1="${orchY}" x2="${(ax-18*Math.cos(Math.atan2(ay-orchY,ax-orchX))).toFixed(1)}" y2="${(ay-18*Math.sin(Math.atan2(ay-orchY,ax-orchX))).toFixed(1)}" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 2"/>
+    <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="22" fill="${col}" opacity="0.75"/>
+    <text x="${ax.toFixed(1)}" y="${(ay+4).toFixed(1)}" text-anchor="middle" font-size="8" fill="#fff" font-weight="500">${role}</text>`;
+  }).join('')}
+  <text x="${SW-SP-140}" y="${cy-20}" font-size="10" fill="${serialReliability>0.8?'#1D9E75':'#E24B4A'}">serial: ${(serialReliability*100).toFixed(1)}% reliable</text>
+  <text x="${SW-SP-140}" y="${cy}" font-size="10" fill="#7F77DD">parallel: ${(parallelReliability*100).toFixed(1)}% reliable</text>
+  <text x="${SW-SP-140}" y="${cy+20}" font-size="10" fill="var(--color-text-tertiary)">${nAgents} agents × ${(failRate*100).toFixed(0)}% each</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">serial reliability</div><div class="mcard-val" style="color:${serialReliability>0.8?'var(--color-text-success)':'var(--color-text-danger)'}">${(serialReliability*100).toFixed(1)}%</div><div class="mcard-sub">all agents must succeed in sequence</div></div>
+  <div class="mcard"><div class="mcard-label">per-agent fail rate</div><div class="mcard-val">${(failRate*100).toFixed(0)}%</div><div class="mcard-sub">compounds across ${nAgents} agents</div></div>
+  <div class="mcard"><div class="mcard-label">verifier value</div><div class="mcard-val" style="color:var(--color-text-success)">+${(failRate*100*(1-failRate)).toFixed(1)}pp</div><div class="mcard-sub">second agent catches first agent errors</div></div>
+</div>`;
+  },
+  code:`<span class="cm"># Orchestrator-worker pattern with typed handoffs</span>
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+<span class="kw">from</span> typing <span class="kw">import</span> Literal
+
+<span class="kw">@dataclass</span>
+<span class="kw">class</span> Task:
+    goal: str
+    assigned_to: Literal[<span class="st">"researcher"</span>, <span class="st">"coder"</span>, <span class="st">"verifier"</span>]
+    context: dict
+    priority: int = <span class="st">1</span>
+
+<span class="kw">def</span> orchestrator(goal: str) -> list[Task]:
+    <span class="cm"># Orchestrator decides decomposition — does NOT execute tasks itself</span>
+    resp = client.messages.create(
+        model=<span class="st">"claude-sonnet-4-5"</span>, max_tokens=<span class="st">1024</span>,
+        system=<span class="st">"Decompose the goal into tasks. Each task must have: goal, assigned_to (researcher|coder|verifier), context. Output JSON array."</span>,
+        messages=[{<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:goal}]
+    )
+    tasks = json.loads(resp.content[<span class="st">0</span>].text)
+    <span class="kw">return</span> [Task(**t) <span class="kw">for</span> t <span class="kw">in</span> tasks]
+
+<span class="kw">SPECIALIST_PROMPTS</span> = {
+    <span class="st">"researcher"</span>: <span class="st">"You find and synthesise information. Use web_search. Be concise and cite sources."</span>,
+    <span class="st">"coder"</span>:      <span class="st">"You write and test Python code. Use run_python. Always test before returning."</span>,
+    <span class="st">"verifier"</span>:   <span class="st">"You verify outputs for correctness and completeness. Be critical. Return PASS or FAIL with reason."</span>,
+}
+
+<span class="kw">async def</span> run_task(task: Task) -> str:
+    <span class="kw">return await</span> agent_loop(
+        goal=task.goal,
+        system=<span class="st">SPECIALIST_PROMPTS</span>[task.assigned_to],
+        tools=TOOLS_BY_ROLE[task.assigned_to],
+    )`,
+  insight:"The compounding failure probability is the hardest truth in multi-agent design. If each agent has a 5% failure rate and you chain 5 agents sequentially, your end-to-end success rate is only 77%. This means per-agent reliability must be extremely high before chaining makes sense — or you need explicit retry and error-recovery logic at each handoff. The pattern that addresses this is the verifier agent: after each worker completes a task, a separate verifier agent checks the output before it is passed downstream. A verifier that costs 1 extra LLM call but catches 80% of worker errors is almost always worth it. Structure handoffs as typed interfaces with validation schemas so that malformed outputs are caught at the boundary rather than propagating.",
+  prompt:"How do I design typed handoff interfaces between agents that catch malformed outputs at boundaries before they propagate and corrupt downstream agent state?"
+},
+
+memory:{
+  title:"Agent memory — state across steps and sessions",
+  tagline:"Agents need four types of memory: in-context (current conversation window), working memory (scratchpad for intermediate results), episodic memory (past interactions retrieved via semantic search), and semantic memory (facts and procedures stored in a knowledge base). Most production agents only use in-context memory, which creates a hard ceiling at the context window size. Episodic memory via vector search is the most practical extension — it lets agents recall relevant past interactions without unbounded context growth.",
+  tags:['amber','purple','teal'],tn:['memory','architecture','state'],
+  viz(){
+    const ctxLen=parseInt(document.getElementById('mem-ctx')?.value??16000);
+    const stepTokens=parseInt(document.getElementById('mem-st')?.value??800);
+    const H=SH+10;
+    const maxSteps=Math.floor(ctxLen/stepTokens);
+    const ctxFillSteps=ls(0,maxSteps,maxSteps+1);
+    const pathCtx=pth(ctxFillSteps,ctxFillSteps.map(s=>Math.min(1,s*stepTokens/ctxLen)),0,maxSteps,0,1,H);
+    const warningStep=Math.floor(ctxLen*0.8/stepTokens);
+    const memTypes=[
+      {name:'in-context',limit:`${(ctxLen/1000).toFixed(0)}K tok window`,col:'#7F77DD'},
+      {name:'vector store',limit:'unlimited — retrieve top-K',col:'#1D9E75'},
+      {name:'key-value store',limit:'unlimited — exact lookup',col:'#EF9F27'},
+      {name:'working notes',limit:'summarised each N steps',col:'#378ADD'},
+    ];
+    return`
+<div class="sr"><span style="width:80px">context window</span><input type="range" id="mem-ctx" min="4000" max="200000" step="4000" value="${ctxLen}" oninput="refresh('memory')"><span class="sv">${(ctxLen/1000).toFixed(0)}K tok</span></div>
+<div class="sr"><span style="width:80px">tokens/step</span><input type="range" id="mem-st" min="200" max="4000" step="100" value="${stepTokens}" oninput="refresh('memory')"><span class="sv">${stepTokens} tok</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(0,maxSteps,[Math.floor(maxSteps/4),Math.floor(maxSteps/2),Math.floor(3*maxSteps/4),maxSteps],H,v=>`s${v}`)}
+  <path d="${pathCtx}" fill="none" stroke="#7F77DD" stroke-width="2"/>
+  <line x1="${SP}" y1="${ly(0.8,0,1,H).toFixed(1)}" x2="${SW-SP}" y2="${ly(0.8,0,1,H).toFixed(1)}" stroke="#E24B4A" stroke-width="0.5" stroke-dasharray="4 3"/>
+  <line x1="${lx(warningStep,0,maxSteps).toFixed(1)}" y1="${SP}" x2="${lx(warningStep,0,maxSteps).toFixed(1)}" y2="${H-SP}" stroke="#EF9F27" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="${lx(warningStep,0,maxSteps)+4}" y="${SP+12}" font-size="9" fill="#EF9F27">80% full</text>
+  <text x="${SW-SP-2}" y="${ly(0.8,0,1,H)-5}" text-anchor="end" font-size="9" fill="#E24B4A">summarise or switch to vector store</text>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#7F77DD">context fills at step ~${maxSteps} (${stepTokens} tok/step)</text>
+  <text x="${SP}" y="${H-4}" font-size="10" fill="var(--color-text-tertiary)">x-axis: step count  |  y-axis: context window utilisation</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">max steps before OOM</div><div class="mcard-val" style="color:${maxSteps<10?'var(--color-text-danger)':maxSteps<20?'var(--color-text-warning)':'var(--color-text-success)'}">${maxSteps}</div><div class="mcard-sub">${(ctxLen/1000).toFixed(0)}K ctx ÷ ${stepTokens} tok/step</div></div>
+  <div class="mcard"><div class="mcard-label">summarise threshold</div><div class="mcard-val">step ${warningStep}</div><div class="mcard-sub">compress history before 80% full</div></div>
+  <div class="mcard"><div class="mcard-label">extension strategy</div><div class="mcard-val" style="font-size:12px">vector episodic store</div><div class="mcard-sub">embed steps, retrieve top-K relevant</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> anthropic <span class="kw">import</span> Anthropic
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Rolling context compression — summarise when window fills</span>
+<span class="kw">def</span> compress_messages(messages: list, max_tokens: int = <span class="st">12000</span>) -> list:
+    total = sum(len(m[<span class="st">"content"</span>]) // <span class="st">4</span> <span class="kw">for</span> m <span class="kw">in</span> messages)  <span class="cm"># rough token est</span>
+    <span class="kw">if</span> total < max_tokens * <span class="st">0.8</span>:
+        <span class="kw">return</span> messages
+    <span class="cm"># Keep first message (goal) and last 4 messages (recent context)</span>
+    <span class="cm"># Summarise everything in between</span>
+    middle = messages[<span class="st">1</span>:-<span class="st">4</span>]
+    summary_resp = client.messages.create(
+        model=<span class="st">"claude-haiku-4-5-20251001"</span>, max_tokens=<span class="st">512</span>,
+        messages=[{<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:<span class="st">f"Summarise this agent history concisely, preserving key facts and decisions:\n{middle}"</span>}]
+    )
+    summary = {<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:<span class="st">f"[History summary]: {summary_resp.content[0].text}"</span>}
+    <span class="kw">return</span> [messages[<span class="st">0</span>], summary] + messages[-<span class="st">4</span>:]
+
+<span class="cm"># Episodic memory via vector store — retrieve relevant past steps</span>
+<span class="kw">def</span> retrieve_relevant_memory(query: str, memory_store, k: int = <span class="st">3</span>) -> str:
+    q_emb = embed([query])[<span class="st">0</span>]
+    results = memory_store.search(q_emb, k=k)
+    <span class="kw">return</span> <span class="st">"\n"</span>.join(<span class="st">f"[Past step]: {r.text}"</span> <span class="kw">for</span> r <span class="kw">in</span> results)`,
+  insight:"Context window management is the most consistently underestimated engineering problem in production agents. Teams build agents that work perfectly in testing (short tasks, small histories) and break in production (long-running tasks, users returning after days). The failure mode is silent: the agent starts dropping earlier context as the window fills, forgetting the original goal or constraints, and produces increasingly incoherent outputs without any error signal. The solution architecture has three layers: (1) rolling compression — summarise old history when approaching the window limit; (2) episodic retrieval — store completed steps as embeddings and retrieve relevant ones on demand; (3) structured working memory — a persistent key-value store for facts the agent must never forget regardless of context pressure.",
+  prompt:"How do I implement a three-layer memory architecture for a long-running agent that prevents context window overflow without losing critical state?"
+},
+
+reliability:{
+  title:"Reliability — timeouts, retries, and error recovery",
+  tagline:"Agent systems fail in ways that regular software does not: the LLM produces malformed JSON, a tool call times out, the model gets stuck in a reasoning loop, or an action has an unexpected side effect. Production reliability requires explicit handling for each failure class: schema validation on every LLM output, exponential backoff on tool failures, loop detection to break cycles, and structured error returns that the model can reason about rather than stack traces it cannot.",
+  tags:['coral','purple','amber'],tn:['reliability','production','error handling'],
+  viz(){
+    const errorRate=parseFloat(document.getElementById('rel-er')?.value??0.08);
+    const retries=parseInt(document.getElementById('rel-ret')?.value??2);
+    const steps=parseInt(document.getElementById('rel-s')?.value??8);
+    const H=SH+10;
+    const pSuccessPerStep=1-errorRate;
+    const pSuccessWithRetry=1-Math.pow(errorRate,retries+1);
+    const noRetrySuccess=Math.pow(pSuccessPerStep,steps);
+    const withRetrySuccess=Math.pow(pSuccessWithRetry,steps);
+    const stepsVals=ls(1,20,20);
+    const pathNoRetry=pth(stepsVals,stepsVals.map(s=>Math.pow(pSuccessPerStep,s)),1,20,0,1,H);
+    const pathRetry=pth(stepsVals,stepsVals.map(s=>Math.pow(pSuccessWithRetry,s)),1,20,0,1,H);
+    return`
+<div class="sr"><span style="width:80px">error rate/step</span><input type="range" id="rel-er" min="0.01" max="0.20" step="0.01" value="${errorRate}" oninput="refresh('reliability')"><span class="sv">${(errorRate*100).toFixed(0)}%</span></div>
+<div class="sr"><span style="width:80px">retries</span><input type="range" id="rel-ret" min="0" max="4" step="1" value="${retries}" oninput="refresh('reliability')"><span class="sv">${retries} retries</span></div>
+<div class="sr"><span style="width:80px">steps</span><input type="range" id="rel-s" min="2" max="20" step="1" value="${steps}" oninput="refresh('reliability')"><span class="sv">${steps} steps</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(1,20,[2,5,10,15,20],H)}
+  <path d="${pathNoRetry}" fill="none" stroke="#E24B4A" stroke-width="2"/>
+  <path d="${pathRetry}" fill="none" stroke="#7F77DD" stroke-width="2"/>
+  <circle cx="${lx(steps,1,20).toFixed(1)}" cy="${ly(noRetrySuccess,0,1,H).toFixed(1)}" r="4" fill="#E24B4A"/>
+  <circle cx="${lx(steps,1,20).toFixed(1)}" cy="${ly(withRetrySuccess,0,1,H).toFixed(1)}" r="4" fill="#7F77DD"/>
+  <line x1="${lx(steps,1,20).toFixed(1)}" y1="${SP}" x2="${lx(steps,1,20).toFixed(1)}" y2="${H-SP}" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#E24B4A">no retries: ${(noRetrySuccess*100).toFixed(1)}% success at ${steps} steps</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="#7F77DD">with ${retries} retries: ${(withRetrySuccess*100).toFixed(1)}% success</text>
+  <text x="${SP}" y="${H-4}" font-size="10" fill="var(--color-text-tertiary)">x-axis: steps  |  y-axis: end-to-end success probability</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">success at ${steps} steps</div><div class="mcard-val" style="color:${withRetrySuccess>0.85?'var(--color-text-success)':'var(--color-text-danger)'}">${(withRetrySuccess*100).toFixed(1)}%</div><div class="mcard-sub">with ${retries} retries per step</div></div>
+  <div class="mcard"><div class="mcard-label">gain from retries</div><div class="mcard-val" style="color:var(--color-text-success)">+${((withRetrySuccess-noRetrySuccess)*100).toFixed(1)}pp</div><div class="mcard-sub">vs no retry at same error rate</div></div>
+  <div class="mcard"><div class="mcard-label">error to fix first</div><div class="mcard-val" style="font-size:12px">${errorRate>0.1?'reduce error rate':'add retries'}</div><div class="mcard-sub">${errorRate>0.1?'retries cannot fix high base error rate':'retries are cost-effective here'}</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> time, json
+<span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel, ValidationError
+
+<span class="cm"># Structured output with validation — never trust raw LLM JSON</span>
+<span class="kw">class</span> AgentAction(BaseModel):
+    reasoning: str
+    action: str  <span class="cm"># "tool_call" | "final_answer"</span>
+    tool_name: str | None = None
+    tool_input: dict | None = None
+    answer: str | None = None
+
+<span class="kw">def</span> get_validated_action(messages, retries=<span class="st">2</span>) -> AgentAction:
+    <span class="kw">for</span> attempt <span class="kw">in</span> range(retries + <span class="st">1</span>):
+        <span class="kw">try</span>:
+            resp = client.messages.create(
+                model=<span class="st">"claude-sonnet-4-5"</span>, max_tokens=<span class="st">1024</span>,
+                system=<span class="st">"Respond ONLY with valid JSON matching the AgentAction schema."</span>,
+                messages=messages
+            )
+            <span class="kw">return</span> AgentAction.model_validate_json(resp.content[<span class="st">0</span>].text)
+        <span class="kw">except</span> ValidationError <span class="kw">as</span> e:
+            <span class="kw">if</span> attempt == retries: <span class="kw">raise</span>
+            <span class="cm"># Feed validation error back — model usually self-corrects</span>
+            messages.append({<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:<span class="st">f"Invalid JSON: {e}. Fix and retry."</span>})
+            time.sleep(<span class="st">2</span> ** attempt)   <span class="cm"># exponential backoff</span>
+
+<span class="cm"># Loop detection — catch agents stuck in cycles</span>
+<span class="kw">from</span> collections <span class="kw">import</span> Counter
+<span class="kw">def</span> detect_loop(action_history: list[str], window: int = <span class="st">6</span>) -> bool:
+    recent = action_history[-window:]
+    counts = Counter(recent)
+    <span class="kw">return</span> any(v >= <span class="st">3</span> <span class="kw">for</span> v <span class="kw">in</span> counts.values())`,
+  insight:"Feeding validation errors back to the model is one of the most effective reliability patterns in agent systems. When an LLM produces malformed JSON or a schema violation, the instinct is to retry silently — but retrying without context usually produces the same error. Appending the validation error message to the conversation and asking the model to fix it leverages the model's self-correction capability, which is substantially better than blind retry. This self-correction pattern resolves 70–80% of formatting errors on the first retry. Reserve hard failures (raise exceptions, trigger human escalation) for errors that persist after 2–3 self-correction attempts — at that point the model is confused about the task, not just the format.",
+  prompt:"How do I implement a comprehensive error taxonomy for agent failures that distinguishes recoverable errors from unrecoverable ones and triggers the right response for each?"
+},
+
+hitl:{
+  title:"Human-in-the-loop — when agents must pause and ask",
+  tagline:"Fully autonomous agents are appropriate only for low-stakes, reversible actions. For anything irreversible — sending emails, executing trades, modifying databases, deploying code — a human checkpoint is necessary. Human-in-the-loop (HITL) architecture defines explicit pause points where the agent presents its planned action, waits for approval, and only proceeds on confirmation. The design decision is not whether to have HITL but at which actions to require it and what confidence threshold allows autonomous execution.",
+  tags:['teal','coral','purple'],tn:['safety','human oversight','production'],
+  viz(){
+    const confThresh=parseFloat(document.getElementById('hitl-ct')?.value??0.85);
+    const riskThresh=parseFloat(document.getElementById('hitl-rt')?.value??0.60);
+    const H=SH+20;
+    const actions=[
+      {name:'read_file',conf:0.98,risk:0.05,col:'#1D9E75'},
+      {name:'web_search',conf:0.96,risk:0.08,col:'#1D9E75'},
+      {name:'run_python',conf:0.88,risk:0.45,col:'#EF9F27'},
+      {name:'write_file',conf:0.82,risk:0.70,col:'#E24B4A'},
+      {name:'send_email',conf:0.90,risk:0.88,col:'#E24B4A'},
+      {name:'db_write',conf:0.85,risk:0.82,col:'#E24B4A'},
+      {name:'deploy',conf:0.78,risk:0.95,col:'#E24B4A'},
+    ];
+    const needsHITL=(a)=>a.conf<confThresh||a.risk>riskThresh;
+    const bw=SW-2*SP-140;
+    const barH=18,gap=6,startY=12;
+    return`
+<div class="sr"><span style="width:96px">confidence floor</span><input type="range" id="hitl-ct" min="0.5" max="0.99" step="0.01" value="${confThresh}" oninput="refresh('hitl')"><span class="sv">≥${(confThresh*100).toFixed(0)}%</span></div>
+<div class="sr"><span style="width:96px">risk ceiling</span><input type="range" id="hitl-rt" min="0.2" max="0.95" step="0.05" value="${riskThresh}" oninput="refresh('hitl')"><span class="sv">≤${(riskThresh*100).toFixed(0)}%</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${actions.map((a,i)=>{
+    const y=startY+i*(barH+gap);
+    const hitl=needsHITL(a);
+    const riskW=(bw/2-4)*a.risk;
+    const confW=(bw/2-4)*a.conf;
+    const col=hitl?'#E24B4A':'#1D9E75';
+    return`<text x="${SP}" y="${y+13}" font-size="10" fill="${hitl?col:'var(--color-text-secondary)'}" font-family="var(--font-mono)" font-weight="${hitl?500:400}">${hitl?'⏸ ':' ⬤ '}${a.name}</text>
+    <rect x="${SP+142}" y="${y}" width="${(bw/2-4)}" height="${barH/2-1}" rx="2" fill="var(--color-background-primary)" opacity="0.4"/>
+    <rect x="${SP+142}" y="${y}" width="${confW.toFixed(1)}" height="${barH/2-1}" rx="2" fill="#7F77DD" opacity="${hitl?0.4:0.7}"/>
+    <rect x="${SP+142}" y="${y+barH/2}" width="${(bw/2-4)}" height="${barH/2-1}" rx="2" fill="var(--color-background-primary)" opacity="0.4"/>
+    <rect x="${SP+142}" y="${y+barH/2}" width="${riskW.toFixed(1)}" height="${barH/2-1}" rx="2" fill="${col}" opacity="${hitl?0.7:0.35}"/>
+    <text x="${SP+148+bw/2}" y="${y+9}" font-size="8" fill="#7F77DD">conf ${(a.conf*100).toFixed(0)}%</text>
+    <text x="${SP+148+bw/2}" y="${y+barH-2}" font-size="8" fill="${col}">risk ${(a.risk*100).toFixed(0)}%</text>`;
+  }).join('')}
+  <text x="${SW/2}" y="${H-4}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">⏸ = pause for human approval  |  ⬤ = autonomous execution allowed</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">actions requiring HITL</div><div class="mcard-val" style="color:var(--color-text-danger)">${actions.filter(needsHITL).length} / ${actions.length}</div><div class="mcard-sub">conf &lt; ${(confThresh*100).toFixed(0)}% OR risk &gt; ${(riskThresh*100).toFixed(0)}%</div></div>
+  <div class="mcard"><div class="mcard-label">autonomous actions</div><div class="mcard-val" style="color:var(--color-text-success)">${actions.filter(a=>!needsHITL(a)).length} / ${actions.length}</div><div class="mcard-sub">low risk, high confidence only</div></div>
+  <div class="mcard"><div class="mcard-label">hardcoded blocks</div><div class="mcard-val">deploy, db_write</div><div class="mcard-sub">always require approval — no threshold</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> enum <span class="kw">import</span> Enum
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+
+<span class="kw">class</span> ApprovalPolicy(Enum):
+    AUTONOMOUS  = <span class="st">"autonomous"</span>   <span class="cm"># execute immediately</span>
+    SOFT_GATE   = <span class="st">"soft_gate"</span>    <span class="cm"># ask if confidence low</span>
+    HARD_GATE   = <span class="st">"hard_gate"</span>    <span class="cm"># always ask</span>
+    BLOCKED     = <span class="st">"blocked"</span>      <span class="cm"># never execute without explicit override</span>
+
+TOOL_POLICIES = {
+    <span class="st">"read_file"</span>:  ApprovalPolicy.AUTONOMOUS,
+    <span class="st">"web_search"</span>: ApprovalPolicy.AUTONOMOUS,
+    <span class="st">"write_file"</span>: ApprovalPolicy.SOFT_GATE,
+    <span class="st">"send_email"</span>: ApprovalPolicy.HARD_GATE,
+    <span class="st">"db_write"</span>:   ApprovalPolicy.HARD_GATE,
+    <span class="st">"deploy"</span>:     ApprovalPolicy.BLOCKED,
+}
+
+<span class="kw">async def</span> execute_with_hitl(tool_name: str, inputs: dict, confidence: float) -> dict:
+    policy = TOOL_POLICIES.get(tool_name, ApprovalPolicy.HARD_GATE)
+
+    <span class="kw">if</span> policy == ApprovalPolicy.BLOCKED:
+        <span class="kw">raise</span> PermissionError(<span class="st">f"{tool_name} requires explicit human override"</span>)
+
+    <span class="kw">if</span> policy == ApprovalPolicy.HARD_GATE <span class="kw">or</span> (
+        policy == ApprovalPolicy.SOFT_GATE <span class="kw">and</span> confidence < <span class="st">0.85</span>
+    ):
+        approved = <span class="kw">await</span> request_human_approval(tool_name, inputs)
+        <span class="kw">if not</span> approved:
+            <span class="kw">return</span> {<span class="st">"error"</span>: <span class="st">"human declined"</span>, <span class="st">"ok"</span>: <span class="st">False</span>}
+
+    <span class="kw">return</span> execute_tool(tool_name, inputs)`,
+  insight:"The most important HITL design decision is making the approval interface informative enough that humans can actually make a good decision quickly. An approval prompt that just says 'Agent wants to send an email — approve?' is useless. An approval prompt that shows the full email content, explains why the agent decided to send it, and highlights any unusual elements gives the human what they need to approve or reject in 10 seconds. Invest in the approval UI as seriously as you invest in the agent loop itself. The second discipline: log every approval and rejection with the reason. This data is invaluable for tuning confidence thresholds and tool policies over time — patterns in what humans reject reveal systematic agent misjudgements.",
+  prompt:"How do I design a human-in-the-loop approval interface that gives reviewers enough context to make good decisions quickly without overwhelming them?"
+}
+
+};
+
+let cur='loop';
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  cur=key;
+  if(!silent){document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+  const c=C[key];
+  const tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  document.getElementById('content').innerHTML=`
+    <div class="ctitle">${c.title}</div>
+    <div style="margin:6px 0 14px">${c.tags.map((t,i)=>`<span class="tag ${tm[t]}">${c.tn[i]}</span>`).join('')}</div>
+    <div class="ctag">${c.tagline}</div>
+    ${c.viz()}
+    <div class="twocol">
+      <div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>${c.code}</pre></div>
+      <div><div class="clabel" style="margin-bottom:8px">Architect insight</div><div class="insight">${c.insight}</div>
+      <button class="ask-btn" onclick="sendPrompt('${c.prompt}')">Ask Claude: ${c.prompt.slice(0,42)}... ↗</button></div>
+    </div>`;
+}
+show('loop',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

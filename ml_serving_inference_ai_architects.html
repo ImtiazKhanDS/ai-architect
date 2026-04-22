@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Serving & Inference | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">ML Serving & Inference</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive ML serving and inference reference for AI architects — seven topics covering batching, KV cache, quantization, serving frameworks, latency vs throughput, streaming, and deployment strategy</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('batching',this)">Batching strategies</button>
+  <button class="nb" onclick="show('kvcache',this)">KV cache</button>
+  <button class="nb" onclick="show('quant',this)">Quantization</button>
+  <button class="nb" onclick="show('frameworks',this)">Serving frameworks</button>
+  <button class="nb" onclick="show('latency',this)">Latency vs throughput</button>
+  <button class="nb" onclick="show('streaming',this)">Streaming responses</button>
+  <button class="nb" onclick="show('deployment',this)">Deployment strategy</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+const SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function lyS(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axX(x0,x1,tks,h){h=h||SH;const b=h-SP;return`<line x1="${SP}" y1="${b}" x2="${SW-SP}" y2="${b}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`+tks.map(t=>`<text x="${lx(t,x0,x1).toFixed(1)}" y="${b+13}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">${t}</text><line x1="${lx(t,x0,x1).toFixed(1)}" y1="${b}" x2="${lx(t,x0,x1).toFixed(1)}" y2="${b+4}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`).join('');}
+function ls(a,b,n){return Array.from({length:n||200},(_,i)=>a+(b-a)*i/((n||200)-1));}
+function pthS(xs,ys,x0,x1,yMin,yMax,h){h=h||SH;return'M'+xs.map((x,i)=>lx(x,x0,x1).toFixed(1)+' '+lyS(ys[i],yMin,yMax,h).toFixed(1)).join('L');}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+const C={
+
+batching:{
+  title:"Batching strategies — maximising GPU utilisation",
+  tagline:"GPUs are parallel processors: a single request uses ~5% of capacity. Batching is how you fill that gap. The evolution from static → dynamic → continuous batching reflects a deeper understanding of the LLM generation process — requests don't all finish at the same time, so fixed batches waste cycles waiting for the slowest sequence.",
+  tags:['blue','teal','purple'],tn:['throughput','inference','systems'],
+  viz(){
+    const bs=parseInt(document.getElementById('bat-bs')?.value??16);
+    const seqLen=parseInt(document.getElementById('bat-sl')?.value??256);
+    const gpuUtil=Math.min(0.98,0.05+0.6*(1-Math.exp(-bs/12))+0.3*(1-Math.exp(-seqLen/300)));
+    const staticWaste=0.35;
+    const contBatchUtil=Math.min(0.97,gpuUtil+0.15);
+    const H=SH;
+    const bsVals=ls(1,64,200);
+    const pathGPU=pthS(bsVals,bsVals.map(b=>Math.min(0.97,0.05+0.6*(1-Math.exp(-b/12))+0.3*(1-Math.exp(-seqLen/300)))),1,64,0,1,H);
+    const pathCont=pthS(bsVals,bsVals.map(b=>Math.min(0.98,0.05+0.6*(1-Math.exp(-b/12))+0.3*(1-Math.exp(-seqLen/300))+0.15)),1,64,0,1,H);
+    return`
+<div class="sr"><span style="width:72px">batch size</span><input type="range" id="bat-bs" min="1" max="64" step="1" value="${bs}" oninput="refresh('batching')"><span class="sv">bs=${bs}</span></div>
+<div class="sr"><span style="width:72px">seq length</span><input type="range" id="bat-sl" min="32" max="2048" step="32" value="${seqLen}" oninput="refresh('batching')"><span class="sv">${seqLen} tok</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(1,64,[8,16,32,48,64],H)}
+  <path d="${pathGPU}" fill="none" stroke="#378ADD" stroke-width="2"/>
+  <path d="${pathCont}" fill="none" stroke="#7F77DD" stroke-width="2" stroke-dasharray="5 3"/>
+  <line x1="${lx(bs,1,64).toFixed(1)}" y1="${SP}" x2="${lx(bs,1,64).toFixed(1)}" y2="${H-SP}" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#378ADD">static batch GPU util: ${(gpuUtil*100).toFixed(0)}%</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="#7F77DD">continuous batching: ${(contBatchUtil*100).toFixed(0)}%</text>
+  <text x="${SP}" y="${H-32}" font-size="10" fill="var(--color-text-tertiary)">x-axis: batch size  |  y-axis: estimated GPU utilisation</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">static batch util</div><div class="mcard-val">${(gpuUtil*100).toFixed(0)}%</div><div class="mcard-sub">requests block on slowest in batch</div></div>
+  <div class="mcard"><div class="mcard-label">continuous batch util</div><div class="mcard-val" style="color:var(--color-text-success)">${(contBatchUtil*100).toFixed(0)}%</div><div class="mcard-sub">new requests fill completed slots</div></div>
+  <div class="mcard"><div class="mcard-label">util gain</div><div class="mcard-val">+${((contBatchUtil-gpuUtil)*100).toFixed(0)}pp</div><div class="mcard-sub">from dynamic slot management</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> vllm <span class="kw">import</span> LLM, SamplingParams
+
+<span class="cm"># vLLM uses continuous batching internally — you just send requests</span>
+<span class="cm"># The engine handles batching, no manual batch assembly needed</span>
+llm = LLM(
+    model=<span class="st">"mistralai/Mistral-7B-v0.1"</span>,
+    max_num_seqs=<span class="st">256</span>,        <span class="cm"># max concurrent sequences</span>
+    max_num_batched_tokens=<span class="st">8192</span> <span class="cm"># tokens processed per step</span>
+)
+
+prompts = [<span class="st">"Explain transformers"</span>, <span class="st">"What is RAG?"</span>, <span class="st">"Define fine-tuning"</span>]
+params = SamplingParams(temperature=<span class="st">0.7</span>, max_tokens=<span class="st">200</span>)
+
+<span class="cm"># All batched with PagedAttention + continuous batching</span>
+outputs = llm.generate(prompts, params)
+
+<span class="cm"># Manual static batching for comparison (transformers library)</span>
+<span class="kw">from</span> transformers <span class="kw">import</span> pipeline
+pipe = pipeline(<span class="st">"text-generation"</span>, model=<span class="st">"gpt2"</span>, device=<span class="st">0</span>)
+<span class="cm"># batch_size= forces static batching — slower than continuous</span>
+results = pipe(prompts, max_new_tokens=<span class="st">50</span>, batch_size=<span class="st">3</span>)`,
+  insight:"Continuous batching is not just a throughput optimisation — it fundamentally changes your capacity planning. With static batching, throughput is bounded by the longest sequence in each batch, so a single 4096-token request can cut throughput by 8× versus a batch of 512-token requests. With continuous batching, long and short requests coexist without penalty. The implication: you can no longer use 'average sequence length' to estimate capacity. Use p95 length instead, and monitor queue depth and time-to-first-token as your primary serving health signals.",
+  prompt:"How should I tune vLLM continuous batching parameters for my specific workload mix?"
+},
+
+kvcache:{
+  title:"KV cache — memory bottleneck of transformer inference",
+  tagline:"Every token generated requires attention over all previous tokens. The key and value matrices for those past tokens are cached to avoid recomputation — but this cache scales with batch size × sequence length × layers × head_dim × 2, and it competes directly with model weights for GPU VRAM. Managing this tradeoff is the central challenge of LLM serving.",
+  tags:['amber','purple','blue'],tn:['memory','inference','LLM internals'],
+  viz(){
+    const seqLen=parseInt(document.getElementById('kv-sl')?.value??2048);
+    const batchSz=parseInt(document.getElementById('kv-bs')?.value??8);
+    const layers=parseInt(document.getElementById('kv-ly')?.value??32);
+    const headDim=128,nHeads=32,bytes=2;
+    const kvMB=(seqLen*batchSz*layers*nHeads*headDim*2*bytes)/(1024*1024);
+    const weightGB=13.5;
+    const totalGB=weightGB+kvMB/1024;
+    const gpuCapGB=80;
+    const safe=totalGB<gpuCapGB*0.9;
+    const H=SH;
+    const slVals=ls(256,16384,200);
+    const pathKV=pthS(slVals,slVals.map(s=>(s*batchSz*layers*nHeads*headDim*2*bytes)/(1024*1024*1024)),256,16384,0,gpuCapGB,H);
+    const pathTotal=pthS(slVals,slVals.map(s=>weightGB+(s*batchSz*layers*nHeads*headDim*2*bytes)/(1024*1024*1024)),256,16384,0,gpuCapGB,H);
+    const safeY=lyS(gpuCapGB*0.9,0,gpuCapGB,H);
+    return`
+<div class="sr"><span style="width:72px">seq length</span><input type="range" id="kv-sl" min="256" max="16384" step="256" value="${seqLen}" oninput="refresh('kvcache')"><span class="sv">${seqLen.toLocaleString()} tok</span></div>
+<div class="sr"><span style="width:72px">batch size</span><input type="range" id="kv-bs" min="1" max="32" step="1" value="${batchSz}" oninput="refresh('kvcache')"><span class="sv">bs=${batchSz}</span></div>
+<div class="sr"><span style="width:72px">layers</span><input type="range" id="kv-ly" min="12" max="80" step="4" value="${layers}" oninput="refresh('kvcache')"><span class="sv">${layers}L (7B≈32)</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(256,16384,[2048,4096,8192,16384],H)}
+  <path d="${pathKV}" fill="none" stroke="#EF9F27" stroke-width="2"/>
+  <path d="${pathTotal}" fill="none" stroke="#7F77DD" stroke-width="2"/>
+  <line x1="${SP}" y1="${safeY.toFixed(1)}" x2="${SW-SP}" y2="${safeY.toFixed(1)}" stroke="#E24B4A" stroke-width="1" stroke-dasharray="4 3"/>
+  <line x1="${lx(seqLen,256,16384).toFixed(1)}" y1="${SP}" x2="${lx(seqLen,256,16384).toFixed(1)}" y2="${H-SP}" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#EF9F27">KV cache only: ${kvMB.toFixed(0)} MB</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="#7F77DD">total VRAM (weights+KV): ${totalGB.toFixed(1)} GB</text>
+  <text x="${SW-SP-4}" y="${safeY-4}" text-anchor="end" font-size="10" fill="#E24B4A">A100 80GB safe limit (90%)</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">KV cache size</div><div class="mcard-val" style="color:${kvMB>20000?'var(--color-text-danger)':'var(--color-text-primary)'}">${kvMB>=1024?(kvMB/1024).toFixed(1)+' GB':kvMB.toFixed(0)+' MB'}</div><div class="mcard-sub">seq ${seqLen.toLocaleString()} × bs ${batchSz} × ${layers}L</div></div>
+  <div class="mcard"><div class="mcard-label">total VRAM needed</div><div class="mcard-val" style="color:${safe?'var(--color-text-success)':'var(--color-text-danger)'}">${totalGB.toFixed(1)} GB</div><div class="mcard-sub">${safe?'fits on A100 80GB':'exceeds A100 80GB'}</div></div>
+  <div class="mcard"><div class="mcard-label">KV % of total</div><div class="mcard-val">${((kvMB/1024/totalGB)*100).toFixed(0)}%</div><div class="mcard-sub">rest is model weights (13.5 GB)</div></div>
+</div>`;
+  },
+  code:`<span class="cm"># KV cache budget: size = seq_len × batch × layers × heads × head_dim × 2 × dtype_bytes</span>
+<span class="cm"># For Mistral 7B (32L, 32H, d_head=128) in fp16 at seq=4096, bs=8:</span>
+<span class="cm"># = 4096 × 8 × 32 × 32 × 128 × 2 × 2 = ~8.6 GB</span>
+
+<span class="kw">from</span> vllm <span class="kw">import</span> LLM
+
+<span class="cm"># Control KV cache allocation explicitly</span>
+llm = LLM(
+    model=<span class="st">"mistralai/Mistral-7B-v0.1"</span>,
+    gpu_memory_utilization=<span class="st">0.90</span>,  <span class="cm"># fraction of GPU RAM for KV cache pool</span>
+    max_model_len=<span class="st">4096</span>,           <span class="cm"># caps max sequence length → caps KV size</span>
+    kv_cache_dtype=<span class="st">"fp8"</span>,          <span class="cm"># halves KV memory vs fp16</span>
+)
+
+<span class="cm"># Prefix caching: reuse KV cache for shared prompt prefixes</span>
+<span class="cm"># (system prompts, few-shot examples) — huge win for chat workloads</span>
+llm2 = LLM(
+    model=<span class="st">"mistralai/Mistral-7B-v0.1"</span>,
+    enable_prefix_caching=<span class="st">True</span>,   <span class="cm"># cache repeated prompt prefixes</span>
+)`,
+  insight:"The KV cache is where most LLM serving performance is won or lost, and most teams underestimate it. The common mistake is sizing VRAM for the model weights and assuming the rest is available for KV cache — but memory fragmentation, activation buffers, and the CUDA runtime itself eat into that headroom. vLLM's PagedAttention solves fragmentation by managing KV memory in fixed-size pages (like OS virtual memory), but you still need to set gpu_memory_utilization deliberately. For multi-turn chat workloads, prefix caching (reusing the KV cache for the shared system prompt) can reduce time-to-first-token by 40–60% with zero quality loss. Always enable it.",
+  prompt:"How do I implement and tune KV cache prefix caching for a multi-turn chat application in vLLM?"
+},
+
+quant:{
+  title:"Quantization — fitting models onto cheaper hardware",
+  tagline:"Quantization reduces numerical precision of weights (and sometimes activations) from FP32/FP16 to INT8 or INT4. The quality-memory tradeoff is well understood: FP16 is nearly lossless, INT8 introduces minor degradation, INT4 (GPTQ/AWQ) is noticeable but usable for most tasks. The practical win is running a 70B model on 2× A100s instead of 4×.",
+  tags:['teal','amber','purple'],tn:['memory','hardware','inference'],
+  viz(){
+    const bits=parseInt(document.getElementById('q-bits')?.value??8);
+    const modelB=parseFloat(document.getElementById('q-size')?.value??7);
+    const memGB=(modelB*1e9*bits)/(8*1024*1024*1024);
+    const qualityLoss={4:12,8:3,16:0.5,32:0}[bits]||0;
+    const speedup={4:2.1,8:1.6,16:1.0,32:0.6}[bits]||1;
+    const precisions=[32,16,8,4];
+    const barW=(SW-2*SP)/4-12;
+    const H=SH;
+    const maxMem=(modelB*1e9*32)/(8*1024*1024*1024);
+    return`
+<div class="sr"><span style="width:72px">precision</span><input type="range" id="q-bits" min="4" max="32" step="4" value="${bits}" oninput="refresh('quant')"><span class="sv">${bits}-bit</span></div>
+<div class="sr"><span style="width:72px">model size</span><input type="range" id="q-size" min="1" max="70" step="1" value="${modelB}" oninput="refresh('quant')"><span class="sv">${modelB}B params</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${precisions.map((b,i)=>{
+    const mem=(modelB*1e9*b)/(8*1024*1024*1024);
+    const bh=((H-70)*(mem/maxMem));
+    const x=SP+i*(barW+12);
+    const isCur=b===bits;
+    const col={32:'#E24B4A',16:'#EF9F27',8:'#7F77DD',4:'#1D9E75'}[b];
+    const lbl={32:'FP32',16:'FP16',8:'INT8',4:'INT4'}[b];
+    return`<rect x="${x}" y="${H-50-bh}" width="${barW}" height="${bh}" rx="4" fill="${col}" opacity="${isCur?0.85:0.3}"/>
+    ${isCur?`<rect x="${x-1}" y="${H-52-bh}" width="${barW+2}" height="${bh+2}" rx="5" fill="none" stroke="${col}" stroke-width="2"/>`:``}
+    <text x="${x+barW/2}" y="${H-36}" text-anchor="middle" font-size="11" fill="${col}" font-weight="${isCur?500:400}">${lbl}</text>
+    <text x="${x+barW/2}" y="${H-22}" text-anchor="middle" font-size="10" fill="${isCur?col:'var(--color-text-tertiary)'}">${((modelB*1e9*b)/(8*1024*1024*1024)).toFixed(1)} GB</text>
+    <text x="${x+barW/2}" y="${H-8}" text-anchor="middle" font-size="9" fill="${isCur?col:'var(--color-text-tertiary)'}">${b===32?'baseline':b===16?'≈lossless':b===8?'minor loss':'noticeable'}</text>`;
+  }).join('')}
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">VRAM at ${bits}-bit</div><div class="mcard-val">${memGB.toFixed(1)} GB</div><div class="mcard-sub">${modelB}B model × ${bits}b / 8</div></div>
+  <div class="mcard"><div class="mcard-label">quality loss (perplexity Δ)</div><div class="mcard-val" style="color:${qualityLoss>8?'var(--color-text-danger)':qualityLoss>2?'var(--color-text-warning)':'var(--color-text-success)'}">~${qualityLoss}%</div><div class="mcard-sub">${bits===4?'task-dependent; eval required':bits===8?'negligible on most tasks':'essentially none'}</div></div>
+  <div class="mcard"><div class="mcard-label">throughput vs FP16</div><div class="mcard-val" style="color:var(--color-text-success)">${speedup.toFixed(1)}×</div><div class="mcard-sub">higher bits per weight = fewer ops/token</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> transformers <span class="kw">import</span> AutoModelForCausalLM, BitsAndBytesConfig
+<span class="kw">import</span> torch
+
+<span class="cm"># INT4 (NF4) via bitsandbytes — fits 7B on 8GB consumer GPU</span>
+bnb_config = BitsAndBytesConfig(
+    load_in_4bit=<span class="st">True</span>,
+    bnb_4bit_compute_dtype=torch.bfloat16,  <span class="cm"># compute in bf16 despite 4b storage</span>
+    bnb_4bit_use_double_quant=<span class="st">True</span>,       <span class="cm"># nested quant saves ~0.4 GB extra</span>
+    bnb_4bit_quant_type=<span class="st">"nf4"</span>             <span class="cm"># NormalFloat4: better than uniform INT4</span>
+)
+model = AutoModelForCausalLM.from_pretrained(
+    <span class="st">"mistralai/Mistral-7B-v0.1"</span>,
+    quantization_config=bnb_config,
+    device_map=<span class="st">"auto"</span>
+)
+
+<span class="cm"># AWQ (Activation-aware Weight Quantization) — better quality than GPTQ at INT4</span>
+<span class="kw">from</span> awq <span class="kw">import</span> AutoAWQForCausalLM
+model = AutoAWQForCausalLM.from_quantized(
+    <span class="st">"TheBloke/Mistral-7B-v0.1-AWQ"</span>,
+    fuse_layers=<span class="st">True</span>,    <span class="cm"># fuse attention + FFN for extra speed</span>
+    batch_size=<span class="st">1</span>
+)`,
+  insight:"The quantization decision is rarely about FP16 vs INT8 — that's almost always a free win. The real decision is whether INT4 quality is acceptable for your task. Code generation and structured output tasks degrade more than open-ended generation at INT4, because they require precise token probabilities to follow schemas and syntax. Always run your specific eval suite on the quantized model, not just perplexity benchmarks. GPTQ and AWQ differ meaningfully in quality at INT4: AWQ (activation-aware) consistently outperforms GPTQ on downstream tasks because it calibrates quantization around the actual distribution of activations, not just weights.",
+  prompt:"How do I evaluate quality degradation when moving from FP16 to INT4 quantization for my specific use case?"
+},
+
+frameworks:{
+  title:"Serving frameworks — choosing the right stack",
+  tagline:"The serving framework choice determines your operational ceiling. vLLM dominates high-throughput LLM serving; TGI is simpler to operate in HuggingFace ecosystems; Triton Inference Server offers maximum performance for NVIDIA stacks; BentoML gives the best developer experience for multi-model Python pipelines. Pick based on your primary constraint — throughput, ops simplicity, or flexibility.",
+  tags:['blue','coral','purple'],tn:['infrastructure','systems','MLOps'],
+  viz(){
+    const H=SH+20;
+    const frameworks=[
+      {name:'vLLM',throughput:95,latency:85,ops:65,flex:70,col:'#7F77DD'},
+      {name:'TGI',throughput:78,latency:80,ops:82,flex:65,col:'#1D9E75'},
+      {name:'Triton',throughput:98,latency:95,ops:45,flex:88,col:'#378ADD'},
+      {name:'BentoML',throughput:60,latency:72,ops:88,flex:95,col:'#EF9F27'},
+      {name:'TorchServe',throughput:55,latency:68,ops:78,flex:90,col:'#D85A30'},
+    ];
+    const metrics=['throughput','latency','ops ease','flexibility'];
+    const metricKeys=['throughput','latency','ops','flex'];
+    const sel=document.getElementById('fw-sel')?.value??'vLLM';
+    const fw=frameworks.find(f=>f.name===sel)||frameworks[0];
+    const barH=22,barGap=8,startY=28;
+    return`
+<div class="sr"><span style="width:72px">framework</span>
+<select id="fw-sel" onchange="refresh('frameworks')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">
+${frameworks.map(f=>`<option value="${f.name}" ${f.name===sel?'selected':''}>${f.name}</option>`).join('')}
+</select><span class="sv" style="color:${fw.col}">${fw.name}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${metrics.map((m,i)=>{
+    const y=startY+i*(barH+barGap);
+    const val=fw[metricKeys[i]];
+    const barW=(SW-2*SP-100)*(val/100);
+    return`<text x="${SP}" y="${y+15}" font-size="11" fill="var(--color-text-secondary)">${m}</text>
+    <rect x="${SP+100}" y="${y}" width="${(SW-2*SP-100)}" height="${barH}" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>
+    <rect x="${SP+100}" y="${y}" width="${barW.toFixed(1)}" height="${barH}" rx="4" fill="${fw.col}" opacity="0.75"/>
+    <text x="${SP+100+barW+6}" y="${y+15}" font-size="11" fill="${fw.col}" font-weight="500">${val}</text>`;
+  }).join('')}
+  <text x="${SP}" y="${H-8}" font-size="10" fill="var(--color-text-tertiary)">scores are relative (0-100): throughput, latency (lower=better), ops ease, flexibility</text>
+</svg>
+<div class="grid2">
+  ${{vLLM:`<div class="mcard"><div class="mcard-label">best for</div><div class="mcard-val" style="font-size:13px">High-throughput LLM APIs</div><div class="mcard-sub">OpenAI-compatible endpoint, PagedAttention, continuous batching, multi-GPU</div></div><div class="mcard"><div class="mcard-label">watch out for</div><div class="mcard-val" style="font-size:13px">Ops complexity</div><div class="mcard-sub">Non-LLM models need workarounds; custom model support requires patching</div></div>`,TGI:`<div class="mcard"><div class="mcard-label">best for</div><div class="mcard-val" style="font-size:13px">HuggingFace ecosystem</div><div class="mcard-sub">Native HF Hub model loading, simpler ops, solid continuous batching</div></div><div class="mcard"><div class="mcard-label">watch out for</div><div class="mcard-val" style="font-size:13px">Throughput ceiling</div><div class="mcard-sub">vLLM typically 20-40% higher throughput on equivalent hardware</div></div>`,Triton:`<div class="mcard"><div class="mcard-label">best for</div><div class="mcard-val" style="font-size:13px">Maximum performance</div><div class="mcard-sub">Multi-framework, NVIDIA native, ensemble pipelines, custom backends</div></div><div class="mcard"><div class="mcard-label">watch out for</div><div class="mcard-val" style="font-size:13px">Ops overhead</div><div class="mcard-sub">High setup cost; requires model repository structure and config.pbtxt</div></div>`,BentoML:`<div class="mcard"><div class="mcard-label">best for</div><div class="mcard-val" style="font-size:13px">Multi-model pipelines</div><div class="mcard-sub">Python-native, great DX, composable services, built-in Kubernetes scaling</div></div><div class="mcard"><div class="mcard-label">watch out for</div><div class="mcard-val" style="font-size:13px">Raw throughput</div><div class="mcard-sub">Python overhead limits tokens/sec vs lower-level frameworks</div></div>`,TorchServe:`<div class="mcard"><div class="mcard-label">best for</div><div class="mcard-val" style="font-size:13px">PyTorch non-LLM models</div><div class="mcard-sub">Vision, tabular, custom PyTorch — mature, well-documented, Java/Python hybrid</div></div><div class="mcard"><div class="mcard-label">watch out for</div><div class="mcard-val" style="font-size:13px">LLM workloads</div><div class="mcard-sub">No continuous batching; vLLM or TGI preferred for autoregressive generation</div></div>`}[sel]||''}
+</div>`;
+  },
+  code:`<span class="cm"># vLLM: OpenAI-compatible server (run from terminal)</span>
+<span class="cm"># python -m vllm.entrypoints.openai.api_server --model mistralai/Mistral-7B-v0.1 --port 8000</span>
+
+<span class="cm"># Then your existing OpenAI client code works unchanged:</span>
+<span class="kw">from</span> openai <span class="kw">import</span> OpenAI
+
+client = OpenAI(base_url=<span class="st">"http://localhost:8000/v1"</span>, api_key=<span class="st">"ignored"</span>)
+response = client.chat.completions.create(
+    model=<span class="st">"mistralai/Mistral-7B-v0.1"</span>,
+    messages=[{<span class="st">"role"</span>: <span class="st">"user"</span>, <span class="st">"content"</span>: <span class="st">"Explain attention"</span>}]
+)
+
+<span class="cm"># BentoML: multi-model pipeline with Python-native API</span>
+<span class="kw">import</span> bentoml
+
+<span class="kw">@bentoml.service</span>(resources={<span class="st">"gpu"</span>: <span class="st">1</span>})
+<span class="kw">class</span> LLMService:
+    model = bentoml.models.get(<span class="st">"mistral-7b:latest"</span>)
+
+    <span class="kw">@bentoml.api</span>
+    <span class="kw">async def</span> generate(<span class="st">self</span>, prompt: str) -> str:
+        <span class="kw">return</span> <span class="st">self</span>.model.generate(prompt)`,
+  insight:"The most common framework mistake is choosing vLLM by default without checking whether you actually need LLM serving. If your models are vision, tabular, or custom PyTorch — TorchServe or Triton will give you better operational maturity and community support. When you do need LLM serving, the decision between vLLM and TGI often comes down to your team: vLLM has higher ceiling throughput but more moving parts; TGI is simpler to operate with slightly lower peak throughput. For teams without dedicated MLOps capacity, TGI's operational simplicity is often the right call even if it leaves 20% throughput on the table.",
+  prompt:"How do I migrate from TGI to vLLM for an existing production deployment with zero downtime?"
+},
+
+latency:{
+  title:"Latency vs throughput — the fundamental serving tradeoff",
+  tagline:"Latency (time-to-first-token + generation speed) and throughput (tokens/sec across all users) are in direct tension. Larger batches increase GPU utilisation and throughput, but each request waits longer in queue. Your SLA determines which metric to optimise — user-facing APIs need p99 latency guarantees; batch pipelines want maximum tokens/dollar.",
+  tags:['coral','blue','teal'],tn:['SLA','capacity planning','systems'],
+  viz(){
+    const bs=parseInt(document.getElementById('lat-bs')?.value??8);
+    const sloMs=parseInt(document.getElementById('lat-slo')?.value??2000);
+    const H=SH;
+    const bsVals=ls(1,64,200);
+    const latFn=b=>120+b*28+Math.pow(b,1.4)*5;
+    const tputFn=b=>Math.min(98,15*Math.log(b+1)*8);
+    const maxLat=latFn(64);
+    const pathLat=pthS(bsVals,bsVals.map(b=>latFn(b)),1,64,0,maxLat,H);
+    const pathTput=pthS(bsVals,bsVals.map(b=>tputFn(b)),1,64,0,maxLat,H);
+    const curLat=latFn(bs);
+    const curTput=tputFn(bs);
+    const sloY=lyS(sloMs,0,maxLat,H);
+    const sloBreak=bsVals.findIndex(b=>latFn(b)>sloMs);
+    return`
+<div class="sr"><span style="width:72px">batch size</span><input type="range" id="lat-bs" min="1" max="64" step="1" value="${bs}" oninput="refresh('latency')"><span class="sv">bs=${bs}</span></div>
+<div class="sr"><span style="width:72px">latency SLO</span><input type="range" id="lat-slo" min="200" max="10000" step="100" value="${sloMs}" oninput="refresh('latency')"><span class="sv">${sloMs}ms</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(1,64,[8,16,32,48,64],H)}
+  <path d="${pathLat}" fill="none" stroke="#D85A30" stroke-width="2"/>
+  <path d="${pathTput}" fill="none" stroke="#1D9E75" stroke-width="2" stroke-dasharray="5 3"/>
+  <line x1="${SP}" y1="${sloY.toFixed(1)}" x2="${SW-SP}" y2="${sloY.toFixed(1)}" stroke="#E24B4A" stroke-width="1" stroke-dasharray="4 2"/>
+  <line x1="${lx(bs,1,64).toFixed(1)}" y1="${SP}" x2="${lx(bs,1,64).toFixed(1)}" y2="${H-SP}" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="3 2"/>
+  ${sloBreak>0?`<rect x="${lx(bsVals[sloBreak],1,64)}" y="${SP}" width="${SW-SP-lx(bsVals[sloBreak],1,64)}" height="${H-2*SP}" fill="#E24B4A" opacity="0.05"/>
+  <text x="${lx(bsVals[sloBreak]+2,1,64)}" y="${SP+14}" font-size="10" fill="#E24B4A">SLO breach ></text>`:''}
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#D85A30">p95 latency: ${Math.round(curLat)}ms at bs=${bs}</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="#1D9E75">throughput (scaled): ${curTput.toFixed(0)} tok/s at bs=${bs}</text>
+  <text x="${SP}" y="${sloY-5}" font-size="10" fill="#E24B4A">SLO: ${sloMs}ms</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">p95 latency</div><div class="mcard-val" style="color:${curLat>sloMs?'var(--color-text-danger)':'var(--color-text-success)'}">${Math.round(curLat)}ms</div><div class="mcard-sub">${curLat>sloMs?'SLO breach':'within SLO'}</div></div>
+  <div class="mcard"><div class="mcard-label">throughput</div><div class="mcard-val">${curTput.toFixed(0)} tok/s</div><div class="mcard-sub">estimated at bs=${bs}</div></div>
+  <div class="mcard"><div class="mcard-label">max safe bs for SLO</div><div class="mcard-val">${sloBreak>0?Math.floor(bsVals[sloBreak-1]):'64+'}</div><div class="mcard-sub">largest batch within ${sloMs}ms</div></div>
+</div>`;
+  },
+  code:`<span class="cm"># Two separate serving configs for online vs batch workloads</span>
+
+<span class="cm"># ONLINE: optimise for latency — tight timeout, small max batch</span>
+online_llm = LLM(
+    model=<span class="st">"mistralai/Mistral-7B-v0.1"</span>,
+    max_num_seqs=<span class="st">32</span>,             <span class="cm"># fewer concurrent = lower queue latency</span>
+    max_num_batched_tokens=<span class="st">2048</span>,  <span class="cm"># smaller batch step</span>
+)
+
+<span class="cm"># BATCH: optimise for throughput — saturate GPU</span>
+batch_llm = LLM(
+    model=<span class="st">"mistralai/Mistral-7B-v0.1"</span>,
+    max_num_seqs=<span class="st">512</span>,              <span class="cm"># pack as many as possible</span>
+    max_num_batched_tokens=<span class="st">32768</span>,  <span class="cm"># large token budget per step</span>
+)
+
+<span class="cm"># Monitor serving health — latency metrics matter more than CPU/GPU%</span>
+<span class="kw">from</span> prometheus_client <span class="kw">import</span> Histogram
+
+request_latency = Histogram(
+    <span class="st">'llm_request_duration_seconds'</span>,
+    <span class="st">'LLM request latency'</span>,
+    buckets=[<span class="st">.1,.25,.5,1,2,5,10,30</span>]
+)`,
+  insight:"The latency metric that matters most is time-to-first-token (TTFT), not total generation time — users perceive streaming responses as fast even when total generation is slow, because they're reading as tokens arrive. p99 latency is the metric that will wake you up at 3am: it's driven by request queuing when bursts exceed your batch capacity, not by model speed. Design for p99 from the start by load testing with realistic traffic patterns, not synthetic uniform distributions. A common trap: benchmarking at 50% load looks great; at 80% load the queue fills and p99 explodes.",
+  prompt:"How do I load test my LLM serving stack to characterise p99 latency under realistic traffic bursts?"
+},
+
+streaming:{
+  title:"Streaming responses — token-by-token delivery",
+  tagline:"Streaming returns tokens as they are generated rather than waiting for the full response. It dramatically improves perceived latency — a user reading at 300 words/min will consume tokens faster than a 7B model generates them, so streaming feels instant. But streaming requires end-to-end support: the model server, API layer, load balancer, and client all need to handle server-sent events or WebSockets.",
+  tags:['teal','blue','purple'],tn:['latency','UX','API design'],
+  viz(){
+    const genSpeed=parseInt(document.getElementById('str-gs')?.value??45);
+    const readSpeed=parseInt(document.getElementById('str-rs')?.value??5);
+    const totalTokens=parseInt(document.getElementById('str-tk')?.value??200);
+    const H=SH;
+    const timeToAllTokens=totalTokens/genSpeed;
+    const timeUserDone=totalTokens/readSpeed;
+    const streamingWait=1/genSpeed;
+    const nonStreamingWait=timeToAllTokens;
+    const tMax=Math.max(timeToAllTokens,timeUserDone)*1.1;
+    const tVals=ls(0,tMax,200);
+    const pathGen=pthS(tVals,tVals.map(t=>Math.min(t*genSpeed,totalTokens)),0,tMax,0,totalTokens,H);
+    const pathRead=pthS(tVals,tVals.map(t=>Math.min(t*readSpeed,totalTokens)),0,tMax,0,totalTokens,H);
+    return`
+<div class="sr"><span style="width:88px">gen speed</span><input type="range" id="str-gs" min="5" max="150" step="5" value="${genSpeed}" oninput="refresh('streaming')"><span class="sv">${genSpeed} tok/s</span></div>
+<div class="sr"><span style="width:88px">read speed</span><input type="range" id="str-rs" min="2" max="20" step="1" value="${readSpeed}" oninput="refresh('streaming')"><span class="sv">${readSpeed} tok/s</span></div>
+<div class="sr"><span style="width:88px">response length</span><input type="range" id="str-tk" min="50" max="1000" step="50" value="${totalTokens}" oninput="refresh('streaming')"><span class="sv">${totalTokens} tokens</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(0,tMax,[+(tMax*0.25).toFixed(1),+(tMax*0.5).toFixed(1),+(tMax*0.75).toFixed(1),+tMax.toFixed(1)],H)}
+  <path d="${pathGen}" fill="none" stroke="#7F77DD" stroke-width="2"/>
+  <path d="${pathRead}" fill="none" stroke="#1D9E75" stroke-width="2" stroke-dasharray="5 3"/>
+  <line x1="${lx(nonStreamingWait,0,tMax).toFixed(1)}" y1="${SP}" x2="${lx(nonStreamingWait,0,tMax).toFixed(1)}" y2="${H-SP}" stroke="#E24B4A" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#7F77DD">tokens generated (${genSpeed} tok/s)</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="#1D9E75">tokens read by user (${readSpeed} tok/s)</text>
+  <text x="${lx(nonStreamingWait,0,tMax)+4}" y="${SP+14}" font-size="10" fill="#E24B4A">non-streaming wait: ${nonStreamingWait.toFixed(1)}s</text>
+  <text x="${SP}" y="${H-32}" font-size="10" fill="var(--color-text-tertiary)">x-axis: time (s)  |  y-axis: tokens  |  streaming TTFT: ${(streamingWait*1000).toFixed(0)}ms</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">streaming TTFT</div><div class="mcard-val" style="color:var(--color-text-success)">${(streamingWait*1000).toFixed(0)}ms</div><div class="mcard-sub">first token arrives immediately</div></div>
+  <div class="mcard"><div class="mcard-label">non-streaming wait</div><div class="mcard-val" style="color:var(--color-text-danger)">${nonStreamingWait.toFixed(1)}s</div><div class="mcard-sub">full generation before any output</div></div>
+  <div class="mcard"><div class="mcard-label">user reads faster than gen?</div><div class="mcard-val">${readSpeed>genSpeed?'Yes ⚠':'No ✓'}</div><div class="mcard-sub">${readSpeed>genSpeed?'user will see gaps':'smooth streaming'}</div></div>
+</div>`;
+  },
+  code:`<span class="cm"># Streaming with vLLM async engine + FastAPI SSE</span>
+<span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI
+<span class="kw">from</span> fastapi.responses <span class="kw">import</span> StreamingResponse
+<span class="kw">from</span> vllm.engine.async_llm_engine <span class="kw">import</span> AsyncLLMEngine
+<span class="kw">from</span> vllm <span class="kw">import</span> AsyncEngineArgs, SamplingParams
+<span class="kw">import</span> uuid
+
+app = FastAPI()
+engine = AsyncLLMEngine.from_engine_args(
+    AsyncEngineArgs(model=<span class="st">"mistralai/Mistral-7B-v0.1"</span>)
+)
+
+<span class="kw">@app.post</span>(<span class="st">"/stream"</span>)
+<span class="kw">async def</span> stream(prompt: str):
+    <span class="kw">async def</span> token_generator():
+        params = SamplingParams(max_tokens=<span class="st">200</span>)
+        req_id = str(uuid.uuid4())
+        prev_len = <span class="st">0</span>
+        <span class="kw">async for</span> output <span class="kw">in</span> engine.generate(prompt, params, req_id):
+            new_text = output.outputs[<span class="st">0</span>].text[prev_len:]
+            prev_len = len(output.outputs[<span class="st">0</span>].text)
+            <span class="kw">yield</span> <span class="st">f"data: {new_text}\n\n"</span>  <span class="cm"># SSE format</span>
+        <span class="kw">yield</span> <span class="st">"data: [DONE]\n\n"</span>
+
+    <span class="kw">return</span> StreamingResponse(
+        token_generator(),
+        media_type=<span class="st">"text/event-stream"</span>
+    )`,
+  insight:"Streaming is deceptively complex to get right end-to-end. Every hop between the model server and the browser must support chunked transfer encoding or SSE — load balancers (nginx, ALB) have timeout settings that will kill long-running SSE connections if misconfigured. AWS ALB's default idle timeout is 60 seconds; a 500-token response at 30 tok/s takes ~17 seconds, which is fine, but a slow model or long sequence will hit it. More importantly, streaming changes how you handle errors: you can't return a 500 status code mid-stream. Establish a convention for error tokens in your stream (e.g., a JSON error object sent as a final event) and make sure your clients handle it.",
+  prompt:"What are the production pitfalls of streaming LLM responses through an API gateway and load balancer?"
+},
+
+deployment:{
+  title:"Deployment strategy — from model to production",
+  tagline:"Getting a model to production involves more than picking a serving framework. Cold starts, scaling policies, version management, canary deployments, and rollback procedures are the operational surface area that determines whether your serving infrastructure is reliable. The model is the easy part — keeping it fast, cheap, and correct under variable load is the real work.",
+  tags:['purple','teal','coral'],tn:['MLOps','reliability','architecture'],
+  viz(){
+    const replicas=parseInt(document.getElementById('dep-rep')?.value??3);
+    const rps=parseInt(document.getElementById('dep-rps')?.value??50);
+    const tputPerReplica=40;
+    const needed=Math.ceil(rps/tputPerReplica);
+    const coldStartS=18;
+    const H=SH+10;
+    const rpsVals=ls(5,200,200);
+    const pathNeeded=pthS(rpsVals,rpsVals.map(r=>Math.ceil(r/tputPerReplica)),5,200,0,10,H);
+    const repLine=pthS([5,200],[replicas,replicas],5,200,0,10,H);
+    const overloaded=replicas<needed;
+    const underutil=replicas>needed+2;
+    return`
+<div class="sr"><span style="width:80px">replicas</span><input type="range" id="dep-rep" min="1" max="10" step="1" value="${replicas}" oninput="refresh('deployment')"><span class="sv">${replicas} replicas</span></div>
+<div class="sr"><span style="width:80px">req/sec (peak)</span><input type="range" id="dep-rps" min="5" max="200" step="5" value="${rps}" oninput="refresh('deployment')"><span class="sv">${rps} RPS</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(5,200,[25,50,100,150,200],H)}
+  <path d="${pathNeeded}" fill="none" stroke="#7F77DD" stroke-width="2"/>
+  <path d="${repLine}" fill="none" stroke="${overloaded?'#E24B4A':underutil?'#EF9F27':'#1D9E75'}" stroke-width="2" stroke-dasharray="6 3"/>
+  <line x1="${lx(rps,5,200).toFixed(1)}" y1="${SP}" x2="${lx(rps,5,200).toFixed(1)}" y2="${H-SP}" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#7F77DD">replicas needed (${tputPerReplica} RPS each)</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="${overloaded?'#E24B4A':underutil?'#EF9F27':'#1D9E75'}">your replicas: ${replicas} (${overloaded?'OVERLOADED':underutil?'over-provisioned':'healthy'})</text>
+  <text x="${SP}" y="${H-SP-10}" font-size="10" fill="var(--color-text-tertiary)">cold start: ~${coldStartS}s  |  scale-out lag = cold start × new replicas needed</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">replicas needed at ${rps} RPS</div><div class="mcard-val">${needed}</div><div class="mcard-sub">${tputPerReplica} RPS per replica (7B, fp16)</div></div>
+  <div class="mcard"><div class="mcard-label">scale-out lag</div><div class="mcard-val">${coldStartS}–${coldStartS*2}s</div><div class="mcard-sub">GPU instance + model load time</div></div>
+  <div class="mcard"><div class="mcard-label">status</div><div class="mcard-val" style="color:${overloaded?'var(--color-text-danger)':underutil?'var(--color-text-warning)':'var(--color-text-success)'}">${overloaded?'Overloaded':underutil?'Over-provisioned':'Healthy'}</div><div class="mcard-sub">${overloaded?`add ${needed-replicas} replicas`:underutil?`can reduce by ${replicas-needed-1}`:'within capacity'}</div></div>
+</div>`;
+  },
+  code:`<span class="cm"># Canary deployment with traffic splitting (Kubernetes / Istio pattern)</span>
+<span class="cm"># Route 10% of traffic to new model version, monitor, then shift 100%</span>
+
+<span class="kw">import</span> httpx, random
+
+ENDPOINTS = {
+    <span class="st">"v1"</span>: <span class="st">"http://llm-v1.internal:8000"</span>,  <span class="cm"># current (90%)</span>
+    <span class="st">"v2"</span>: <span class="st">"http://llm-v2.internal:8000"</span>,  <span class="cm"># canary  (10%)</span>
+}
+WEIGHTS = {<span class="st">"v1"</span>: <span class="st">0.90</span>, <span class="st">"v2"</span>: <span class="st">0.10</span>}
+
+<span class="kw">async def</span> route_request(prompt: str) -> str:
+    version = random.choices(
+        list(WEIGHTS.keys()), weights=list(WEIGHTS.values())
+    )[<span class="st">0</span>]
+    <span class="kw">async with</span> httpx.AsyncClient() <span class="kw">as</span> client:
+        r = <span class="kw">await</span> client.post(
+            <span class="st">f"{ENDPOINTS[version]}/generate"</span>,
+            json={<span class="st">"prompt"</span>: prompt},
+            timeout=<span class="st">30.0</span>
+        )
+    <span class="cm"># Emit version label to metrics for comparison</span>
+    REQUEST_COUNTER.labels(version=version).inc()
+    <span class="kw">return</span> r.json()[<span class="st">"text"</span>]`,
+  insight:"The two deployment mistakes that cause the most production incidents are: (1) not pre-warming instances before shifting traffic, and (2) treating model updates like code deploys. Cold GPU starts take 15–30 seconds — during which requests queue or fail. Always pre-warm new replicas to steady state before routing traffic to them. For model updates, the failure mode is subtle: a bad model doesn't crash, it silently degrades quality. You need automated eval regression checks (LLM-as-judge or golden-set comparison) running as part of your deploy pipeline before any traffic shift, not just post-deploy monitoring. A model rollback that takes 5 minutes is a good model rollback; one that takes 30 minutes because you didn't pre-warm the previous version is a serious incident.",
+  prompt:"How do I set up automated quality regression testing as a gate in my LLM model deployment pipeline?"
+}
+
+};
+
+let cur='batching';
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  cur=key;
+  if(!silent){document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+  const c=C[key];
+  const tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  document.getElementById('content').innerHTML=`
+    <div class="ctitle">${c.title}</div>
+    <div style="margin:6px 0 14px">${c.tags.map((t,i)=>`<span class="tag ${tm[t]}">${c.tn[i]}</span>`).join('')}</div>
+    <div class="ctag">${c.tagline}</div>
+    ${c.viz()}
+    <div class="twocol">
+      <div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>${c.code}</pre></div>
+      <div><div class="clabel" style="margin-bottom:8px">Architect insight</div><div class="insight">${c.insight}</div>
+      <button class="ask-btn" onclick="sendPrompt('${c.prompt}')">Ask Claude: ${c.prompt.slice(0,42)}... ↗</button></div>
+    </div>`;
+}
+show('batching',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

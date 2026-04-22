@@ -1,0 +1,104 @@
+/* ================================================================
+   shared.css — CSS variable definitions & page chrome
+   Used by all 36 module pages when viewed standalone / on GitHub Pages
+   ================================================================ */
+
+/* ── Light mode (default) ── */
+:root {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+
+  --color-text-primary:    #0f172a;
+  --color-text-secondary:  #475569;
+  --color-text-tertiary:   #94a3b8;
+
+  --color-background-primary:   #ffffff;
+  --color-background-secondary: #f8fafc;
+  --color-background-tertiary:  #f1f5f9;
+
+  --color-border-primary:   #cbd5e1;
+  --color-border-secondary: #e2e8f0;
+  --color-border-tertiary:  #f1f5f9;
+}
+
+/* ── Dark mode ── */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-text-primary:    #f1f5f9;
+    --color-text-secondary:  #94a3b8;
+    --color-text-tertiary:   #475569;
+
+    --color-background-primary:   #0f172a;
+    --color-background-secondary: #1e293b;
+    --color-background-tertiary:  #0f172a;
+
+    --color-border-primary:   #334155;
+    --color-border-secondary: #1e293b;
+    --color-border-tertiary:  #1e293b;
+  }
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-background-primary);
+  color: var(--color-text-primary);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Site navigation bar ── */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--color-background-primary);
+  border-bottom: 1px solid var(--color-border-secondary);
+  padding: 0 24px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.site-nav .nav-home {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition: opacity 0.15s;
+  white-space: nowrap;
+}
+
+.site-nav .nav-home:hover { opacity: 0.65; }
+
+.site-nav .nav-sep {
+  color: var(--color-text-tertiary);
+  font-size: 14px;
+  user-select: none;
+}
+
+.site-nav .nav-current {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Page content container ── */
+.page-content {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 24px 96px;
+}
+
+@media (max-width: 640px) {
+  .page-content { padding: 20px 16px 64px; }
+}

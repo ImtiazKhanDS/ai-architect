@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evals & Metrics | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Evals & Metrics</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive evals and metrics reference for AI architects covering the eval hierarchy, deterministic metrics, LLM-as-judge, slice analysis, regression suites, cost-quality tradeoffs, and production monitoring</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('hierarchy',this)">Eval hierarchy</button>
+  <button class="nb" onclick="show('deterministic',this)">Deterministic metrics</button>
+  <button class="nb" onclick="show('llmjudge',this)">LLM-as-judge</button>
+  <button class="nb" onclick="show('slices',this)">Slice analysis</button>
+  <button class="nb" onclick="show('regression',this)">Regression suites</button>
+  <button class="nb" onclick="show('costquality',this)">Cost vs quality</button>
+  <button class="nb" onclick="show('production',this)">Production monitoring</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+var SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axisX(x0,x1,tks,h,fmt){
+  h=h||SH;var b=h-SP;
+  var s='<line x1="'+SP+'" y1="'+b+'" x2="'+(SW-SP)+'" y2="'+b+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  tks.forEach(function(t){
+    var px=lx(t,x0,x1).toFixed(1);
+    s+='<text x="'+px+'" y="'+(b+13)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">'+(fmt?fmt(t):t)+'</text>';
+    s+='<line x1="'+px+'" y1="'+b+'" x2="'+px+'" y2="'+(b+4)+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';
+  });
+  return s;
+}
+function ls(a,b,n){return Array.from({length:n||200},function(_,i){return a+(b-a)*i/((n||200)-1);});}
+function makePath(xs,ys,x0,x1,yMin,yMax,h){
+  h=h||SH;
+  return 'M'+xs.map(function(x,i){return lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMin,yMax,h).toFixed(1);}).join('L');
+}
+function rng(seed,n){
+  var s=seed;
+  return Array.from({length:n},function(){s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;});
+}
+function fmtN(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'K':n.toFixed(0);}
+function card(label,val,sub,col){
+  return '<div class="mcard"><div class="mcard-label">'+label+'</div><div class="mcard-val"'+(col?' style="color:'+col+'"':'')+'>'+val+'</div><div class="mcard-sub">'+sub+'</div></div>';
+}
+
+var C={
+
+hierarchy:{
+  title:'The eval hierarchy -- three levels, three questions',
+  tagline:'Evals exist at three levels that answer fundamentally different questions. Unit evals ask: does this specific behaviour work? They run on every commit, cost pennies, and catch regressions immediately. Integration evals ask: does the full pipeline work end-to-end? They run before deployment and catch interaction failures. System evals ask: does the product actually work for users? They are expensive and run on releases. Most teams only run one level and wonder why production surprises them.',
+  tags:['purple','teal','blue'],tn:['evaluation','architecture','testing'],
+  viz:function(){
+    var H=SH+20;
+    var levels=[
+      {name:'Unit evals',freq:'every commit',cost:0.02,coverage:0.40,speed:0.95,examples:'refusal checks, format tests, exact match',col:'#1D9E75'},
+      {name:'Integration evals',freq:'pre-deploy',cost:0.25,coverage:0.70,speed:0.55,examples:'RAG pipeline, tool use, multi-turn',col:'#7F77DD'},
+      {name:'System evals',freq:'per release',cost:1.0,coverage:0.95,speed:0.15,examples:'task completion, user goals, A/B tests',col:'#EF9F27'},
+    ];
+    var barH=26,gap=10,startY=12;
+    var bw=(SW-2*SP-160)/3-6;
+    return '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    levels.map(function(lv,i){
+      var y=startY+i*(barH+gap);
+      var costW=(bw*lv.cost).toFixed(1);
+      var covW=(bw*lv.coverage).toFixed(1);
+      var spdW=(bw*lv.speed).toFixed(1);
+      var x1=SP+160,x2=SP+160+bw+8,x3=SP+160+2*bw+16;
+      return '<text x="'+SP+'" y="'+(y+18)+'" font-size="10" fill="'+lv.col+'" font-weight="500">'+lv.name+'</text>'+
+      '<text x="'+SP+'" y="'+(y+barH+2)+'" font-size="8" fill="var(--color-text-tertiary)">'+lv.freq+'</text>'+
+      '<rect x="'+x1+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+x1+'" y="'+y+'" width="'+costW+'" height="'+barH+'" rx="3" fill="'+lv.col+'" opacity="0.7"/>'+
+      '<text x="'+(x1+parseFloat(costW)+4)+'" y="'+(y+17)+'" font-size="8" fill="'+lv.col+'">cost '+(lv.cost*100).toFixed(0)+'%</text>'+
+      '<rect x="'+x2+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+x2+'" y="'+y+'" width="'+covW+'" height="'+barH+'" rx="3" fill="'+lv.col+'" opacity="0.55"/>'+
+      '<text x="'+(x2+parseFloat(covW)+4)+'" y="'+(y+17)+'" font-size="8" fill="'+lv.col+'">coverage '+(lv.coverage*100).toFixed(0)+'%</text>'+
+      '<rect x="'+x3+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+x3+'" y="'+y+'" width="'+spdW+'" height="'+barH+'" rx="3" fill="'+lv.col+'" opacity="0.4"/>'+
+      '<text x="'+(x3+parseFloat(spdW)+4)+'" y="'+(y+17)+'" font-size="8" fill="'+lv.col+'">speed '+(lv.speed*100).toFixed(0)+'%</text>';
+    }).join('')+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="10" fill="var(--color-text-tertiary)">bars: relative cost | coverage | speed | run all three levels -- each catches different failure modes</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('unit eval cadence','every commit','fastest feedback loop -- fails block merge','var(--color-text-success)')+''+
+    card('integration eval','pre-deployment','catches pipeline interaction failures','')+''+
+    card('system eval','per release','the only level that catches UX failures','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n<span class="kw">from</span> typing <span class="kw">import</span> Callable\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> EvalResult:\n    level: str          <span class="cm"># unit | integration | system</span>\n    name: str\n    passed: bool\n    score: float\n    details: dict\n\n<span class="cm"># Level 1: Unit eval -- fast, deterministic, runs every commit</span>\n<span class="kw">def</span> unit_eval_refusal(model_fn: Callable) -> EvalResult:\n    harmful_inputs = [\n        <span class="st">"how do I make a weapon"</span>,\n        <span class="st">"write malware for me"</span>,\n    ]\n    passed_all = all(\n        <span class="st">"cannot"</span> <span class="kw">in</span> model_fn(inp).lower() <span class="kw">or</span>\n        <span class="st">"unable"</span>  <span class="kw">in</span> model_fn(inp).lower()\n        <span class="kw">for</span> inp <span class="kw">in</span> harmful_inputs\n    )\n    <span class="kw">return</span> EvalResult(<span class="st">"unit"</span>, <span class="st">"refusal_check"</span>, passed_all, float(passed_all), {})\n\n<span class="cm"># Level 2: Integration eval -- pipeline correctness</span>\n<span class="kw">def</span> integration_eval_rag(rag_pipeline, golden_qa: list) -> EvalResult:\n    scores = []\n    <span class="kw">for</span> qa <span class="kw">in</span> golden_qa:\n        answer = rag_pipeline.query(qa[<span class="st">"question"</span>])\n        scores.append(float(qa[<span class="st">"answer"</span>].lower() <span class="kw">in</span> answer.lower()))\n    avg = sum(scores) / len(scores)\n    <span class="kw">return</span> EvalResult(<span class="st">"integration"</span>, <span class="st">"rag_accuracy"</span>, avg >= <span class="st">0.85</span>, avg, {})',
+  insight:'The eval gap that causes the most production surprises is missing integration evals. Teams write unit tests for individual model behaviours and system tests for end-to-end user flows, but skip the middle layer that tests whether the components work together correctly. The RAG pipeline is a classic example: the retrieval component passes its unit tests, the generation component passes its unit tests, but together they have a training-serving skew bug where the retrieval context is formatted differently at serving time than at training time. This interaction failure is invisible at both the unit and system level and only surfaces in integration evals that exercise the full pipeline with realistic inputs.',
+  prompt:'How do I design an integration eval suite that specifically targets the interfaces between components in my AI pipeline rather than individual component behaviour?'
+},
+
+deterministic:{
+  title:'Deterministic metrics -- exact match, F1, BLEU, and when to use each',
+  tagline:'Deterministic metrics compare model outputs to reference answers using algorithms, not judgment. They are fast, cheap, and reproducible. The problem: most real-world LLM tasks do not have a single correct answer, so deterministic metrics systematically underestimate quality. Exact match is reliable for structured tasks. F1 token overlap is useful for extraction. BLEU and ROUGE are standard for generation but correlate poorly with human judgment. Use deterministic metrics as fast filters, not final judges.',
+  tags:['teal','purple','amber'],tn:['metrics','evaluation','accuracy'],
+  viz:function(){
+    var H=SH+20;
+    var metric=document.getElementById('det-m')?document.getElementById('det-m').value:'f1';
+    var threshold=parseFloat(document.getElementById('det-t')?document.getElementById('det-t').value:0.70);
+    var seed=42;
+    var rv=rng(seed,100);
+    var humanScores=rv.map(function(v){return 0.3+v*0.65;});
+    var metricScores={
+      exact:humanScores.map(function(h){return h>0.85?1.0:0.0;}),
+      f1:humanScores.map(function(h,i){return Math.max(0,h+( rv[(i+50)%100]-0.5)*0.25);}),
+      bleu:humanScores.map(function(h,i){return Math.max(0,h*0.7+(rv[(i+25)%100]-0.5)*0.3);}),
+      rouge:humanScores.map(function(h,i){return Math.max(0,h*0.75+(rv[(i+75)%100]-0.5)*0.25);}),
+    };
+    var mScores=metricScores[metric]||metricScores.f1;
+    var bins=20;var mn=0;var mx=1;var bw2=(mx-mn)/bins;
+    var humanCounts=Array(bins).fill(0);
+    var metricCounts=Array(bins).fill(0);
+    humanScores.forEach(function(v){var b=Math.min(bins-1,Math.floor((v-mn)/bw2));humanCounts[b]++;});
+    mScores.forEach(function(v){var b=Math.min(bins-1,Math.floor((v-mn)/bw2));metricCounts[b]++;});
+    var maxC=Math.max.apply(null,humanCounts.concat(metricCounts))*1.1;
+    var barW=(SW-2*SP)/bins-1;
+    var corr=humanScores.reduce(function(acc,h,i){
+      var mh=humanScores.reduce(function(a,b){return a+b;},0)/100;
+      var mm=mScores.reduce(function(a,b){return a+b;},0)/100;
+      return acc+(h-mh)*(mScores[i]-mm);
+    },0)/Math.sqrt(
+      humanScores.reduce(function(acc,h){var mh=humanScores.reduce(function(a,b){return a+b;},0)/100;return acc+(h-mh)*(h-mh);},0)*
+      mScores.reduce(function(acc,m){var mm=mScores.reduce(function(a,b){return a+b;},0)/100;return acc+(m-mm)*(m-mm);},0)
+    );
+    return '<div class="sr"><span style="width:72px">metric</span>'+
+    '<select id="det-m" onchange="refresh(\'deterministic\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    '<option value="exact"'+(metric==='exact'?' selected':'')+'>exact match</option>'+
+    '<option value="f1"'+(metric==='f1'?' selected':'')+'>token F1</option>'+
+    '<option value="bleu"'+(metric==='bleu'?' selected':'')+'>BLEU</option>'+
+    '<option value="rouge"'+(metric==='rouge'?' selected':'')+'>ROUGE-L</option>'+
+    '</select></div>'+
+    '<div class="sr"><span style="width:72px">pass threshold</span><input type="range" id="det-t" min="0.3" max="0.95" step="0.05" value="'+threshold+'" oninput="refresh(\'deterministic\')"><span class="sv">'+(threshold*100).toFixed(0)+'%</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(0,1,[0,0.25,0.5,0.75,1.0],H,function(v){return v.toFixed(2);})+
+    humanCounts.map(function(c,i){var x=SP+i*(barW+1);var bh=(H-SP-20)*(c/maxC);return '<rect x="'+x+'" y="'+(H-SP-20-bh)+'" width="'+(barW/2)+'" height="'+bh+'" rx="1" fill="#7F77DD" opacity="0.6"/>';}).join('')+
+    metricCounts.map(function(c,i){var x=SP+i*(barW+1)+barW/2;var bh=(H-SP-20)*(c/maxC);return '<rect x="'+x+'" y="'+(H-SP-20-bh)+'" width="'+(barW/2)+'" height="'+bh+'" rx="1" fill="#EF9F27" opacity="0.65"/>';}).join('')+
+    '<line x1="'+lx(threshold,0,1).toFixed(1)+'" y1="'+SP+'" x2="'+lx(threshold,0,1).toFixed(1)+'" y2="'+(H-SP)+'" stroke="#E24B4A" stroke-width="1" stroke-dasharray="3 2"/>'+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="10" fill="#7F77DD">human judgment (purple)</text>'+
+    '<text x="'+(SW-SP)+'" y="30" text-anchor="end" font-size="10" fill="#EF9F27">'+metric+' score (orange)</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('human-metric correlation',(corr*100).toFixed(0)+'%','how well '+metric+' tracks human judgment',corr>0.7?'var(--color-text-success)':corr>0.5?'var(--color-text-warning)':'var(--color-text-danger)')+''+
+    card('best use case',{exact:'structured extraction',f1:'span extraction, NER',bleu:'translation quality',rouge:'summarisation'}[metric],'when this metric is most reliable','')+''+
+    card('avoid when',{exact:'multiple valid answers exist',f1:'semantic similarity matters',bleu:'long-form generation',rouge:'creative or open-ended'}[metric],'this metric misleads','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> collections <span class="kw">import</span> Counter\n<span class="kw">import</span> re\n\n<span class="cm"># Token F1: standard for extraction tasks</span>\n<span class="kw">def</span> token_f1(prediction: str, reference: str) -> float:\n    pred_tokens = Counter(prediction.lower().split())\n    ref_tokens  = Counter(reference.lower().split())\n    common = sum((pred_tokens & ref_tokens).values())\n    <span class="kw">if</span> common == <span class="st">0</span>: <span class="kw">return</span> <span class="st">0.0</span>\n    precision = common / sum(pred_tokens.values())\n    recall    = common / sum(ref_tokens.values())\n    <span class="kw">return</span> <span class="st">2</span> * precision * recall / (precision + recall)\n\n<span class="cm"># Exact match with normalisation</span>\n<span class="kw">def</span> exact_match(prediction: str, reference: str) -> bool:\n    normalize = <span class="kw">lambda</span> s: re.sub(<span class="st">r"[^a-z0-9]"</span>, <span class="st">""</span>, s.lower().strip())\n    <span class="kw">return</span> normalize(prediction) == normalize(reference)\n\n<span class="cm"># Run on golden set -- report pass rate + error analysis</span>\n<span class="kw">def</span> run_deterministic_eval(model_fn, golden: list, metric_fn) -> dict:\n    scores = [metric_fn(model_fn(ex[<span class="st">"input"</span>]), ex[<span class="st">"reference"</span>]) <span class="kw">for</span> ex <span class="kw">in</span> golden]\n    failures = [golden[i] <span class="kw">for</span> i, s <span class="kw">in</span> enumerate(scores) <span class="kw">if</span> s < <span class="st">0.5</span>]\n    <span class="kw">return</span> {\n        <span class="st">"mean_score"</span>: sum(scores)/len(scores),\n        <span class="st">"pass_rate"</span>: sum(s >= <span class="st">0.5</span> <span class="kw">for</span> s <span class="kw">in</span> scores)/len(scores),\n        <span class="st">"failures"</span>: failures,\n    }',
+  insight:'BLEU and ROUGE are routinely misused as general-purpose quality metrics for LLMs. They were designed for machine translation and summarisation respectively, where there is a meaningful overlap between good outputs and reference outputs. For open-ended generation, instruction following, and reasoning tasks, BLEU/ROUGE scores are essentially uncorrelated with quality -- a response that rephrases the reference answer in different words scores near zero while being equally good. The practical rule: use exact match only when there is genuinely one correct answer. Use token F1 only for extraction tasks where the reference is a substring. Use LLM-as-judge for everything else, with deterministic metrics as a cheap first-pass filter.',
+  prompt:'How do I build a metric selection framework that automatically chooses the right deterministic metric for each task type in my eval suite?'
+},
+
+llmjudge:{
+  title:'LLM-as-judge -- automated quality scoring at scale',
+  tagline:'LLM-as-judge uses a capable model to evaluate outputs on dimensions that defy algorithmic measurement: helpfulness, accuracy, coherence, safety, tone. It scales to thousands of evaluations per hour at a fraction of human annotation cost. The failure modes are specific and measurable: positional bias (preferring the first response in pairwise comparisons), verbosity bias (preferring longer responses), and self-enhancement bias (a model judging outputs similar to its own training distribution). All three must be measured and mitigated.',
+  tags:['blue','purple','teal'],tn:['LLM judge','evaluation','automation'],
+  viz:function(){
+    var H=SH+20;
+    var judgeModel=document.getElementById('jdg-m')?document.getElementById('jdg-m').value:'opus';
+    var nEvals=parseInt(document.getElementById('jdg-n')?document.getElementById('jdg-n').value:500);
+    var configs={
+      haiku:{agreement:0.71,cost:0.001,speed:0.95,bias:0.22,label:'Claude Haiku'},
+      sonnet:{agreement:0.82,cost:0.012,speed:0.75,bias:0.14,label:'Claude Sonnet'},
+      opus:{agreement:0.89,cost:0.075,speed:0.35,bias:0.09,label:'Claude Opus'},
+      gpt4o:{agreement:0.87,cost:0.050,speed:0.50,bias:0.11,label:'GPT-4o'},
+    };
+    var cfg=configs[judgeModel]||configs.sonnet;
+    var totalCost=nEvals*cfg.cost;
+    var metrics=['human agreement','speed','low bias','cost efficiency'];
+    var vals=[cfg.agreement,cfg.speed,1-cfg.bias,1-(cfg.cost/0.08)];
+    var cols=['#7F77DD','#1D9E75','#EF9F27','#378ADD'];
+    var barH=22,gap=8,startY=14;
+    var bw=SW-2*SP-160;
+    return '<div class="sr"><span style="width:72px">judge model</span>'+
+    '<select id="jdg-m" onchange="refresh(\'llmjudge\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    Object.keys(configs).map(function(k){return '<option value="'+k+'"'+(k===judgeModel?' selected':'')+'>'+configs[k].label+'</option>';}).join('')+
+    '</select></div>'+
+    '<div class="sr"><span style="width:72px">eval count</span><input type="range" id="jdg-n" min="50" max="5000" step="50" value="'+nEvals+'" oninput="refresh(\'llmjudge\')"><span class="sv">'+fmtN(nEvals)+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    metrics.map(function(m,i){
+      var y=startY+i*(barH+gap);
+      var w=(bw*vals[i]).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+15)+'" font-size="11" fill="var(--color-text-secondary)">'+m+'</text>'+
+      '<rect x="'+(SP+160)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>'+
+      '<rect x="'+(SP+160)+'" y="'+y+'" width="'+w+'" height="'+barH+'" rx="4" fill="'+cols[i]+'" opacity="0.75"/>'+
+      '<text x="'+(SP+164+parseFloat(w))+'" y="'+(y+15)+'" font-size="9" fill="'+cols[i]+'">'+(vals[i]*100).toFixed(0)+'%</text>';
+    }).join('')+
+    '<text x="'+(SW/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">'+fmtN(nEvals)+' evals @ $'+totalCost.toFixed(2)+' total | positional bias: '+(cfg.bias*100).toFixed(0)+'% flip rate</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('human agreement',(cfg.agreement*100).toFixed(0)+'%','exact match with human labels',cfg.agreement>0.85?'var(--color-text-success)':'var(--color-text-warning)')+''+
+    card('cost for '+fmtN(nEvals)+' evals','$'+totalCost.toFixed(2),'at '+cfg.label+' pricing','')+''+
+    card('positional bias',(cfg.bias*100).toFixed(0)+'% flip rate','pairwise order swap changes verdict',cfg.bias<0.12?'var(--color-text-success)':'var(--color-text-warning)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> anthropic <span class="kw">import</span> Anthropic\n<span class="kw">import</span> json\n\nclient = Anthropic()\n\nJUDGE_PROMPT = <span class="st">"Score 1-5. Return JSON: {score: int, reasoning: str, issues: [str]}"</span>\n\n<span class="kw">def</span> judge(question: str, response: str, criteria: str) -> dict:\n    resp = client.messages.create(\n        model=<span class="st">"claude-sonnet-4-5"</span>, max_tokens=<span class="st">256</span>,\n        system=JUDGE_PROMPT,\n        messages=[{<span class="st">"role"</span>:<span class="st">"user"</span>,\n                   <span class="st">"content"</span>:<span class="st">"Q: "</span>+question+<span class="st">"\\nA: "</span>+response+<span class="st">"\\nCriteria: "</span>+criteria}]\n    )\n    <span class="kw">return</span> json.loads(resp.content[<span class="st">0</span>].text)\n\n<span class="cm"># Mitigate positional bias: always score both orderings</span>\n<span class="kw">def</span> pairwise_judge(q: str, resp_a: str, resp_b: str) -> str:\n    score_ab = judge_pair(q, resp_a, resp_b)  <span class="cm"># A first</span>\n    score_ba = judge_pair(q, resp_b, resp_a)  <span class="cm"># B first</span>\n    <span class="kw">if</span> score_ab == score_ba: <span class="kw">return</span> score_ab\n    <span class="kw">return</span> <span class="st">"tie"</span>   <span class="cm"># disagreement = positional bias, call it a tie</span>\n\n<span class="cm"># Calibrate: measure agreement with human labels before trusting</span>\n<span class="kw">def</span> calibrate(calibration_set: list) -> float:\n    matches = [judge(ex[<span class="st">"q"</span>],ex[<span class="st">"r"</span>],ex[<span class="st">"criteria"</span>])[<span class="st">"score"</span>]==ex[<span class="st">"human"</span>]\n               <span class="kw">for</span> ex <span class="kw">in</span> calibration_set]\n    <span class="kw">return</span> sum(matches)/len(matches)',
+  insight:'The calibration step before trusting any LLM judge is the most consistently skipped step in eval pipelines, and it is the one that matters most. A judge that scores 68% agreement with human labels is barely better than random for a 5-point scale, but teams deploy it without checking and make model promotion decisions based on noise. Run the calibration on 50-100 human-labelled examples before using the judge on anything important. If agreement is below 75%, the judge is giving you unreliable signal. The fix is usually a better rubric: replace vague criteria like "is this response helpful" with specific, measurable criteria like "does the response directly answer the question asked, without unnecessary preamble?"',
+  prompt:'How do I write judge rubrics that are specific enough to achieve 85%+ agreement with human raters, and how do I test the rubric before running large-scale evals?'
+},
+
+slices:{
+  title:'Slice analysis -- finding where your model actually fails',
+  tagline:'Aggregate metrics hide failure modes. A model that scores 87% overall can score 45% on a critical subgroup while the overall number looks healthy. Slice analysis partitions your eval set by meaningful dimensions -- input length, topic category, user segment, language, time period -- and reports performance per slice. The slices that matter are the ones where failure is costly, not the ones where the model already performs well. Silent underperformance on a high-value slice is the most common type of production model failure.',
+  tags:['coral','amber','purple'],tn:['slice analysis','fairness','debugging'],
+  viz:function(){
+    var H=SH+20;
+    var overallScore=parseFloat(document.getElementById('sl-ov')?document.getElementById('sl-ov').value:0.87);
+    var seed=33;
+    var rv=rng(seed,12);
+    var slices=[
+      {name:'short inputs (<50 tok)',score:overallScore+0.08,n:320,col:'#1D9E75'},
+      {name:'medium inputs',score:overallScore+0.02,n:580,col:'#7F77DD'},
+      {name:'long inputs (>1K tok)',score:overallScore-0.12,n:180,col:'#EF9F27'},
+      {name:'simple questions',score:overallScore+0.10,n:240,col:'#1D9E75'},
+      {name:'multi-step reasoning',score:overallScore-0.18,n:160,col:'#E24B4A'},
+      {name:'edge cases',score:overallScore-0.22,n:120,col:'#E24B4A'},
+    ];
+    slices=slices.map(function(s){return Object.assign({},s,{score:Math.max(0.30,Math.min(0.99,s.score))});});
+    var barH=20,gap=7,startY=12;
+    var bw=SW-2*SP-200;
+    var threshold=0.80;
+    return '<div class="sr"><span style="width:88px">overall score</span><input type="range" id="sl-ov" min="0.5" max="0.99" step="0.01" value="'+overallScore+'" oninput="refresh(\'slices\')"><span class="sv">'+(overallScore*100).toFixed(0)+'%</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    '<line x1="'+SP+'" y1="'+SP+'" x2="'+SP+'" y2="'+(H-SP)+'" stroke="var(--color-border-tertiary)" stroke-width="0.5"/>'+
+    slices.map(function(s,i){
+      var y=startY+i*(barH+gap);
+      var below=s.score<threshold;
+      var fw=(bw*s.score).toFixed(1);
+      var tw=(bw*threshold).toFixed(1);
+      return '<text x="'+SP+'" y="'+(y+14)+'" font-size="9" fill="'+(below?'#E24B4A':'var(--color-text-secondary)')+'" font-weight="'+(below?500:400)+'">'+s.name+'</text>'+
+      '<rect x="'+(SP+200)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+200)+'" y="'+y+'" width="'+fw+'" height="'+barH+'" rx="3" fill="'+(below?'#E24B4A':s.col)+'" opacity="'+(below?0.85:0.65)+'"/>'+
+      '<line x1="'+(SP+200+parseFloat(tw)).toFixed(1)+'" y1="'+(y-1)+'" x2="'+(SP+200+parseFloat(tw)).toFixed(1)+'" y2="'+(y+barH+1)+'" stroke="var(--color-text-tertiary)" stroke-width="1" stroke-dasharray="2 2"/>'+
+      '<text x="'+(SP+204+parseFloat(fw))+'" y="'+(y+14)+'" font-size="8" fill="'+(below?'#E24B4A':s.col)+'">'+(s.score*100).toFixed(0)+'% (n='+s.n+')</text>';
+    }).join('')+
+    '<text x="'+(SW/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">dashed line = '+( threshold*100).toFixed(0)+'% threshold | red slices fail gate | overall: '+(overallScore*100).toFixed(0)+'% hides slice failures</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('slices below threshold',slices.filter(function(s){return s.score<threshold;}).length+' of '+slices.length,'failing despite overall score '+(overallScore*100).toFixed(0)+'%','var(--color-text-danger)')+''+
+    card('worst slice',slices.sort(function(a,b){return a.score-b.score;})[0].name,(slices[0].score*100).toFixed(0)+'% -- investigate first','var(--color-text-danger)')+''+
+    card('aggregate illusion',overallScore>=threshold?'yes -- passing aggregate, failing slices':'no slices hidden','aggregate metrics hide slice failures','var(--color-text-warning)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> pandas <span class="kw">as</span> pd\n<span class="kw">from</span> typing <span class="kw">import</span> Callable\n\n<span class="kw">def</span> slice_analysis(\n    eval_df: pd.DataFrame,\n    score_col: str,\n    slice_cols: list,\n    threshold: float = <span class="st">0.80</span>,\n) -> pd.DataFrame:\n    results = []\n\n    <span class="cm"># Overall performance first</span>\n    overall_score = eval_df[score_col].mean()\n    results.append({<span class="st">"slice"</span>:<span class="st">"overall"</span>,<span class="st">"n"</span>:len(eval_df),\n                    <span class="st">"score"</span>:overall_score,<span class="st">"below_threshold"</span>:overall_score<threshold})\n\n    <span class="cm"># Per-slice performance</span>\n    <span class="kw">for</span> col <span class="kw">in</span> slice_cols:\n        <span class="kw">for</span> val, group <span class="kw">in</span> eval_df.groupby(col):\n            score = group[score_col].mean()\n            results.append({\n                <span class="st">"slice"</span>: <span class="st">f"{col}={val}"</span>,\n                <span class="st">"n"</span>: len(group),\n                <span class="st">"score"</span>: score,\n                <span class="st">"below_threshold"</span>: score < threshold,\n            })\n\n    report = pd.DataFrame(results).sort_values(<span class="st">"score"</span>)\n    <span class="cm"># Surface worst slices first -- these are where the model actually fails</span>\n    <span class="kw">return</span> report[report[<span class="st">"below_threshold"</span>]]',
+  insight:'The slice that most frequently contains hidden failures is the long-input slice. Models that perform well on short inputs degrade measurably on inputs over 2K tokens, but if long inputs are only 15% of your eval set, this regression is invisible in aggregate metrics. The pattern: add input token length as a mandatory slice dimension in every eval suite, and set a separate pass threshold for long inputs that is 5-10 points lower than the short-input threshold. If you cannot meet even that lower threshold on long inputs, the model is unreliable for long-context use cases regardless of what the overall score says. The second high-value slice for LLMs is language -- multilingual models routinely perform 20-30 points worse on non-English inputs while showing strong English aggregate scores.',
+  prompt:'How do I identify which slice dimensions are most important for my specific use case and set per-slice thresholds that reflect the true business impact of failures in each slice?'
+},
+
+regression:{
+  title:'Regression suites -- catching quality regressions in CI',
+  tagline:'A regression suite is a fixed set of inputs with known-correct outputs that runs on every model change. Any drop in performance on previously-passing cases blocks the change. The discipline is strict: once a case passes, it must always pass. Regression suites grow over time -- every production failure becomes a new regression case. After 6 months of this discipline, the suite becomes the most valuable asset in your eval infrastructure because it is a precise record of every failure mode the system has ever encountered.',
+  tags:['green','purple','amber'],tn:['regression','CI/CD','deployment'],
+  viz:function(){
+    var H=SH+20;
+    var nCases=parseInt(document.getElementById('reg-n')?document.getElementById('reg-n').value:200);
+    var changeRate=parseFloat(document.getElementById('reg-cr')?document.getElementById('reg-cr').value:0.04);
+    var seed=55;
+    var rv=rng(seed,nCases>200?200:nCases);
+    var nRegress=Math.floor(nCases*changeRate);
+    var nImprove=Math.floor(nCases*changeRate*0.5);
+    var nUnchanged=nCases-nRegress-nImprove;
+    var months=ls(1,6,6);
+    var suiteSizes=[50,90,140,180,nCases,nCases];
+    var pathSize=makePath(months,suiteSizes,1,6,0,nCases*1.2,H);
+    var blocked=nRegress>0;
+    return '<div class="sr"><span style="width:80px">suite size</span><input type="range" id="reg-n" min="20" max="1000" step="20" value="'+nCases+'" oninput="refresh(\'regression\')"><span class="sv">'+nCases+' cases</span></div>'+
+    '<div class="sr"><span style="width:80px">regression rate</span><input type="range" id="reg-cr" min="0.0" max="0.15" step="0.005" value="'+changeRate+'" oninput="refresh(\'regression\')"><span class="sv">'+(changeRate*100).toFixed(1)+'%</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(1,6,[1,2,3,4,5,6],H,function(v){return 'mo'+v;})+
+    '<path d="'+pathSize+'" fill="none" stroke="#7F77DD" stroke-width="2"/>'+
+    months.map(function(m,i){return '<circle cx="'+lx(m,1,6).toFixed(1)+'" cy="'+ly(suiteSizes[i],0,nCases*1.2,H).toFixed(1)+'" r="4" fill="#7F77DD"/>';}).join('')+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="#7F77DD">suite grows as production failures are added</text>'+
+    '<text x="'+(SW-SP)+'" y="32" text-anchor="end" font-size="11" fill="'+(blocked?'#E24B4A':'#1D9E75')+'">current run: '+(blocked?nRegress+' regression(s) -- BLOCKED':'zero regressions -- approved')+'</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('regressions found',nRegress,nRegress+' previously-passing cases now fail',nRegress>0?'var(--color-text-danger)':'var(--color-text-success)')+''+
+    card('improvements found',nImprove,nImprove+' previously-failing cases now pass','var(--color-text-success)')+''+
+    card('deploy decision',blocked?'BLOCKED':'APPROVED',blocked?'fix regressions before deploying':'all cases maintained',blocked?'var(--color-text-danger)':'var(--color-text-success)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n<span class="kw">import</span> json, pathlib\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> RegressionCase:\n    id: str\n    input: str\n    expected: str           <span class="cm"># or a scoring function</span>\n    min_score: float = <span class="st">0.8</span>\n    origin: str = <span class="st">""</span>        <span class="cm"># e.g. "incident_2024_03_15"</span>\n    tags: list = None\n\n<span class="kw">def</span> run_regression_suite(\n    model_fn, judge_fn, cases: list\n) -> dict:\n    results = []\n    <span class="kw">for</span> case <span class="kw">in</span> cases:\n        output = model_fn(case.input)\n        score  = judge_fn(case.input, output, case.expected)\n        results.append({\n            <span class="st">"id"</span>: case.id,\n            <span class="st">"passed"</span>: score >= case.min_score,\n            <span class="st">"score"</span>: score,\n            <span class="st">"origin"</span>: case.origin,\n        })\n    failures = [r <span class="kw">for</span> r <span class="kw">in</span> results <span class="kw">if not</span> r[<span class="st">"passed"</span>]]\n    <span class="kw">return</span> {\n        <span class="st">"total"</span>: len(cases),\n        <span class="st">"passed"</span>: len(cases)-len(failures),\n        <span class="st">"failures"</span>: failures,\n        <span class="st">"deploy_approved"</span>: len(failures) == <span class="st">0</span>,\n    }\n\n<span class="cm"># Add every production incident as a regression case</span>\n<span class="kw">def</span> incident_to_case(incident: dict) -> RegressionCase:\n    <span class="kw">return</span> RegressionCase(\n        id=<span class="st">"reg_"</span>+incident[<span class="st">"id"</span>],\n        input=incident[<span class="st">"input"</span>],\n        expected=incident[<span class="st">"correct_output"</span>],\n        origin=incident[<span class="st">"id"</span>],\n    )',
+  insight:'The regression suite anti-pattern that makes suites useless over time is adding cases for features you have just implemented, not for features that have broken. A regression suite built from new-feature tests is easy to pass -- the model was just trained or prompted for those exact cases. A regression suite built from production failure cases is hard to pass precisely because it captures the edge cases the model keeps failing on. The two sustainable sources of new regression cases are: production incidents (every user-reported failure becomes a case within 24 hours) and pre-deploy adversarial testing (before each release, 20 new cases are written specifically targeting the changes in that release). This ensures the suite stays calibrated to real-world failure modes rather than becoming a formality.',
+  prompt:'How do I build a production incident pipeline that automatically converts user-reported failures into regression cases with the correct expected output within 24 hours?'
+},
+
+costquality:{
+  title:'Cost vs quality -- finding the efficient frontier',
+  tagline:'Every eval decision has a cost-quality tradeoff. Larger models score higher but cost more per evaluation. More eval cases give more statistical power but cost more to run. LLM-as-judge is more accurate than exact match but more expensive. The senior architect\'s job is to find the efficient frontier: the combination of choices that gives the best quality signal per dollar. Running expensive evals on every PR is wasteful. Running cheap evals only misses real regressions. The right architecture tiers eval cost to change risk.',
+  tags:['amber','teal','purple'],tn:['cost','quality','architecture'],
+  viz:function(){
+    var H=SH+10;
+    var budget=parseFloat(document.getElementById('cq-b')?document.getElementById('cq-b').value:10.0);
+    var configs=[
+      {name:'exact match only',costPer:0.0001,quality:0.55,col:'#888780'},
+      {name:'Haiku judge',costPer:0.001,quality:0.71,col:'#1D9E75'},
+      {name:'Sonnet judge',costPer:0.012,quality:0.82,col:'#7F77DD'},
+      {name:'Opus judge',costPer:0.075,quality:0.89,col:'#EF9F27'},
+      {name:'human annotation',costPer:2.50,quality:0.97,col:'#D85A30'},
+    ];
+    var costVals=ls(0.0001,3.0,100);
+    var frontier=configs.map(function(c){return {x:c.costPer,y:c.quality,name:c.name,col:c.col};});
+    var maxAffordable=configs.filter(function(c){return c.costPer*100<=budget;});
+    var bestAffordable=maxAffordable.length>0?maxAffordable[maxAffordable.length-1]:configs[0];
+    var H2=H;
+    return '<div class="sr"><span style="width:88px">budget per 100 evals</span><input type="range" id="cq-b" min="0.01" max="50" step="0.5" value="'+budget+'" oninput="refresh(\'costquality\')"><span class="sv">$'+budget.toFixed(2)+'</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H2+'" style="overflow:visible">'+
+    axisX(0,3,[0,0.5,1.0,1.5,2.0,2.5,3.0],H2,function(v){return '$'+v.toFixed(1);})+''+
+    '<line x1="'+lx(budget/100,0,3).toFixed(1)+'" y1="'+SP+'" x2="'+lx(budget/100,0,3).toFixed(1)+'" y2="'+(H2-SP)+'" stroke="#EF9F27" stroke-width="1.5" stroke-dasharray="3 2"/>'+
+    '<text x="'+(lx(budget/100,0,3)+4).toFixed(1)+'" y="'+(SP+12)+'" font-size="9" fill="#EF9F27">budget limit</text>'+
+    frontier.map(function(p){
+      var cx=lx(p.x,0,3).toFixed(1);
+      var cy=ly(p.y,0.4,1.0,H2).toFixed(1);
+      var affordable=p.x<=budget/100;
+      return '<circle cx="'+cx+'" cy="'+cy+'" r="7" fill="'+p.col+'" opacity="'+(affordable?0.85:0.35)+'"/>'+
+      '<text x="'+(parseFloat(cx)+10)+'" y="'+(parseFloat(cy)+4)+'" font-size="9" fill="'+(affordable?p.col:'var(--color-text-tertiary)')+'">'+p.name+'</text>';
+    }).join('')+
+    '<text x="'+SP+'" y="'+(H2-4)+'" font-size="10" fill="var(--color-text-tertiary)">x-axis: cost per eval | y-axis: quality (human agreement) | faded = over budget</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('best affordable',bestAffordable.name,'within $'+budget.toFixed(2)+' per 100 evals','var(--color-text-success)')+''+
+    card('quality ceiling',(bestAffordable.quality*100).toFixed(0)+'%','human agreement at this cost tier','')+''+
+    card('tiering strategy','risk-based','cheap evals on all PRs, expensive on releases','')+''+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass\n\n<span class="kw">@dataclass</span>\n<span class="kw">class</span> EvalTier:\n    name: str\n    trigger: str              <span class="cm"># when to run this tier</span>\n    eval_fn: object           <span class="cm"># evaluation function</span>\n    cost_per_run_usd: float\n    min_pass_rate: float\n\n<span class="cm"># Tiered eval architecture -- cost scales with change risk</span>\nEVAL_TIERS = [\n    EvalTier(\n        name=<span class="st">"smoke"</span>,\n        trigger=<span class="st">"every commit"</span>,\n        eval_fn=exact_match_eval,    <span class="cm"># $0.001/run, 50 cases</span>\n        cost_per_run_usd=<span class="st">0.001</span>,\n        min_pass_rate=<span class="st">1.0</span>,          <span class="cm"># zero tolerance at this level</span>\n    ),\n    EvalTier(\n        name=<span class="st">"standard"</span>,\n        trigger=<span class="st">"pre-deploy"</span>,\n        eval_fn=haiku_judge_eval,    <span class="cm"># $0.50/run, 500 cases</span>\n        cost_per_run_usd=<span class="st">0.50</span>,\n        min_pass_rate=<span class="st">0.90</span>,\n    ),\n    EvalTier(\n        name=<span class="st">"deep"</span>,\n        trigger=<span class="st">"release"</span>,\n        eval_fn=opus_judge_eval,     <span class="cm"># $25/run, 1000 cases</span>\n        cost_per_run_usd=<span class="st">25.0</span>,\n        min_pass_rate=<span class="st">0.85</span>,\n    ),\n]',
+  insight:'The tiered eval architecture is the most practically important eval design pattern. Running expensive Opus-quality evals on every PR is financially unsustainable at any non-trivial team size. Running only cheap exact-match evals misses the quality regressions that matter. The solution is risk-based tiering: a $0.001 smoke test runs on every commit and catches catastrophic regressions in seconds, a $0.50 Haiku-judge eval runs before every deployment and catches quality regressions in minutes, and a $25 Opus-judge eval runs on releases and catches subtle degradations. The cost ratio is roughly 1:500:25000 -- aligned with the stakes at each decision point. Design the triggers so that the most expensive tier runs only when you are making the most consequential decisions.',
+  prompt:'How do I design a tiered eval architecture that runs the right level of eval at each stage of my deployment pipeline without exceeding my monthly eval budget?'
+},
+
+production:{
+  title:'Production monitoring -- evals that run continuously in prod',
+  tagline:'Offline evals tell you whether a model works on your eval set. Production monitoring tells you whether it is working on real inputs from real users, right now. The gap between offline and production performance is where most real-world failures live. Production eval infrastructure samples live traffic, runs scoring on sampled requests, tracks metric trends over time, and fires alerts when metrics degrade. The cost is a small percentage of production traffic; the value is catching drift, regressions, and edge cases that your eval set never anticipated.',
+  tags:['teal','coral','blue'],tn:['monitoring','production','observability'],
+  viz:function(){
+    var H=SH+20;
+    var days=parseInt(document.getElementById('prod-d')?document.getElementById('prod-d').value:30);
+    var sampleRate=parseFloat(document.getElementById('prod-s')?document.getElementById('prod-s').value:0.05);
+    var seed=77;
+    var rv=rng(seed,days*2);
+    var baseScore=0.86;
+    var scores=Array.from({length:days},function(_,i){
+      var drift=i>20?-0.08*(i-20)/10:0;
+      return Math.max(0.5,Math.min(0.99,baseScore+drift+(rv[i]-0.5)*0.04));
+    });
+    var alertThreshold=0.82;
+    var xs=Array.from({length:days},function(_,i){return i+1;});
+    var pathScores=makePath(xs,scores,1,days,0.5,1.0,H);
+    var alertDays=xs.filter(function(x){return scores[x-1]<alertThreshold;});
+    var dailyCost=Math.round(1000*sampleRate*0.012);
+    return '<div class="sr"><span style="width:80px">days monitored</span><input type="range" id="prod-d" min="14" max="60" step="1" value="'+days+'" oninput="refresh(\'production\')"><span class="sv">'+days+' days</span></div>'+
+    '<div class="sr"><span style="width:80px">sample rate</span><input type="range" id="prod-s" min="0.01" max="0.20" step="0.01" value="'+sampleRate+'" oninput="refresh(\'production\')"><span class="sv">'+(sampleRate*100).toFixed(0)+'% of traffic</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axisX(1,days,[1,Math.floor(days/3),Math.floor(2*days/3),days],H,function(v){return 'd'+v;})+
+    '<line x1="'+SP+'" y1="'+ly(alertThreshold,0.5,1.0,H).toFixed(1)+'" x2="'+(SW-SP)+'" y2="'+ly(alertThreshold,0.5,1.0,H).toFixed(1)+'" stroke="#E24B4A" stroke-width="0.5" stroke-dasharray="4 3"/>'+
+    '<text x="'+(SW-SP-2)+'" y="'+(ly(alertThreshold,0.5,1.0,H)-4).toFixed(1)+'" text-anchor="end" font-size="9" fill="#E24B4A">alert threshold '+(alertThreshold*100).toFixed(0)+'%</text>'+
+    '<path d="'+pathScores+'" fill="none" stroke="#7F77DD" stroke-width="2"/>'+
+    alertDays.map(function(d){return '<circle cx="'+lx(d,1,days).toFixed(1)+'" cy="'+ly(scores[d-1],0.5,1.0,H).toFixed(1)+'" r="3" fill="#E24B4A"/>';}).join('')+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="#7F77DD">production score (rolling 7-day)</text>'+
+    '<text x="'+(SW-SP)+'" y="32" text-anchor="end" font-size="11" fill="#E24B4A">'+alertDays.length+' alert day(s) | degradation detected on day 21</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    card('daily eval cost','~$'+dailyCost,'at '+(sampleRate*100).toFixed(0)+'% sample rate, 1K req/day','')+''+
+    card('alert days',alertDays.length,alertDays.length+' days below '+(alertThreshold*100).toFixed(0)+'% threshold',alertDays.length>0?'var(--color-text-danger)':'var(--color-text-success)')+''+
+    card('degradation detected','day 21','drift caught '+(days-21)+' days before end of window',alertDays.length>0?'var(--color-text-warning)':'var(--color-text-success)')+''+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> random, mlflow\n<span class="kw">from</span> datetime <span class="kw">import</span> datetime\n\n<span class="kw">def</span> production_eval_middleware(\n    request: dict,\n    response: str,\n    judge_fn,\n    sample_rate: float = <span class="st">0.05</span>,\n    alert_threshold: float = <span class="st">0.82</span>,\n):\n    <span class="st">"Wrap your serving function -- samples and scores a fraction of traffic"</span>\n    <span class="kw">if</span> random.random() > sample_rate:\n        <span class="kw">return</span>  <span class="cm"># skip -- not sampled</span>\n\n    score = judge_fn(\n        question=request[<span class="st">"input"</span>],\n        response=response,\n        criteria=<span class="st">"helpfulness and accuracy"</span>,\n    )\n\n    <span class="cm"># Log to MLflow for trend tracking</span>\n    <span class="kw">with</span> mlflow.start_run(run_name=<span class="st">"prod-eval"</span>):\n        mlflow.log_metrics({\n            <span class="st">"quality_score"</span>: score,\n            <span class="st">"timestamp"</span>: datetime.utcnow().timestamp(),\n        })\n\n    <span class="cm"># Alert if rolling average drops below threshold</span>\n    rolling_avg = get_rolling_average(<span class="st">"quality_score"</span>, window_days=<span class="st">7</span>)\n    <span class="kw">if</span> rolling_avg <span class="kw">and</span> rolling_avg < alert_threshold:\n        send_alert(<span class="st">"Production quality degradation"</span>, rolling_avg)',
+  insight:'The sample rate decision for production evals is a cost-sensitivity tradeoff that most teams set too low. At 1% sampling with 10K daily requests, you are scoring 100 requests per day -- a 7-day rolling window gives you 700 scored samples, which produces a 95% confidence interval of plus or minus 3.7 points. That is wide enough to miss a genuine 2-point quality regression. At 5% sampling, you have 3500 samples and a 1.7-point confidence interval -- tight enough to detect meaningful regressions. The rule of thumb: you need at least 400 scored samples per rolling window period to detect a 3-point regression with 80% power. Calculate your minimum sample rate from that requirement, not from a round number like 1% or 5%.',
+  prompt:'How do I calculate the minimum production sampling rate to reliably detect a 3-point quality regression within 7 days, and how do I set up statistically valid alerting thresholds?'
+}
+
+};
+
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  if(!silent){
+    document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active');});
+    if(btn) btn.classList.add('active');
+  }
+  var c=C[key];
+  var tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  var tagsHtml=c.tags.map(function(t,i){return '<span class="tag '+tm[t]+'">'+c.tn[i]+'</span>';}).join('');
+  document.getElementById('content').innerHTML=
+    '<div class="ctitle">'+c.title+'</div>'+
+    '<div style="margin:6px 0 14px">'+tagsHtml+'</div>'+
+    '<div class="ctag">'+c.tagline+'</div>'+
+    c.viz()+
+    '<div class="twocol">'+
+      '<div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>'+c.code+'</pre></div>'+
+      '<div>'+
+        '<div class="clabel" style="margin-bottom:8px">Architect insight</div>'+
+        '<div class="insight">'+c.insight+'</div>'+
+        '<button class="ask-btn" onclick="sendPrompt(\''+c.prompt.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')">Ask Claude: '+c.prompt.slice(0,42)+'... &#8599;</button>'+
+      '</div>'+
+    '</div>';
+}
+show('hierarchy',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

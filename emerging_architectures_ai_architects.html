@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emerging Architectures | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Emerging Architectures</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive emerging architectures for AI architects — seven topics covering SSMs, MoE, test-time compute, hybrid architectures, long context, memory systems, and architecture selection</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('ssm',this)">State space models</button>
+  <button class="nb" onclick="show('moe',this)">Mixture of experts</button>
+  <button class="nb" onclick="show('ttc',this)">Test-time compute</button>
+  <button class="nb" onclick="show('hybrid',this)">Hybrid architectures</button>
+  <button class="nb" onclick="show('longctx',this)">Long context</button>
+  <button class="nb" onclick="show('memory',this)">Memory systems</button>
+  <button class="nb" onclick="show('selection',this)">Architecture selection</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+const SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function lyS(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axX(x0,x1,tks,h){h=h||SH;const b=h-SP;return`<line x1="${SP}" y1="${b}" x2="${SW-SP}" y2="${b}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`+tks.map(t=>`<text x="${lx(t,x0,x1).toFixed(1)}" y="${b+13}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">${t}</text><line x1="${lx(t,x0,x1).toFixed(1)}" y1="${b}" x2="${lx(t,x0,x1).toFixed(1)}" y2="${b+4}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`).join('');}
+function ls(a,b,n){return Array.from({length:n||200},(_,i)=>a+(b-a)*i/((n||200)-1));}
+function pthS(xs,ys,x0,x1,yMin,yMax,h){h=h||SH;return'M'+xs.map((x,i)=>lx(x,x0,x1).toFixed(1)+' '+lyS(ys[i],yMin,yMax,h).toFixed(1)).join('L');}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function fmt(n){if(n>=1e12)return(n/1e12).toFixed(1)+'T';if(n>=1e9)return(n/1e9).toFixed(1)+'B';if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1e3)return(n/1e3).toFixed(1)+'K';return n.toFixed(0);}
+
+const C={
+
+ssm:{
+  title:"State space models — O(T) sequence modelling without attention",
+  tagline:"SSMs (Mamba, RWKV, RetNet) replace quadratic attention with a recurrent state that compresses all past context into a fixed-size vector. Linear time and memory during inference, parallelisable during training via scan. The trade: perfect recall vs selective compression.",
+  tags:['purple','purple','teal'],tn:['architecture','scaling','inference'],
+  viz(){
+    const T=parseInt(document.getElementById('ssm-t')?.value??1024);
+    const stateD=parseInt(document.getElementById('ssm-d')?.value??16);
+    const forget=parseFloat(document.getElementById('ssm-f')?.value??0.95);
+    const attnMem=T*T*2/1e6;
+    const ssmMem=T*stateD*2/1e6;
+    const xs=ls(128,32768,200);
+    const H=SH;
+    const pathAttn=pthS(xs,xs.map(t=>t*t*2/1e6),128,32768,0,Math.min(attnMem*1.2,200));
+    const pathSSM=pthS(xs,xs.map(t=>t*stateD*2/1e6),128,32768,0,Math.min(attnMem*1.2,200));
+    const recallDecay=Array.from({length:20},(_,i)=>Math.pow(forget,i));
+    const barW=Math.min((SW-2*SP)/20-3,22);
+    return`
+<div class="sr"><span style="width:60px">seq len T</span><input type="range" id="ssm-t" min="128" max="32768" step="128" value="${T}" oninput="refresh('ssm')"><span class="sv">${T.toLocaleString()}</span></div>
+<div class="sr"><span style="width:60px">state dim</span><input type="range" id="ssm-d" min="4" max="64" step="4" value="${stateD}" oninput="refresh('ssm')"><span class="sv">d=${stateD}</span></div>
+<div class="sr"><span style="width:60px">forget gate</span><input type="range" id="ssm-f" min="0.7" max="0.999" step="0.001" value="${forget}" oninput="refresh('ssm')"><span class="sv">${forget.toFixed(3)}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(128,32768,[2048,8192,16384,32768],H)}
+  <path d="${pathAttn}" fill="none" stroke="#E24B4A" stroke-width="2"/>
+  <path d="${pathSSM}" fill="none" stroke="#7F77DD" stroke-width="2"/>
+  <line x1="${lx(T,128,32768).toFixed(1)}" y1="${SP}" x2="${lx(T,128,32768).toFixed(1)}" y2="${H-SP}" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#E24B4A">attention O(T²): ${attnMem.toFixed(1)} MB at T=${T.toLocaleString()}</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="#7F77DD">SSM O(T·d): ${ssmMem.toFixed(2)} MB at T=${T.toLocaleString()}</text>
+</svg>
+<div class="grid2" style="margin-top:8px">
+  <div class="mcard"><div class="mcard-label">memory reduction at T=${T.toLocaleString()}</div><div class="mcard-val" style="color:var(--color-text-success)">${(attnMem/ssmMem).toFixed(0)}×</div><div class="mcard-sub">SSM state = ${stateD}d vs attention T×T matrix</div></div>
+  <div class="mcard"><div class="mcard-label">recall of token 0 after T steps</div><div class="mcard-val" style="color:${Math.pow(forget,T)<0.01?'var(--color-text-danger)':'var(--color-text-primary)'}">${(Math.pow(forget,T)*100).toFixed(2)}%</div><div class="mcard-sub">exponential decay with forget gate ${forget.toFixed(3)}</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> torch
+<span class="kw">import</span> torch.nn <span class="kw">as</span> nn
+
+<span class="cm"># Mamba: selective state space model — gate controls what to remember</span>
+<span class="cm"># Core recurrence: h_t = A(x_t)·h_{t-1} + B(x_t)·x_t</span>
+<span class="cm"># Output:          y_t = C(x_t)·h_t</span>
+<span class="cm"># Key: A, B, C are INPUT-DEPENDENT (selective) — not fixed like classic SSMs</span>
+
+<span class="kw">from</span> mamba_ssm <span class="kw">import</span> Mamba
+
+mamba_block = Mamba(
+    d_model=768,
+    d_state=16,       <span class="cm"># SSM state dimension — the compression bottleneck</span>
+    d_conv=4,         <span class="cm"># local conv kernel size</span>
+    expand=2,         <span class="cm"># expansion factor in inner dim</span>
+)
+
+<span class="cm"># Training: O(T log T) via parallel scan (associative scan algorithm)</span>
+<span class="cm"># Inference: O(1) per step — pure recurrence, constant memory</span>
+x = torch.randn(2, 1024, 768)   <span class="cm"># (batch, seq_len, d_model)</span>
+y = mamba_block(x)               <span class="cm"># (2, 1024, 768) — same shape, parallel during training</span>
+
+<span class="cm"># RWKV: recurrent transformer with linear attention via time-mixing</span>
+<span class="cm"># w_t = exp(-exp(w)) acts as a learnable exponential decay</span>
+<span class="cm"># Deployable as pure RNN at inference: state fits in ~KB regardless of T</span>
+
+<span class="cm"># Benchmark comparison on long-document retrieval:</span>
+<span class="cm"># Transformer: ~90% recall at T=8k, ~85% at T=32k (lost-in-middle)</span>
+<span class="cm"># Mamba:       ~75% recall at T=8k, drops to ~50% at T=32k</span>
+<span class="cm"># Hybrid:      ~88% recall at both — best of both worlds</span>`,
+  insight:"Mamba's selectivity is its key breakthrough over prior SSMs. Classical SSMs (S4, HIPPO) use fixed A and B matrices — the compression of history is determined entirely by the architecture, not the content. Mamba makes A and B input-dependent: the model learns to selectively gate what to remember and what to forget based on the current token. This closes most of the retrieval quality gap with attention on shorter sequences. The remaining gap at very long sequences (SSMs forget exponentially, attention forgets only due to softmax saturation) is the fundamental tradeoff — it is not a bug to be fixed but a genuine architectural choice between perfect recall and constant memory.",
+  prompt:"When does Mamba's forgetting behaviour become a critical failure mode versus an acceptable tradeoff, and what tasks genuinely need full attention recall?"
+},
+
+moe:{
+  title:"Mixture of experts — decoupling capacity from compute",
+  tagline:"MoE replaces each dense FFN layer with N expert FFNs and a router that activates only K of them per token. You get the capacity of an N×-larger model but only pay the compute of a K/N fraction. The result: Mixtral 8×7B has 47B total params but costs ~13B in FLOPs per token.",
+  tags:['purple','purple','amber'],tn:['architecture','efficiency','scaling'],
+  viz(){
+    const nExperts=parseInt(document.getElementById('moe-n')?.value??8);
+    const topK=parseInt(document.getElementById('moe-k')?.value??2);
+    const dModel=parseInt(document.getElementById('moe-d')?.value??4096);
+    const dFF=dModel*4;
+    const denseParams=dModel*dFF*2;
+    const moeParams=nExperts*dModel*dFF*2;
+    const moeActiveParams=topK*dModel*dFF*2;
+    const capacityFactor=moeParams/denseParams;
+    const computeFactor=moeActiveParams/denseParams;
+    const H=200;
+    const expertW=Math.min(Math.floor((SW-2*SP-30)/nExperts)-4,55);
+    let seed=42;const rng=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/0xffffffff;};
+    const routerWeights=Array.from({length:nExperts},()=>rng());
+    const total=routerWeights.reduce((a,b)=>a+b,0);
+    const normed=routerWeights.map(w=>w/total);
+    const sorted=[...normed.keys()].sort((a,b)=>normed[b]-normed[a]);
+    const topKSet=new Set(sorted.slice(0,topK));
+    return`
+<div class="sr"><span style="width:60px">N experts</span><input type="range" id="moe-n" min="2" max="16" step="2" value="${nExperts}" oninput="refresh('moe')"><span class="sv">${nExperts}</span></div>
+<div class="sr"><span style="width:60px">top-K active</span><input type="range" id="moe-k" min="1" max="4" step="1" value="${Math.min(topK,nExperts)}" oninput="refresh('moe')"><span class="sv">K=${Math.min(topK,nExperts)}</span></div>
+<div class="sr"><span style="width:60px">d_model</span><input type="range" id="moe-d" min="512" max="8192" step="512" value="${dModel}" oninput="refresh('moe')"><span class="sv">${dModel}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  <defs><marker id="arr-moe" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  <rect x="${SW/2-35}" y="8" width="70" height="24" rx="5" fill="#7F77DD" opacity="0.3" stroke="#7F77DD" stroke-width="0.8"/>
+  <text x="${SW/2}" y="23" text-anchor="middle" font-size="11" fill="#534AB7">router</text>
+  ${Array.from({length:nExperts},(_,i)=>{
+    const x=SP+15+i*(expertW+4);
+    const isActive=topKSet.has(i);
+    const col=isActive?'#7F77DD':'#B4B2A9';
+    const bH=Math.max(normed[i]*(H-100)*3,4);
+    return`<rect x="${x}" y="${60}" width="${expertW}" height="40" rx="4" fill="${col}" opacity="${isActive?0.7:0.25}" stroke="${col}" stroke-width="${isActive?1:0.5}"/>
+    <text x="${x+expertW/2}" y="84" text-anchor="middle" font-size="${expertW>40?10:9}" fill="${isActive?'#26215C':'var(--color-text-tertiary)'}">E${i+1}${isActive?'✓':''}</text>
+    <line x1="${SW/2}" y1="32" x2="${x+expertW/2}" y2="58" stroke="${col}" stroke-width="${isActive?1.5:0.5}" marker-end="url(#arr-moe)" opacity="${isActive?0.9:0.3}"/>
+    <rect x="${x+2}" y="${155-bH}" width="${expertW-4}" height="${bH}" rx="2" fill="${col}" opacity="${isActive?0.6:0.2}"/>
+    <text x="${x+expertW/2}" y="168" text-anchor="middle" font-size="9" fill="${col}">${(normed[i]*100).toFixed(0)}%</text>`;
+  }).join('')}
+  <text x="${SP}" y="${H-4}" font-size="10" fill="var(--color-text-tertiary)">bar = router probability  |  active experts highlighted  |  token dispatched to top-${Math.min(topK,nExperts)}</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">total params</div><div class="mcard-val">${fmt(moeParams)}</div><div class="mcard-sub">${capacityFactor.toFixed(1)}× dense model capacity</div></div>
+  <div class="mcard"><div class="mcard-label">active per token</div><div class="mcard-val">${fmt(moeActiveParams)}</div><div class="mcard-sub">${(computeFactor*100).toFixed(0)}% of total — ${(1/computeFactor).toFixed(1)}× cheaper compute</div></div>
+  <div class="mcard"><div class="mcard-label">memory cost</div><div class="mcard-val">${fmt(moeParams)} params</div><div class="mcard-sub">all experts must fit in GPU memory</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> transformers <span class="kw">import</span> AutoModelForCausalLM
+<span class="kw">import</span> torch
+
+<span class="cm"># Load Mixtral 8×7B — 8 experts, top-2 active per token</span>
+<span class="cm"># Total params: 46.7B  |  Active per token: ~13B  |  FLOPs ≈ 13B dense</span>
+model = AutoModelForCausalLM.from_pretrained(
+    <span class="st">"mistralai/Mixtral-8x7B-Instruct-v0.1"</span>,
+    torch_dtype=torch.bfloat16,
+    device_map=<span class="st">"auto"</span>)
+
+<span class="cm"># MoE router: softmax over linear projection → top-K selection</span>
+<span class="kw">class</span> MoELayer(nn.Module):
+    <span class="kw">def</span> __init__(self, d_model, n_experts, top_k, d_ff):
+        super().__init__()
+        self.router = nn.Linear(d_model, n_experts, bias=<span class="st">False</span>)
+        self.experts = nn.ModuleList([FFN(d_model, d_ff) <span class="kw">for</span> _ <span class="kw">in</span> range(n_experts)])
+        self.top_k = top_k
+
+    <span class="kw">def</span> forward(self, x):           <span class="cm"># x: (B, T, d_model)</span>
+        logits = self.router(x)     <span class="cm"># (B, T, n_experts)</span>
+        weights, indices = logits.topk(self.top_k, dim=-1)
+        weights = weights.softmax(-1)
+        <span class="cm"># Dispatch tokens to their assigned experts (scatter/gather)</span>
+        out = torch.zeros_like(x)
+        <span class="kw">for</span> k <span class="kw">in</span> range(self.top_k):
+            expert_out = torch.stack([self.experts[i](x) <span class="kw">for</span> i <span class="kw">in</span> indices[...,k].unique()])
+            out += weights[...,k:k+1] * expert_out_gathered
+        <span class="kw">return</span> out
+
+<span class="cm"># Load balancing loss: prevent all tokens routing to one expert</span>
+<span class="cm"># aux_loss = n_experts × sum(fraction_i × router_prob_i)</span>`,
+  insight:"Expert collapse is the primary failure mode in MoE training and it is almost guaranteed without a load balancing auxiliary loss. The router is a learned function and will naturally converge to routing all tokens to the one or two experts that first show the strongest gradient signal — starving all others and reducing the MoE to an expensive dense model. The auxiliary loss penalises imbalance by adding `α × n_experts × Σ(f_i × P_i)` to the training objective, where f_i is the fraction of tokens routed to expert i and P_i is the mean router probability for that expert. Setting α too high makes training unstable; too low allows collapse. The standard value is α=0.01, but monitor expert utilisation histograms — if any expert handles >20% of tokens, increase α.",
+  prompt:"How do I monitor and fix expert collapse in MoE training, and what does a healthy expert utilisation distribution look like?"
+},
+
+ttc:{
+  title:"Test-time compute — thinking harder instead of training bigger",
+  tagline:"Test-time compute (TTC) lets a model spend more inference-time FLOPs on hard problems instead of baking all capability into weights. Chain-of-thought, self-consistency, process reward models, and tree search are all forms of TTC. It fundamentally changes the cost-quality tradeoff.",
+  tags:['purple','teal','amber'],tn:['inference','reasoning','architecture'],
+  viz(){
+    const budget=parseInt(document.getElementById('ttc-b')?.value??8);
+    const method=document.getElementById('ttc-m')?.value??'cot';
+    const H=SH+20;
+    const methods={
+      cot:{
+        name:'Chain-of-thought',desc:'Generate reasoning steps before answer',
+        quality:(b)=>0.5+0.35*(1-Math.exp(-b/3)),
+        cost:(b)=>b,col:'#7F77DD'
+      },
+      sc:{
+        name:'Self-consistency',desc:'Sample N answers, majority vote',
+        quality:(b)=>0.6+0.3*(1-Math.exp(-b/5)),
+        cost:(b)=>b,col:'#1D9E75'
+      },
+      beam:{
+        name:'Beam search + verifier',desc:'Generate N solutions, rerank with PRM',
+        quality:(b)=>0.55+0.38*(1-Math.exp(-b/4)),
+        cost:(b)=>b*1.5,col:'#D85A30'
+      },
+      mcts:{
+        name:'MCTS (o1/DeepSeek-R1 style)',desc:'Tree search over reasoning traces',
+        quality:(b)=>0.45+0.5*(1-Math.exp(-b/6)),
+        cost:(b)=>b*3,col:'#BA7517'
+      },
+    };
+    const xs=ls(1,32,100);
+    const yMin=0.4,yMax=1.02;
+    const sel=methods[method]||methods.cot;
+    const paths=Object.entries(methods).map(([k,m])=>({
+      path:pthS(xs,xs.map(m.quality),1,32,yMin,yMax,H),
+      col:m.col,name:m.name,k
+    }));
+    const curQ=sel.quality(budget).toFixed(3);
+    const curCost=sel.cost(budget).toFixed(1);
+    return`
+<div class="sr"><span style="width:70px">compute budget</span><input type="range" id="ttc-b" min="1" max="32" step="1" value="${budget}" oninput="refresh('ttc')"><span class="sv">${budget}×</span></div>
+<div class="sr"><span style="width:50px">method</span>
+<select id="ttc-m" onchange="refresh('ttc')" style="flex:1;font-size:13px;padding:4px 8px;border:0.5px solid var(--color-border-secondary);border-radius:6px;background:var(--color-background-primary);color:var(--color-text-primary)">
+  ${Object.entries(methods).map(([k,m])=>`<option value="${k}" ${method===k?'selected':''}>${m.name}</option>`).join('')}
+</select></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(1,32,[1,4,8,16,24,32],H)}
+  ${paths.map(p=>`<path d="${p.path}" fill="none" stroke="${p.col}" stroke-width="${p.k===method?2.5:1}" opacity="${p.k===method?1:0.35}"/>`).join('')}
+  <line x1="${lx(budget,1,32).toFixed(1)}" y1="${SP}" x2="${lx(budget,1,32).toFixed(1)}" y2="${H-SP}" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="3 2"/>
+  <circle cx="${lx(budget,1,32).toFixed(1)}" cy="${lyS(sel.quality(budget),yMin,yMax,H).toFixed(1)}" r="5" fill="${sel.col}"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="${sel.col}">${sel.name}: quality=${curQ}, cost=${curCost}× base</text>
+  ${paths.map((p,i)=>`<text x="${SW-SP}" y="${32+i*14}" text-anchor="end" font-size="10" fill="${p.col}" opacity="${p.k===method?1:0.5}">${p.name}</text>`).join('')}
+  <text x="${SP}" y="${H-6}" font-size="10" fill="var(--color-text-tertiary)">x-axis = inference compute multiplier  |  quality = accuracy on hard reasoning benchmarks</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> anthropic, re
+<span class="kw">from</span> collections <span class="kw">import</span> Counter
+
+client = anthropic.Anthropic()
+
+<span class="cm"># Self-consistency: sample N, take majority vote</span>
+<span class="kw">def</span> self_consistency(problem, n=8, temperature=0.8):
+    answers = []
+    <span class="kw">for</span> _ <span class="kw">in</span> range(n):
+        resp = client.messages.create(
+            model=<span class="st">"claude-sonnet-4-6"</span>, max_tokens=1024,
+            messages=[{<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:
+                f<span class="st">f"Solve step by step, then give final answer.\n{problem}"</span>}],
+            temperature=temperature)
+        answers.append(extract_answer(resp.content[0].text))
+    <span class="kw">return</span> Counter(answers).most_common(1)[0][0]
+
+<span class="cm"># Best-of-N with process reward model (PRM)</span>
+<span class="cm"># Generate N reasoning chains, score each step, return highest-scoring chain</span>
+<span class="kw">def</span> best_of_n_with_prm(problem, n=16, prm_model=<span class="st">"prm_model_path"</span>):
+    solutions = [generate_cot(problem) <span class="kw">for</span> _ <span class="kw">in</span> range(n)]
+    scores = [prm_score(sol) <span class="kw">for</span> sol <span class="kw">in</span> solutions]
+    <span class="kw">return</span> solutions[scores.index(max(scores))]
+
+<span class="cm"># Extended thinking (Claude claude-sonnet-4-6 / o1-style)</span>
+<span class="cm"># The model controls its own reasoning budget dynamically</span>
+resp = client.messages.create(
+    model=<span class="st">"claude-sonnet-4-6"</span>, max_tokens=16000,
+    thinking={<span class="st">"type"</span>: <span class="st">"enabled"</span>, <span class="st">"budget_tokens"</span>: 10000},
+    messages=[{<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:<span class="st">"Solve this hard math problem..."</span>}])`,
+  insight:"Test-time compute fundamentally changes what 'model size' means as a planning variable. Before TTC, bigger model = better quality, fixed cost. With TTC, a smaller model with more inference-time compute can match or exceed a larger model on hard reasoning tasks. The practical consequence: for latency-sensitive applications (chat, autocomplete), use a medium model with greedy/low-temp sampling. For quality-critical applications (code generation, complex analysis), use a smaller model with self-consistency or extended thinking — you get better quality at lower training cost, paying only at inference time for hard questions. This is the architecture behind o1, o3, and Claude's extended thinking mode.",
+  prompt:"How do I decide between scaling model size versus scaling test-time compute for a specific application's quality and latency requirements?"
+},
+
+hybrid:{
+  title:"Hybrid architectures — combining attention and SSM layers",
+  tagline:"Neither pure attention nor pure SSM is optimal. Hybrid architectures interleave attention and SSM (or linear attention) layers, capturing the best of both: SSM layers handle long-range context compression cheaply, while sparse attention layers provide exact recall when needed. Jamba and Zamba are production examples.",
+  tags:['purple','teal','purple'],tn:['architecture','design','practical'],
+  viz(){
+    const nLayers=parseInt(document.getElementById('hyb-l')?.value??16);
+    const attnFrac=parseFloat(document.getElementById('hyb-a')?.value??0.25);
+    const nAttn=Math.round(nLayers*attnFrac);
+    const nSSM=nLayers-nAttn;
+    const attnMem=1024*1024*2/1e6*nAttn;
+    const ssmMem=1024*16*2/1e6*nSSM;
+    const totalMem=attnMem+ssmMem;
+    const pureattnMem=1024*1024*2/1e6*nLayers;
+    const H=180;
+    const layerW=Math.max(Math.floor((SW-2*SP)/nLayers)-2,4);
+    let attnCount=0;
+    const layerTypes=Array.from({length:nLayers},(_,i)=>{
+      const spacing=Math.round(1/attnFrac);
+      return (i%spacing===0&&attnCount<nAttn)?(attnCount++,'attn'):'ssm';
+    });
+    return`
+<div class="sr"><span style="width:50px">layers</span><input type="range" id="hyb-l" min="4" max="48" step="4" value="${nLayers}" oninput="refresh('hybrid')"><span class="sv">${nLayers}</span></div>
+<div class="sr"><span style="width:80px">attention fraction</span><input type="range" id="hyb-a" min="0.1" max="0.5" step="0.05" value="${attnFrac}" oninput="refresh('hybrid')"><span class="sv">${(attnFrac*100).toFixed(0)}%</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  <text x="${SP}" y="20" font-size="11" fill="var(--color-text-secondary)">${nLayers} layers: ${nAttn} attention + ${nSSM} SSM  (${(attnFrac*100).toFixed(0)}% attention)</text>
+  ${layerTypes.map((t,i)=>{
+    const x=SP+i*(layerW+2);const col=t==='attn'?'#7F77DD':'#1D9E75';
+    return`<rect x="${x}" y="28" width="${layerW}" height="36" rx="2" fill="${col}" opacity="0.7"/>
+    ${layerW>8?`<text x="${x+layerW/2}" y="50" text-anchor="middle" font-size="8" fill="white">${t==='attn'?'A':'S'}</text>`:''}`;
+  }).join('')}
+  <rect x="${SP}" y="72" width="${(nAttn/nLayers)*(SW-2*SP)}" height="16" rx="3" fill="#7F77DD" opacity="0.35"/>
+  <rect x="${SP+(nAttn/nLayers)*(SW-2*SP)}" y="72" width="${(nSSM/nLayers)*(SW-2*SP)}" height="16" rx="3" fill="#1D9E75" opacity="0.35"/>
+  <text x="${SP+5}" y="84" font-size="10" fill="#7F77DD">attn: ${(attnMem).toFixed(1)} MB</text>
+  <text x="${SP+(nAttn/nLayers)*(SW-2*SP)+5}" y="84" font-size="10" fill="#1D9E75">SSM: ${ssmMem.toFixed(1)} MB</text>
+  <text x="${SP}" y="112" font-size="11" fill="var(--color-text-secondary)">total KV+state memory: ${totalMem.toFixed(1)} MB  vs  pure attn: ${pureattnMem.toFixed(1)} MB</text>
+  <text x="${SP}" y="128" font-size="12" font-weight="500" fill="var(--color-text-primary)">memory saving: ${((1-totalMem/pureattnMem)*100).toFixed(0)}%  at T=1024 — grows with context length</text>
+  <text x="${SP}" y="${H-12}" font-size="11" fill="var(--color-text-secondary)">purple = full attention layer  |  green = SSM/linear layer</text>
+  <text x="${SP}" y="${H-2}" font-size="10" fill="var(--color-text-tertiary)">real-world: Jamba uses 1 attention every 8 layers  |  Zamba uses shared attention</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> torch.nn <span class="kw">as</span> nn
+
+<span class="cm"># Hybrid block: alternates SSM and attention layers</span>
+<span class="cm"># Pattern: [SSM, SSM, SSM, Attn, SSM, SSM, SSM, Attn, ...]</span>
+<span class="kw">class</span> HybridTransformer(nn.Module):
+    <span class="kw">def</span> __init__(self, d_model, n_layers, attn_every_n=4):
+        super().__init__()
+        self.layers = nn.ModuleList()
+        <span class="kw">for</span> i <span class="kw">in</span> range(n_layers):
+            <span class="kw">if</span> i % attn_every_n == 0:
+                <span class="cm"># Full attention every N layers for exact retrieval</span>
+                self.layers.append(MultiHeadAttention(d_model, n_heads=16))
+            <span class="kw">else</span>:
+                <span class="cm"># SSM for cheap long-range context compression</span>
+                self.layers.append(Mamba(d_model, d_state=16))
+        self.norm = nn.RMSNorm(d_model)
+
+<span class="cm"># Jamba (AI21): 1:7 attention-to-Mamba ratio + MoE FFN layers</span>
+<span class="cm"># 52B total params, 12B active, 256k context, fits on 8×A100</span>
+<span class="cm"># Key insight: 1 attention layer per 8 SSM layers captures enough</span>
+<span class="cm"># global information for most tasks while cutting memory 4-5×</span>
+
+<span class="cm"># Zamba (Zyphra): shared attention layers (one attention matrix</span>
+<span class="cm"># shared across all transformer blocks) — further reduces params</span>
+
+<span class="cm"># When to choose hybrid over pure transformer:</span>
+<span class="cm"># - Context >32k tokens and memory is constrained</span>
+<span class="cm"># - Streaming applications (SSM inference is O(1) per step)</span>
+<span class="cm"># - When you need Mamba's fast recurrent inference for edge/mobile</span>`,
+  insight:"The ratio of attention to SSM layers is a hyperparameter that requires empirical tuning for your task distribution. Jamba uses 1:7 (one attention per 8 total layers) and finds this sufficient for most language tasks. But this ratio was tuned on general web text — for tasks with heavy exact retrieval (needle-in-haystack, multi-hop reasoning over long documents), you may need 1:3 or even 1:2. The practical recommendation for building a hybrid from scratch: start with pure attention as your baseline, establish the quality floor on your specific eval suite, then progressively replace layers from the bottom up with SSM layers and measure where quality degrades. That breakpoint is your task-optimal attention fraction.",
+  prompt:"How do I empirically tune the attention-to-SSM layer ratio in a hybrid architecture for a specific task distribution?"
+},
+
+longctx:{
+  title:"Long context — architectures for million-token sequences",
+  tagline:"Getting to 1M+ token context requires stacking multiple innovations: RoPE extension for positional encoding, sparse/sliding attention patterns, efficient KV cache management, and retrieval augmentation. No single technique is sufficient — it is a systems problem.",
+  tags:['purple','blue','teal'],tn:['scaling','systems','architecture'],
+  viz(){
+    const ctxK=parseInt(document.getElementById('lc-ctx')?.value??128);
+    const techniques=[
+      {name:'base transformer',memGB:ctxK*ctxK*2/1e6,latency:ctxK*ctxK*0.001,col:'#E24B4A',dash:'4 3'},
+      {name:'flash attention',memGB:ctxK*64*2/1e6,latency:ctxK*ctxK*0.0003,col:'#D85A30',dash:''},
+      {name:'sliding window (W=4k)',memGB:Math.min(ctxK,4)*ctxK*2/1e6,latency:Math.min(ctxK,4)*ctxK*0.0003,col:'#BA7517',dash:''},
+      {name:'hybrid (25% full attn)',memGB:(0.25*ctxK*ctxK+0.75*4*ctxK)*2/1e6,latency:(0.25*ctxK*ctxK+0.75*4*ctxK)*0.0003,col:'#7F77DD',dash:''},
+      {name:'SSM / linear',memGB:ctxK*16*2/1e6,latency:ctxK*0.05,col:'#1D9E75',dash:''},
+    ];
+    const maxMem=Math.max(...techniques.map(t=>t.memGB));
+    const H=techniques.length*32+56;
+    return`
+<div class="sr"><span style="width:70px">context (K tok)</span><input type="range" id="lc-ctx" min="4" max="1000" step="4" value="${ctxK}" oninput="refresh('longctx')"><span class="sv">${ctxK}K tok</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  <text x="${SP}" y="18" font-size="11" font-weight="500" fill="var(--color-text-primary)">KV memory at ${ctxK}K context — attention pattern comparison</text>
+  ${techniques.map((t,i)=>{
+    const y=28+i*32;const bw=Math.min(t.memGB/maxMem,1)*(SW-2*SP-140);
+    const overflow=t.memGB>80;
+    return`<text x="${SP+134}" y="${y+16}" text-anchor="end" font-size="10" fill="${t.col}">${t.name}</text>
+    <rect x="${SP+140}" y="${y}" width="${bw.toFixed(1)}" height="24" rx="3" fill="${t.col}" opacity="${overflow?0.9:0.5}" stroke="${overflow?t.col:'none'}" stroke-width="${overflow?1:0}"/>
+    ${t.dash?``:``}
+    <text x="${(SP+140+bw+5).toFixed(1)}" y="${y+16}" font-size="10" fill="${overflow?'var(--color-text-danger)':t.col}">${t.memGB.toFixed(0)} MB${overflow?' >A100!':''}</text>`;
+  }).join('')}
+  <line x1="${(SP+140+80000/maxMem*(SW-2*SP-140)).toFixed(1)}" y1="24" x2="${(SP+140+80000/maxMem*(SW-2*SP-140)).toFixed(1)}" y2="${H-8}" stroke="#E24B4A" stroke-width="0.8" stroke-dasharray="3 3"/>
+  <text x="${(SP+140+80000/maxMem*(SW-2*SP-140)+3).toFixed(1)}" y="32" font-size="9" fill="#A32D2D">80GB limit</text>
+</svg>`;
+  },
+  code:`<span class="kw">from</span> transformers <span class="kw">import</span> AutoModelForCausalLM, AutoTokenizer
+<span class="kw">import</span> torch
+
+<span class="cm"># Long context via RoPE scaling (YaRN / LongRoPE)</span>
+<span class="cm"># A Llama-3 trained at 8k can be extended to 128k+ with minimal fine-tuning</span>
+model = AutoModelForCausalLM.from_pretrained(
+    <span class="st">"meta-llama/Meta-Llama-3-8B-Instruct"</span>,
+    rope_scaling={<span class="st">"type"</span>: <span class="st">"yarn"</span>, <span class="st">"factor"</span>: 16.0, <span class="st">"original_max_position_embeddings"</span>: 8192},
+    max_position_embeddings=131072,
+)
+<span class="cm"># Fine-tune on ~1000 long-document examples to adapt to extended positions</span>
+
+<span class="cm"># Chunked prefill: process long prompts in chunks to bound memory</span>
+<span class="cm"># Instead of prefilling 128k tokens at once (OOM), process in 4k chunks</span>
+<span class="cm"># vLLM does this automatically via chunked_prefill=True</span>
+
+<span class="cm"># Selective context compression: not all tokens deserve equal attention</span>
+<span class="cm"># StreamingLLM: keep first 4 tokens (attention sink) + last W tokens</span>
+<span class="cm"># LongLM: compress middle context into summary tokens via cross-attention</span>
+
+<span class="cm"># Practical architecture for 1M token "context":</span>
+<span class="cm"># Real-time window:   last 32K tokens — full attention (128k window model)</span>
+<span class="cm"># Compressed summary: older context → 4K summary tokens via compression LM</span>
+<span class="cm"># Retrieved chunks:   vector search over full history → top-K relevant chunks</span>`,
+  insight:"The 'attention sink' phenomenon (discovered by MIT, used in StreamingLLM) is one of the most practically useful long-context insights. Models assign disproportionately high attention to the first 1-4 tokens of every sequence — not because those tokens are semantically important, but because the softmax must sum to 1 and early tokens serve as a 'dump' for attention mass when no other token is relevant. If you discard those early tokens (as you would in a naive sliding window), the model's attention pattern collapses and quality degrades catastrophically. StreamingLLM's fix — always keep the first 4 tokens as 'sinks' even in a sliding window — recovers 95%+ of full attention quality at any sequence length. This is a 3-line code change with a significant quality impact.",
+  prompt:"How does the attention sink phenomenon work and how do I implement StreamingLLM-style infinite context with it?"
+},
+
+memory:{
+  title:"Memory systems — persistent state beyond the context window",
+  tagline:"The context window is a session-scoped working memory. Real applications need longer-horizon memory: episodic memory of past interactions, semantic memory of learned facts, procedural memory of user preferences. These require architectures that combine in-context retrieval with external storage.",
+  tags:['purple','teal','green'],tn:['architecture','production','agents'],
+  viz(){
+    const H=225;
+    const memTypes=[
+      {name:'in-context (working)',scope:'single session',capacity:'4k-1M tokens',speed:'instant',retrieval:'full attention',col:'#7F77DD',x:60,y:30},
+      {name:'episodic (RAG / vector)',scope:'session history',capacity:'millions of chunks',speed:'~50ms',retrieval:'approx. NN',col:'#1D9E75',x:220,y:30},
+      {name:'semantic (fine-tuned)',scope:'permanent',capacity:'model weights',speed:'zero latency',retrieval:'implicit recall',col:'#D85A30',x:380,y:30},
+      {name:'external (database)',scope:'permanent + shared',capacity:'unlimited',speed:'~5-100ms',retrieval:'exact / structured',col:'#BA7517',x:500,y:30},
+    ];
+    const bW=110,bH=80;
+    return`<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  <defs><marker id="arr-mem" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  ${memTypes.map((m,i)=>`
+    <rect x="${m.x-bW/2}" y="${m.y}" width="${bW}" height="${bH}" rx="6" fill="${m.col}" opacity="0.15" stroke="${m.col}" stroke-width="0.8"/>
+    <text x="${m.x}" y="${m.y+16}" text-anchor="middle" font-size="10" font-weight="500" fill="${m.col}">${m.name}</text>
+    <text x="${m.x}" y="${m.y+30}" text-anchor="middle" font-size="9" fill="var(--color-text-secondary)">scope: ${m.scope}</text>
+    <text x="${m.x}" y="${m.y+43}" text-anchor="middle" font-size="9" fill="var(--color-text-secondary)">${m.capacity}</text>
+    <text x="${m.x}" y="${m.y+56}" text-anchor="middle" font-size="9" fill="var(--color-text-secondary)">speed: ${m.speed}</text>
+    <text x="${m.x}" y="${m.y+70}" text-anchor="middle" font-size="9" fill="var(--color-text-secondary)">${m.retrieval}</text>
+  `).join('')}
+  <text x="${SW/2}" y="130" text-anchor="middle" font-size="11" font-weight="500" fill="var(--color-text-primary)">real production memory architecture: combine all four layers</text>
+  <rect x="${SP}" y="140" width="${SW-2*SP}" height="28" rx="6" fill="#7F77DD" opacity="0.1" stroke="#7F77DD" stroke-width="0.8"/>
+  <text x="${SW/2}" y="158" text-anchor="middle" font-size="11" fill="#534AB7">query → retrieve episodic chunks → inject into context → LLM reasons → extract → store to episodic + external</text>
+  <text x="${SP}" y="188" font-size="11" fill="var(--color-text-secondary)">write-path: extract key facts from response → embed → upsert to vector store + structured DB</text>
+  <text x="${SP}" y="205" font-size="11" fill="var(--color-text-secondary)">read-path: embed query → retrieve top-K chunks → rank by recency + relevance → inject at context start</text>
+  <text x="${SP}" y="${H-4}" font-size="10" fill="var(--color-text-tertiary)">production challenge: memory consistency, conflict resolution, privacy/retention policies</text>
+</svg>`;
+  },
+  code:`<span class="kw">from</span> anthropic <span class="kw">import</span> Anthropic
+<span class="kw">import</span> chromadb, json
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime
+
+client = Anthropic()
+memory_db = chromadb.Client()
+collection = memory_db.create_collection(<span class="st">"user_memories"</span>)
+
+<span class="cm"># Write path: extract and store memories from each conversation</span>
+<span class="kw">def</span> extract_memories(conversation_text, user_id):
+    resp = client.messages.create(
+        model=<span class="st">"claude-sonnet-4-6"</span>, max_tokens=500,
+        messages=[{<span class="st">"role"</span>:<span class="st">"user"</span>,<span class="st">"content"</span>:
+            f<span class="st">f"Extract 3-5 key facts to remember about the user from:\n{conversation_text}\nReturn JSON list."</span>}])
+    facts = json.loads(resp.content[0].text)
+    <span class="kw">for</span> fact <span class="kw">in</span> facts:
+        collection.add(documents=[fact], ids=[f<span class="st">f"{user_id}_{datetime.now().isoformat()}"</span>],
+            metadatas=[{<span class="st">"user_id"</span>: user_id, <span class="st">"timestamp"</span>: datetime.now().isoformat()}])
+
+<span class="cm"># Read path: retrieve relevant memories for each query</span>
+<span class="kw">def</span> get_relevant_memories(query, user_id, n_results=5):
+    results = collection.query(query_texts=[query], n_results=n_results,
+        where={<span class="st">"user_id"</span>: user_id})
+    <span class="kw">return</span> results[<span class="st">"documents"</span>][0]
+
+<span class="cm"># Inject into system prompt</span>
+memories = get_relevant_memories(user_message, user_id)
+system = f<span class="st">f"You are a helpful assistant. User context:\n{chr(10).join(memories)}"</span>`,
+  insight:"The hardest unsolved problem in production memory systems is not retrieval quality — it is consistency maintenance. When a user's preferences or facts change ('I moved from New York to London'), the old memory is still in the vector store and will be retrieved alongside the new one. There is no standard solution. The current best practices are: store memories with timestamps and decay old ones in retrieval ranking, use a conflict detection LLM pass when new memories contradict stored ones, and maintain a structured key-value store for high-priority facts that should always override the semantic search layer. This is a genuine architectural gap where production systems diverge significantly from tutorial implementations.",
+  prompt:"How do I build a production memory system that handles memory conflicts, updates, and deletions reliably?"
+},
+
+selection:{
+  title:"Architecture selection — choosing the right tool for your problem",
+  tagline:"By 2025, you are no longer choosing between transformer and 'other' — you are choosing between transformer, hybrid, MoE, SSM, and combinations. The right choice depends on context length, latency requirements, memory budget, and whether your task requires exact recall or approximate recall is sufficient.",
+  tags:['purple','amber','teal'],tn:['architecture','decision','production'],
+  viz(){
+    const ctxK=parseInt(document.getElementById('sel-ctx')?.value??32);
+    const latencyMs=parseInt(document.getElementById('sel-lat')?.value??200);
+    const memGB=parseInt(document.getElementById('sel-mem')?.value??40);
+    const H=220;
+    const archs=[
+      {
+        name:'Dense transformer',
+        score:(c,l,m)=>clamp(1-(c/128)*0.4-(l<50?0.3:0)-(m<20?0.4:0),0,1),
+        pros:'best quality, well-understood',cons:'O(T²), high memory',
+        col:'#7F77DD',recommended:(c,l,m)=>c<=32&&l>=100&&m>=20
+      },
+      {
+        name:'MoE transformer',
+        score:(c,l,m)=>clamp(0.9-(c/128)*0.3-(m<80?0.5:0),0,1),
+        pros:'high capacity, moderate compute',cons:'high total memory',
+        col:'#D85A30',recommended:(c,l,m)=>c<=64&&m>=80
+      },
+      {
+        name:'Hybrid (attn+SSM)',
+        score:(c,l,m)=>clamp(0.85-(c/512)*0.1,0,1),
+        pros:'long context, moderate memory',cons:'new, less tooling',
+        col:'#1D9E75',recommended:(c,l,m)=>c>32&&c<=512
+      },
+      {
+        name:'Pure SSM (Mamba)',
+        score:(c,l,m)=>clamp(0.75+c/512*0.1-(l<20?0:0.1),0,1),
+        pros:'O(T) memory, streaming inference',cons:'weaker recall',
+        col:'#BA7517',recommended:(c,l,m)=>c>256||l<50
+      },
+      {
+        name:'RAG + small LLM',
+        score:(c,l,m)=>clamp(0.8-(l<100?0.2:0),0,1),
+        pros:'infinite "context", updatable',cons:'retrieval latency',
+        col:'#185FA5',recommended:(c,l,m)=>c>512||m<16
+      },
+    ];
+    const barW=(SW-2*SP)/archs.length-8;
+    return`
+<div class="sr"><span style="width:70px">context need</span><input type="range" id="sel-ctx" min="4" max="1000" step="4" value="${ctxK}" oninput="refresh('selection')"><span class="sv">${ctxK}K tok</span></div>
+<div class="sr"><span style="width:70px">latency SLO</span><input type="range" id="sel-lat" min="10" max="5000" step="10" value="${latencyMs}" oninput="refresh('selection')"><span class="sv">${latencyMs}ms</span></div>
+<div class="sr"><span style="width:70px">GPU memory</span><input type="range" id="sel-mem" min="8" max="320" step="8" value="${memGB}" oninput="refresh('selection')"><span class="sv">${memGB} GB</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${archs.map((a,i)=>{
+    const x=SP+i*(barW+8);
+    const score=a.score(ctxK,latencyMs,memGB);
+    const isRec=a.recommended(ctxK,latencyMs,memGB);
+    const bh=(H-100)*score;
+    return`<rect x="${x}" y="${H-90-bh}" width="${barW}" height="${bh}" rx="4" fill="${a.col}" opacity="${isRec?0.8:0.35}"/>
+    ${isRec?`<rect x="${x-1}" y="${H-92-bh}" width="${barW+2}" height="${bh+2}" rx="5" fill="none" stroke="${a.col}" stroke-width="2"/>`:``}
+    <text x="${x+barW/2}" y="${H-74}" text-anchor="middle" font-size="${barW>60?10:8}" fill="${a.col}" font-weight="${isRec?500:400}">${a.name.split(' ')[0]}</text>
+    <text x="${x+barW/2}" y="${H-62}" text-anchor="middle" font-size="9" fill="${a.col}">${a.name.split(' ').slice(1).join(' ')}</text>
+    <text x="${x+barW/2}" y="${H-50}" text-anchor="middle" font-size="9" fill="${isRec?a.col:'var(--color-text-tertiary)'}">${(score*100).toFixed(0)}%</text>
+    ${isRec?`<text x="${x+barW/2}" y="${H-38}" text-anchor="middle" font-size="9" font-weight="500" fill="${a.col}">RECOMMENDED</text>`:''}`;
+  }).join('')}
+  <text x="${SP}" y="${H-22}" font-size="10" fill="var(--color-text-tertiary)">outlined bar = recommended for your constraints  |  score = suitability given context/latency/memory</text>
+  <text x="${SP}" y="${H-8}" font-size="10" fill="var(--color-text-tertiary)">adjust sliders to match your requirements</text>
+</svg>`;
+  },
+  code:`<span class="cm"># Architecture selection decision tree (2025)</span>
+
+<span class="kw">def</span> recommend_architecture(
+    context_k: int,      <span class="cm"># required context window in K tokens</span>
+    latency_ms: int,     <span class="cm"># latency SLO in milliseconds</span>
+    memory_gb: float,    <span class="cm"># available GPU memory</span>
+    exact_recall: bool,  <span class="cm"># does task need exact retrieval (needles)?</span>
+    streaming: bool,     <span class="cm"># is this a streaming/edge application?</span>
+) -> str:
+
+    <span class="kw">if</span> context_k > 512 <span class="kw">or</span> memory_gb < 16:
+        <span class="kw">return</span> <span class="st">"RAG + small LLM (4-8B)"</span>
+
+    <span class="kw">if</span> streaming <span class="kw">or</span> latency_ms < 50:
+        <span class="kw">return</span> <span class="st">"SSM (Mamba) — O(1) inference step"</span>
+
+    <span class="kw">if</span> context_k > 64:
+        <span class="kw">if</span> exact_recall:
+            <span class="kw">return</span> <span class="st">"Hybrid (25% attention + SSM) — Jamba style"</span>
+        <span class="kw">else</span>:
+            <span class="kw">return</span> <span class="st">"Pure SSM or hybrid with low attention fraction"</span>
+
+    <span class="kw">if</span> memory_gb >= 80 <span class="kw">and</span> context_k <= 32:
+        <span class="kw">return</span> <span class="st">"MoE transformer — high capacity, moderate active compute"</span>
+
+    <span class="cm"># Default: well-understood, best tooling, strong baselines</span>
+    <span class="kw">return</span> <span class="st">"Dense transformer with Flash Attention 2"</span>`,
+  insight:"The most underappreciated constraint in architecture selection is tooling maturity. Pure SSMs and hybrid architectures are newer and have less mature inference optimisation, quantisation support, and fine-tuning tooling than dense transformers. A Mamba model that is theoretically 2× faster than a transformer may actually run slower in your stack because Flash Attention 2 for transformers has years of kernel optimisation and your Mamba runtime does not. Always benchmark on your actual hardware and serving stack, not on published numbers from the original paper — which were often measured on hardware and software configurations that differ from yours.",
+  prompt:"How do I benchmark emerging architectures fairly against dense transformers in my specific serving environment?"
+}
+};
+
+let cur='ssm';
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  cur=key;
+  if(!silent){document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+  const c=C[key];
+  const tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  document.getElementById('content').innerHTML=`
+    <div class="ctitle">${c.title}</div>
+    <div style="margin:6px 0 14px">${c.tags.map((t,i)=>`<span class="tag ${tm[t]}">${c.tn[i]}</span>`).join('')}</div>
+    <div class="ctag">${c.tagline}</div>
+    ${c.viz()}
+    <div class="twocol">
+      <div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>${c.code}</pre></div>
+      <div><div class="clabel" style="margin-bottom:8px">Architect insight</div><div class="insight">${c.insight}</div>
+      <button class="ask-btn" onclick="sendPrompt('${c.prompt}')">Ask Claude: ${c.prompt.slice(0,42)}... ↗</button></div>
+    </div>`;
+}
+show('ssm',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

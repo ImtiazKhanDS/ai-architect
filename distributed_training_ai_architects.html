@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Distributed Training | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Distributed Training</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive distributed training reference for AI architects — seven topics covering data parallelism, tensor parallelism, pipeline parallelism, ZeRO optimisation, gradient checkpointing, mixed precision, and parallelism strategy selection</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('ddp',this)">Data parallelism</button>
+  <button class="nb" onclick="show('tensor',this)">Tensor parallelism</button>
+  <button class="nb" onclick="show('pipeline',this)">Pipeline parallelism</button>
+  <button class="nb" onclick="show('zero',this)">ZeRO optimisation</button>
+  <button class="nb" onclick="show('gradck',this)">Gradient checkpointing</button>
+  <button class="nb" onclick="show('mixed',this)">Mixed precision</button>
+  <button class="nb" onclick="show('strategy',this)">Strategy selection</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+const SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axX(x0,x1,tks,h,fmt){h=h||SH;const b=h-SP;return`<line x1="${SP}" y1="${b}" x2="${SW-SP}" y2="${b}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`+tks.map(t=>`<text x="${lx(t,x0,x1).toFixed(1)}" y="${b+13}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">${fmt?fmt(t):t}</text><line x1="${lx(t,x0,x1).toFixed(1)}" y1="${b}" x2="${lx(t,x0,x1).toFixed(1)}" y2="${b+4}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`).join('');}
+function ls(a,b,n){return Array.from({length:n||200},(_,i)=>a+(b-a)*i/((n||200)-1));}
+function pth(xs,ys,x0,x1,yMin,yMax,h){h=h||SH;return'M'+xs.map((x,i)=>lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMin,yMax,h).toFixed(1)).join('L');}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+const C={
+
+ddp:{
+  title:"Data parallelism — replicate model, split data",
+  tagline:"DDP is the starting point for distributed training. Each GPU holds a full copy of the model and processes a different shard of the mini-batch. After the backward pass, gradients are all-reduced (averaged) across all GPUs via NCCL. Scaling is near-linear up to ~8 GPUs on NVLink; beyond that, all-reduce communication overhead starts eating into efficiency. DDP is the right default whenever the model fits on a single GPU.",
+  tags:['purple','teal','blue'],tn:['parallelism','training','distributed'],
+  viz(){
+    const gpus=parseInt(document.getElementById('ddp-g')?.value??4);
+    const batchSize=parseInt(document.getElementById('ddp-bs')?.value??256);
+    const commOverhead=parseFloat(document.getElementById('ddp-co')?.value??0.08);
+    const H=SH+10;
+    const perGpuBatch=Math.floor(batchSize/gpus);
+    const idealSpeedup=gpus;
+    const realSpeedup=gpus*(1-commOverhead*(Math.log2(gpus)));
+    const efficiency=realSpeedup/idealSpeedup;
+    const gVals=ls(1,16,16);
+    const pathIdeal=pth(gVals,gVals.map(g=>g),1,16,0,16,H);
+    const pathReal=pth(gVals,gVals.map(g=>Math.max(1,g*(1-commOverhead*Math.log2(Math.max(1,g))))),1,16,0,16,H);
+    const curX=lx(gpus,1,16);
+    const curY=ly(realSpeedup,0,16,H);
+    return`
+<div class="sr"><span style="width:72px">GPU count</span><input type="range" id="ddp-g" min="1" max="16" step="1" value="${gpus}" oninput="refresh('ddp')"><span class="sv">${gpus} GPUs</span></div>
+<div class="sr"><span style="width:72px">batch size</span><input type="range" id="ddp-bs" min="32" max="2048" step="32" value="${batchSize}" oninput="refresh('ddp')"><span class="sv">${batchSize}</span></div>
+<div class="sr"><span style="width:72px">comm overhead</span><input type="range" id="ddp-co" min="0.01" max="0.25" step="0.01" value="${commOverhead}" oninput="refresh('ddp')"><span class="sv">${(commOverhead*100).toFixed(0)}%/sync</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(1,16,[2,4,8,12,16],H)}
+  <path d="${pathIdeal}" fill="none" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="5 3"/>
+  <path d="${pathReal}" fill="none" stroke="#7F77DD" stroke-width="2"/>
+  <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="5" fill="#7F77DD"/>
+  <line x1="${curX.toFixed(1)}" y1="${SP}" x2="${curX.toFixed(1)}" y2="${H-SP}" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="var(--color-text-tertiary)">ideal (linear) speedup</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="#7F77DD">real speedup: ${realSpeedup.toFixed(1)}× at ${gpus} GPUs</text>
+  <text x="${SP}" y="${H-4}" font-size="10" fill="var(--color-text-tertiary)">x-axis: GPU count  |  y-axis: training speedup vs single GPU</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">per-GPU batch size</div><div class="mcard-val">${perGpuBatch}</div><div class="mcard-sub">global batch ${batchSize} ÷ ${gpus} GPUs</div></div>
+  <div class="mcard"><div class="mcard-label">scaling efficiency</div><div class="mcard-val" style="color:${efficiency>0.85?'var(--color-text-success)':efficiency>0.70?'var(--color-text-warning)':'var(--color-text-danger)'}">${(efficiency*100).toFixed(0)}%</div><div class="mcard-sub">${realSpeedup.toFixed(1)}× actual vs ${idealSpeedup}× ideal</div></div>
+  <div class="mcard"><div class="mcard-label">comm cost at ${gpus} GPUs</div><div class="mcard-val" style="color:${efficiency<0.80?'var(--color-text-danger)':'var(--color-text-primary)'}">${(100-efficiency*100).toFixed(0)}% overhead</div><div class="mcard-sub">${gpus>8?'consider TP or ZeRO-3':'DDP is appropriate here'}</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> torch, torch.distributed <span class="kw">as</span> dist
+<span class="kw">from</span> torch.nn.parallel <span class="kw">import</span> DistributedDataParallel <span class="kw">as</span> DDP
+<span class="kw">from</span> torch.utils.data.distributed <span class="kw">import</span> DistributedSampler
+
+<span class="kw">def</span> setup(rank, world_size):
+    dist.init_process_group(backend=<span class="st">"nccl"</span>, rank=rank, world_size=world_size)
+    torch.cuda.set_device(rank)
+
+<span class="kw">def</span> train(rank, world_size, dataset):
+    setup(rank, world_size)
+    model = MyModel().cuda(rank)
+    model = DDP(model, device_ids=[rank])
+    <span class="cm"># DistributedSampler ensures each GPU sees a different data shard</span>
+    sampler = DistributedSampler(dataset, num_replicas=world_size, rank=rank)
+    loader  = DataLoader(dataset, batch_size=<span class="st">64</span>, sampler=sampler)
+    opt = torch.optim.AdamW(model.parameters(), lr=<span class="st">3e-4</span>)
+    <span class="kw">for</span> epoch <span class="kw">in</span> range(<span class="st">10</span>):
+        sampler.set_epoch(epoch)   <span class="cm"># reshuffle per epoch</span>
+        <span class="kw">for</span> batch <span class="kw">in</span> loader:
+            loss = model(batch)
+            loss.backward()        <span class="cm"># gradients all-reduced automatically</span>
+            opt.step(); opt.zero_grad()
+    dist.destroy_process_group()
+
+<span class="cm"># Launch: torchrun --nproc_per_node=8 train.py</span>
+<span class="cm"># Or programmatically:</span>
+torch.multiprocessing.spawn(train, args=(world_size, dataset), nprocs=world_size)`,
+  insight:"The subtlety in DDP that causes the most training bugs is gradient accumulation combined with DDP's default behaviour of synchronising gradients on every backward call. If you accumulate gradients over N micro-batches to simulate a larger effective batch size, you must wrap N-1 micro-batches with model.no_sync() to suppress the all-reduce until the final accumulation step — otherwise you pay the communication cost N times and get the wrong gradient. The second gotcha: after wrapping with DDP, always access the underlying model via model.module for saving and loading checkpoints, otherwise you save the DDP wrapper state dict instead of the model state dict, and reloading fails silently.",
+  prompt:"How do I correctly implement gradient accumulation with DDP to simulate a large batch size without paying N times the communication overhead?"
+},
+
+tensor:{
+  title:"Tensor parallelism — splitting individual weight matrices",
+  tagline:"When the model does not fit on one GPU, tensor parallelism (TP) shards individual weight matrices across GPUs. Each GPU holds a column-shard of the weight matrix; a matrix multiply is decomposed into partial products that are summed via all-reduce. TP requires communication inside every transformer layer, so it demands fast NVLink interconnect — on PCIe-connected GPUs the communication overhead makes TP slower than a single GPU. TP degree is almost always 4 or 8 on a single NVLink node.",
+  tags:['blue','purple','amber'],tn:['parallelism','memory','hardware'],
+  viz(){
+    const tp=parseInt(document.getElementById('tp-tp')?.value??4);
+    const modelB=parseFloat(document.getElementById('tp-mb')?.value??70);
+    const interconnect=document.getElementById('tp-ic')?.value??'nvlink';
+    const H=SH+10;
+    const bytesPerParam=2;
+    const totalWeightGB=(modelB*1e9*bytesPerParam)/1e9;
+    const perGpuGB=totalWeightGB/tp;
+    const bwMap={nvlink:600,pcie:64};
+    const bw=bwMap[interconnect]||600;
+    const syncOverhead=interconnect==='nvlink'?0.05:0.55;
+    const effectiveTput=Math.max(0.05,1-syncOverhead*Math.log2(tp));
+    const tpVals=[1,2,4,8,16];
+    const barW=(SW-2*SP)/tpVals.length-12;
+    return`
+<div class="sr"><span style="width:72px">TP degree</span><input type="range" id="tp-tp" min="1" max="16" step="1" value="${tp}" oninput="refresh('tensor')"><span class="sv">TP=${tp}</span></div>
+<div class="sr"><span style="width:72px">model size</span><input type="range" id="tp-mb" min="7" max="405" step="7" value="${modelB}" oninput="refresh('tensor')"><span class="sv">${modelB}B</span></div>
+<div class="sr"><span style="width:72px">interconnect</span>
+<select id="tp-ic" onchange="refresh('tensor')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">
+<option value="nvlink" ${interconnect==='nvlink'?'selected':''}>NVLink (600 GB/s)</option>
+<option value="pcie" ${interconnect==='pcie'?'selected':''}>PCIe (64 GB/s)</option>
+</select></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${tpVals.map((t,i)=>{
+    const x=SP+i*(barW+12);
+    const memH=(H-70)*Math.min(1,(totalWeightGB/t)/80);
+    const ovh=interconnect==='nvlink'?0.05:0.55;
+    const eff=Math.max(0.05,1-ovh*Math.log2(t));
+    const effH=(H-70)*eff;
+    const isSel=t===tp;
+    return`<rect x="${x}" y="${H-55-memH}" width="${barW/2-2}" height="${memH}" rx="3" fill="#7F77DD" opacity="${isSel?0.85:0.4}"/>
+    <rect x="${x+barW/2+2}" y="${H-55-effH}" width="${barW/2-2}" height="${effH}" rx="3" fill="${interconnect==='nvlink'?'#1D9E75':'#E24B4A'}" opacity="${isSel?0.85:0.4}"/>
+    ${isSel?`<rect x="${x-1}" y="${SP}" width="${barW+2}" height="${H-SP-55}" rx="4" fill="none" stroke="#7F77DD" stroke-width="1.5"/>`:``}
+    <text x="${x+barW/2}" y="${H-39}" text-anchor="middle" font-size="10" fill="${isSel?'#7F77DD':'var(--color-text-tertiary)'}" font-weight="${isSel?500:400}">TP=${t}</text>
+    <text x="${x+barW/4}" y="${H-27}" text-anchor="middle" font-size="8" fill="#7F77DD">${(totalWeightGB/t).toFixed(0)}GB</text>
+    <text x="${x+3*barW/4}" y="${H-27}" text-anchor="middle" font-size="8" fill="${interconnect==='nvlink'?'#1D9E75':'#E24B4A'}">${(eff*100).toFixed(0)}%</text>
+    <text x="${x+barW/4}" y="${H-15}" text-anchor="middle" font-size="8" fill="var(--color-text-tertiary)">mem</text>
+    <text x="${x+3*barW/4}" y="${H-15}" text-anchor="middle" font-size="8" fill="var(--color-text-tertiary)">eff</text>`;
+  }).join('')}
+  <text x="${SP}" y="${H-2}" font-size="10" fill="var(--color-text-tertiary)">per-GPU memory (purple) vs compute efficiency (${interconnect==='nvlink'?'green=NVLink viable':'red=PCIe kills efficiency'})</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">per-GPU weight mem</div><div class="mcard-val">${perGpuGB.toFixed(1)} GB</div><div class="mcard-sub">${totalWeightGB.toFixed(0)} GB ÷ TP${tp} (fp16)</div></div>
+  <div class="mcard"><div class="mcard-label">compute efficiency</div><div class="mcard-val" style="color:${effectiveTput>0.8?'var(--color-text-success)':effectiveTput>0.5?'var(--color-text-warning)':'var(--color-text-danger)'}">${(effectiveTput*100).toFixed(0)}%</div><div class="mcard-sub">${interconnect==='pcie'&&tp>2?'PCIe kills TP efficiency':'communication overhead'}</div></div>
+  <div class="mcard"><div class="mcard-label">viable on PCIe?</div><div class="mcard-val" style="color:${interconnect==='pcie'&&tp>2?'var(--color-text-danger)':'var(--color-text-success)'}">${interconnect==='pcie'&&tp>2?'No — use PP instead':'Yes'}</div><div class="mcard-sub">${interconnect==='nvlink'?'NVLink required for TP>2':'switch to pipeline parallelism'}</div></div>
+</div>`;
+  },
+  code:`<span class="cm"># Megatron-LM style column + row parallel linear layers</span>
+<span class="cm"># Column parallel: split weight along output dim — each GPU computes partial output</span>
+<span class="cm"># Row parallel: split weight along input dim — each GPU gets full input, partial output summed via all-reduce</span>
+
+<span class="kw">from</span> torch <span class="kw">import</span> nn
+<span class="kw">import</span> torch.distributed <span class="kw">as</span> dist
+
+<span class="kw">class</span> ColumnParallelLinear(nn.Module):
+    <span class="kw">def</span> __init__(self, in_features, out_features, tp_group):
+        super().__init__()
+        self.tp_size = dist.get_world_size(tp_group)
+        self.tp_group = tp_group
+        out_per_gpu = out_features // self.tp_size
+        self.weight = nn.Parameter(torch.empty(out_per_gpu, in_features))
+
+    <span class="kw">def</span> forward(self, x):
+        <span class="cm"># Each GPU computes its output shard independently — no sync needed here</span>
+        <span class="kw">return</span> nn.functional.linear(x, self.weight)  <span class="cm"># [B, out/tp]</span>
+
+<span class="cm"># In practice: use existing implementations</span>
+<span class="cm"># Megatron-LM, vLLM, and DeepSpeed all ship production TP implementations</span>
+<span class="cm"># vLLM uses TP internally for multi-GPU inference:</span>
+<span class="kw">from</span> vllm <span class="kw">import</span> LLM
+llm = LLM(model=<span class="st">"meta-llama/Llama-2-70b-hf"</span>, tensor_parallel_size=<span class="st">4</span>)`,
+  insight:"Tensor parallelism has a hard ceiling at 8 GPUs on a single NVLink node — beyond that you need to add pipeline or data parallelism. The reason is that TP requires an all-reduce synchronisation inside every transformer layer (twice per layer: once in the attention block, once in the FFN). At TP=8 on NVLink this is ~2ms per sync; at TP=16 across nodes via InfiniBand it becomes 20–50ms per sync, which dominates compute time. The practical implication: TP is always kept within a single 8-GPU NVLink node. Cross-node parallelism uses pipeline or data parallelism. A 405B model on 64 GPUs typically uses TP=8 (within node) × PP=4 (across nodes) × DP=2 (data).",
+  prompt:"How do I combine tensor parallelism within a node with pipeline parallelism across nodes for a 70B model on 32 GPUs?"
+},
+
+pipeline:{
+  title:"Pipeline parallelism — splitting layers across GPUs",
+  tagline:"Pipeline parallelism (PP) partitions transformer layers across GPUs: GPU 0 holds layers 1–8, GPU 1 holds layers 9–16, and so on. Activations flow sequentially through the pipeline. This minimises communication (only activations passed between stages, not gradients of every weight) and works over slow inter-node networking. The cost is pipeline bubbles — idle time at the start and end of each micro-batch as earlier stages wait for later stages to finish.",
+  tags:['teal','blue','coral'],tn:['parallelism','memory','systems'],
+  viz(){
+    const stages=parseInt(document.getElementById('pp-s')?.value??4);
+    const microBatches=parseInt(document.getElementById('pp-m')?.value??8);
+    const H=SH+30;
+    const cellW=Math.min(36,(SW-2*SP)/(microBatches+stages));
+    const cellH=18;
+    const gap=2;
+    const bubbleFraction=(stages-1)/(stages+microBatches-1);
+    const efficiency=1-bubbleFraction;
+    return`
+<div class="sr"><span style="width:72px">PP stages</span><input type="range" id="pp-s" min="2" max="8" step="1" value="${stages}" oninput="refresh('pipeline')"><span class="sv">${stages} stages</span></div>
+<div class="sr"><span style="width:72px">micro-batches</span><input type="range" id="pp-m" min="1" max="16" step="1" value="${microBatches}" oninput="refresh('pipeline')"><span class="sv">M=${microBatches}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${Array.from({length:stages},(_,s)=>{
+    return Array.from({length:microBatches+stages-1},(_,t)=>{
+      const mb=t-s;
+      const valid=mb>=0&&mb<microBatches;
+      const x=SP+t*(cellW+gap);
+      const y=12+s*(cellH+gap);
+      const col=['#534AB7','#1D9E75','#EF9F27','#D85A30','#378ADD','#885FA5','#0F6E56','#633806'][s%8];
+      return`<rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" rx="3" fill="${valid?col:'var(--color-background-tertiary)'}" opacity="${valid?0.75:0.3}"/>
+      ${valid?`<text x="${x+cellW/2}" y="${y+12}" text-anchor="middle" font-size="8" fill="${valid?'#fff':'var(--color-text-tertiary)'}" >m${mb+1}</text>`:`<text x="${x+cellW/2}" y="${y+12}" text-anchor="middle" font-size="8" fill="var(--color-text-tertiary)">●</text>`}`;
+    }).join('');
+  }).join('')}
+  ${Array.from({length:stages},(_,s)=>`<text x="${SP-4}" y="${12+s*(cellH+gap)+12}" text-anchor="end" font-size="9" fill="var(--color-text-tertiary)">GPU${s}</text>`).join('')}
+  <text x="${SW/2}" y="${H-12}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">● = pipeline bubble (idle)  |  coloured = active compute  |  1F1B schedule shown</text>
+  <text x="${SW/2}" y="${H}" text-anchor="middle" font-size="10" fill="${efficiency>0.85?'#1D9E75':efficiency>0.7?'#EF9F27':'#E24B4A'}">pipeline efficiency: ${(efficiency*100).toFixed(0)}%  (bubble fraction: ${(bubbleFraction*100).toFixed(0)}%)</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">bubble fraction</div><div class="mcard-val" style="color:${bubbleFraction>0.3?'var(--color-text-danger)':bubbleFraction>0.15?'var(--color-text-warning)':'var(--color-text-success)'}">${(bubbleFraction*100).toFixed(0)}%</div><div class="mcard-sub">(stages−1)/(stages+M−1)</div></div>
+  <div class="mcard"><div class="mcard-label">pipeline efficiency</div><div class="mcard-val" style="color:${efficiency>0.85?'var(--color-text-success)':'var(--color-text-warning)'}">${(efficiency*100).toFixed(0)}%</div><div class="mcard-sub">rule of thumb: M ≥ 4×stages</div></div>
+  <div class="mcard"><div class="mcard-label">optimal M for 5% bubble</div><div class="mcard-val">${Math.ceil(stages*(1/0.05-1)+1)}</div><div class="mcard-sub">micro-batches needed at ${stages} stages</div></div>
+</div>`;
+  },
+  code:`<span class="cm"># GPipe-style pipeline using PyTorch's built-in Pipe</span>
+<span class="kw">from</span> torch.distributed.pipeline.sync <span class="kw">import</span> Pipe
+<span class="kw">import</span> torch.nn <span class="kw">as</span> nn
+
+<span class="cm"># Split model into equal-sized sequential chunks (one per GPU)</span>
+layers = nn.Sequential(*model.layers)   <span class="cm"># must be nn.Sequential</span>
+n_gpus = torch.cuda.device_count()
+
+<span class="cm"># Pipe handles forward pass, bubble scheduling, and gradient flow</span>
+model = Pipe(
+    layers,
+    chunks=<span class="st">8</span>,          <span class="cm"># micro-batches — set ≥ 4×stages to minimise bubbles</span>
+    checkpoint=<span class="st">"except_last"</span>  <span class="cm"># recompute activations to save memory</span>
+)
+
+<span class="cm"># DeepSpeed pipeline (more production-ready, handles non-sequential models)</span>
+<span class="kw">import</span> deepspeed
+engine, _, _, _ = deepspeed.initialize(
+    model=model,
+    config={
+        <span class="st">"train_micro_batch_size_per_gpu"</span>: <span class="st">4</span>,
+        <span class="st">"pipeline"</span>: {<span class="st">"stages"</span>: <span class="st">4</span>},
+        <span class="st">"zero_optimization"</span>: {<span class="st">"stage"</span>: <span class="st">1</span>},
+    }
+)`,
+  insight:"The bubble fraction formula (stages−1)/(stages+M−1) shows you exactly how many micro-batches you need to amortise pipeline idle time. At 4 stages you need M≥16 micro-batches to keep bubbles below 20%. If your global batch size does not divide evenly into that many micro-batches, you are wasting GPU cycles. The subtler problem is peak activation memory: the 1F1B (one-forward-one-backward) schedule that DeepSpeed uses interleaves forward and backward passes so that only one stage worth of activations is live at a time — much better than the naive GPipe schedule which accumulates all forward passes before any backward. Always use 1F1B in production; GPipe's memory profile is impractical for large models.",
+  prompt:"How do I tune the number of micro-batches and pipeline stages to minimise bubble overhead for a specific model size and cluster configuration?"
+},
+
+zero:{
+  title:"ZeRO optimisation — sharding optimizer state across GPUs",
+  tagline:"ZeRO (Zero Redundancy Optimizer) eliminates the memory redundancy in data parallelism. Vanilla DDP stores a full copy of weights, gradients, and optimizer states on every GPU. ZeRO-1 shards optimizer states; ZeRO-2 adds gradient sharding; ZeRO-3 shards weights too. ZeRO-3 enables training models 8–20× larger than DDP on the same hardware, at the cost of more inter-GPU communication. DeepSpeed and FSDP (PyTorch native) both implement ZeRO-3.",
+  tags:['amber','purple','teal'],tn:['memory','training','distributed'],
+  viz(){
+    const gpus=parseInt(document.getElementById('zero-g')?.value??8);
+    const modelB=parseFloat(document.getElementById('zero-mb')?.value??13);
+    const stage=parseInt(document.getElementById('zero-s')?.value??3);
+    const H=SH+10;
+    const paramGB=(modelB*1e9*2)/1e9;
+    const gradGB=paramGB;
+    const optGB=paramGB*6;
+    const totalPerGpuDDP=paramGB+gradGB+optGB;
+    const perGpuFn=(s,n)=>{
+      const p=s>=3?paramGB/n:paramGB;
+      const g=s>=2?gradGB/n:gradGB;
+      const o=s>=1?optGB/n:optGB;
+      return p+g+o;
+    };
+    const stages=[0,1,2,3];
+    const labels=['DDP (none)','ZeRO-1','ZeRO-2','ZeRO-3'];
+    const cols=['#E24B4A','#EF9F27','#7F77DD','#1D9E75'];
+    const maxMem=totalPerGpuDDP*1.05;
+    const barW=(SW-2*SP)/stages.length-14;
+    return`
+<div class="sr"><span style="width:72px">GPU count</span><input type="range" id="zero-g" min="2" max="64" step="2" value="${gpus}" oninput="refresh('zero')"><span class="sv">${gpus} GPUs</span></div>
+<div class="sr"><span style="width:72px">model size</span><input type="range" id="zero-mb" min="1" max="70" step="1" value="${modelB}" oninput="refresh('zero')"><span class="sv">${modelB}B</span></div>
+<div class="sr"><span style="width:72px">ZeRO stage</span><input type="range" id="zero-s" min="0" max="3" step="1" value="${stage}" oninput="refresh('zero')"><span class="sv">stage ${stage}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${stages.map((s,i)=>{
+    const mem=perGpuFn(s,gpus);
+    const bh=(H-60)*(mem/maxMem);
+    const x=SP+i*(barW+14);
+    const isSel=s===stage;
+    const pGB=s>=3?paramGB/gpus:paramGB;
+    const gGB=s>=2?gradGB/gpus:gradGB;
+    const oGB=s>=1?optGB/gpus:optGB;
+    const yBase=H-42;
+    const phOpt=(H-60)*(oGB/maxMem);
+    const phGrad=(H-60)*(gGB/maxMem);
+    const phParam=(H-60)*(pGB/maxMem);
+    return`<rect x="${x}" y="${yBase-phOpt}" width="${barW}" height="${phOpt}" rx="${i===0?'3 3 0 0':'0'}" fill="#EF9F27" opacity="${isSel?0.85:0.4}"/>
+    <rect x="${x}" y="${yBase-phOpt-phGrad}" width="${barW}" height="${phGrad}" rx="0" fill="#7F77DD" opacity="${isSel?0.85:0.4}"/>
+    <rect x="${x}" y="${yBase-phOpt-phGrad-phParam}" width="${barW}" height="${phParam}" rx="3 3 0 0" fill="#534AB7" opacity="${isSel?0.85:0.4}"/>
+    ${isSel?`<rect x="${x-1}" y="${yBase-bh-1}" width="${barW+2}" height="${bh+2}" rx="4" fill="none" stroke="${cols[i]}" stroke-width="2"/>`:``}
+    <text x="${x+barW/2}" y="${H-26}" text-anchor="middle" font-size="9" fill="${cols[i]}" font-weight="${isSel?500:400}">${labels[i]}</text>
+    <text x="${x+barW/2}" y="${H-14}" text-anchor="middle" font-size="9" fill="${isSel?cols[i]:'var(--color-text-tertiary)'}">${mem.toFixed(1)}GB</text>
+    <text x="${x+barW/2}" y="${H-2}" text-anchor="middle" font-size="8" fill="var(--color-text-tertiary)">${(totalPerGpuDDP/mem).toFixed(1)}× less</text>`;
+  }).join('')}
+  <text x="${SP}" y="${SP+4}" font-size="9" fill="#534AB7">■ weights</text>
+  <text x="${SP+56}" y="${SP+4}" font-size="9" fill="#7F77DD">■ gradients</text>
+  <text x="${SP+122}" y="${SP+4}" font-size="9" fill="#EF9F27">■ optimizer</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">per-GPU memory (stage ${stage})</div><div class="mcard-val" style="color:var(--color-text-success)">${perGpuFn(stage,gpus).toFixed(1)} GB</div><div class="mcard-sub">vs ${totalPerGpuDDP.toFixed(1)} GB with vanilla DDP</div></div>
+  <div class="mcard"><div class="mcard-label">memory reduction</div><div class="mcard-val" style="color:var(--color-text-success)">${(totalPerGpuDDP/perGpuFn(stage,gpus)).toFixed(1)}×</div><div class="mcard-sub">ZeRO-${stage} with ${gpus} GPUs</div></div>
+  <div class="mcard"><div class="mcard-label">comms vs DDP</div><div class="mcard-val">${stage===0?'1×':stage===1?'1×':stage===2?'1×':'1.5×'}</div><div class="mcard-sub">${stage===3?'ZeRO-3 adds extra gather for weights':'no extra comm vs DDP'}</div></div>
+</div>`;
+  },
+  code:`<span class="cm"># FSDP (PyTorch native ZeRO-3) — production-ready, no extra dependency</span>
+<span class="kw">from</span> torch.distributed.fsdp <span class="kw">import</span> (
+    FullyShardedDataParallel <span class="kw">as</span> FSDP,
+    MixedPrecision, ShardingStrategy, BackwardPrefetch
+)
+<span class="kw">from</span> torch.distributed.fsdp.wrap <span class="kw">import</span> transformer_auto_wrap_policy
+
+mp_policy = MixedPrecision(
+    param_dtype=torch.bfloat16,
+    reduce_dtype=torch.bfloat16,
+    buffer_dtype=torch.bfloat16,
+)
+model = FSDP(
+    model,
+    sharding_strategy=ShardingStrategy.FULL_SHARD,  <span class="cm"># ZeRO-3</span>
+    mixed_precision=mp_policy,
+    backward_prefetch=BackwardPrefetch.BACKWARD_PRE, <span class="cm"># overlap comm+compute</span>
+    auto_wrap_policy=transformer_auto_wrap_policy,   <span class="cm"># wrap each transformer block</span>
+    device_id=torch.cuda.current_device(),
+)
+<span class="cm"># Saving: gather full weights before saving</span>
+<span class="kw">from</span> torch.distributed.fsdp <span class="kw">import</span> FullStateDictConfig, StateDictType
+<span class="kw">with</span> FSDP.state_dict_type(model, StateDictType.FULL_STATE_DICT,
+        FullStateDictConfig(offload_to_cpu=<span class="st">True</span>, rank0_only=<span class="st">True</span>)):
+    state = model.state_dict()`,
+  insight:"The single most important ZeRO configuration decision is whether to use ZeRO-2 or ZeRO-3. ZeRO-2 shards optimizer states and gradients but keeps full weights on every GPU — communication overhead is identical to DDP, making it almost always a free upgrade. ZeRO-3 additionally shards weights, enabling much larger models, but introduces an extra all-gather before each forward pass to reconstruct weight shards. For models that fit in ZeRO-2 memory, ZeRO-3 is slower with no benefit. The breakeven: if your model fits in GPU memory with ZeRO-2, use ZeRO-2. If it does not fit, ZeRO-3 is the path forward. FSDP's SHARD_GRAD_OP mode is equivalent to ZeRO-2; FULL_SHARD is ZeRO-3.",
+  prompt:"How do I decide between ZeRO-2 and ZeRO-3 for my specific model size and GPU count, and what are the checkpointing implications of each?"
+},
+
+gradck:{
+  title:"Gradient checkpointing — trading compute for memory",
+  tagline:"During the backward pass, PyTorch needs the intermediate activations from the forward pass to compute gradients. For a transformer with 32 layers, activations can consume 10–40 GB depending on sequence length and batch size. Gradient checkpointing discards activations after the forward pass and recomputes them on-the-fly during backprop. This reduces activation memory by 8–10× at the cost of ~30% more compute (one extra forward pass per layer).",
+  tags:['purple','amber','teal'],tn:['memory','training','efficiency'],
+  viz(){
+    const layers=parseInt(document.getElementById('gck-l')?.value??32);
+    const seqLen=parseInt(document.getElementById('gck-sl')?.value??2048);
+    const batchSize=parseInt(document.getElementById('gck-bs')?.value??4);
+    const H=SH+10;
+    const dModel=4096;
+    const bytesPerEl=2;
+    const actPerLayer=(batchSize*seqLen*dModel*bytesPerEl)/1e9;
+    const totalActGB=actPerLayer*layers;
+    const ckActGB=actPerLayer*Math.sqrt(layers);
+    const computeOverhead=0.30;
+    const lVals=ls(1,64,64);
+    const pathFull=pth(lVals,lVals.map(l=>(actPerLayer*l)),1,64,0,totalActGB*1.1,H);
+    const pathCK=pth(lVals,lVals.map(l=>(actPerLayer*Math.sqrt(l))),1,64,0,totalActGB*1.1,H);
+    return`
+<div class="sr"><span style="width:80px">layers</span><input type="range" id="gck-l" min="8" max="80" step="4" value="${layers}" oninput="refresh('gradck')"><span class="sv">${layers}L</span></div>
+<div class="sr"><span style="width:80px">seq length</span><input type="range" id="gck-sl" min="256" max="8192" step="256" value="${seqLen}" oninput="refresh('gradck')"><span class="sv">${seqLen} tok</span></div>
+<div class="sr"><span style="width:80px">batch size</span><input type="range" id="gck-bs" min="1" max="16" step="1" value="${batchSize}" oninput="refresh('gradck')"><span class="sv">bs=${batchSize}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(1,64,[8,16,32,48,64],H)}
+  <path d="${pathFull}" fill="none" stroke="#E24B4A" stroke-width="2"/>
+  <path d="${pathCK}" fill="none" stroke="#7F77DD" stroke-width="2"/>
+  <line x1="${lx(layers,1,64).toFixed(1)}" y1="${SP}" x2="${lx(layers,1,64).toFixed(1)}" y2="${H-SP}" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#E24B4A">without checkpointing: ${totalActGB.toFixed(1)} GB</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="#7F77DD">with checkpointing: ${ckActGB.toFixed(1)} GB</text>
+  <text x="${SP}" y="${H-4}" font-size="10" fill="var(--color-text-tertiary)">x-axis: layers  |  y-axis: activation memory (GB)  |  d_model=4096, fp16</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">activation memory saved</div><div class="mcard-val" style="color:var(--color-text-success)">${(totalActGB-ckActGB).toFixed(1)} GB</div><div class="mcard-sub">${(totalActGB/ckActGB).toFixed(1)}× reduction at ${layers} layers</div></div>
+  <div class="mcard"><div class="mcard-label">compute overhead</div><div class="mcard-val">~${(computeOverhead*100).toFixed(0)}%</div><div class="mcard-sub">one extra forward pass per checkpoint</div></div>
+  <div class="mcard"><div class="mcard-label">when to use</div><div class="mcard-val" style="font-size:12px">${totalActGB>20?'use it — OOM likely':'optional at this config'}</div><div class="mcard-sub">${totalActGB>20?'activations alone exceed 20 GB':'memory is manageable without it'}</div></div>
+</div>`;
+  },
+  code:`<span class="kw">from</span> torch.utils.checkpoint <span class="kw">import</span> checkpoint
+<span class="kw">import</span> torch.nn <span class="kw">as</span> nn
+
+<span class="cm"># Method 1: manual — wrap individual layers or blocks</span>
+<span class="kw">class</span> CheckpointedTransformerLayer(nn.Module):
+    <span class="kw">def</span> __init__(self, layer):
+        super().__init__()
+        self.layer = layer
+
+    <span class="kw">def</span> forward(self, x):
+        <span class="cm"># Activations discarded after forward; recomputed during backward</span>
+        <span class="kw">return</span> checkpoint(self.layer, x, use_reentrant=<span class="st">False</span>)
+
+<span class="cm"># Method 2: HuggingFace — one flag enables checkpointing for all layers</span>
+<span class="kw">from</span> transformers <span class="kw">import</span> AutoModelForCausalLM
+
+model = AutoModelForCausalLM.from_pretrained(<span class="st">"meta-llama/Llama-2-13b-hf"</span>)
+model.gradient_checkpointing_enable()   <span class="cm"># wraps every transformer block</span>
+
+<span class="cm"># Method 3: selective checkpointing — only checkpoint expensive layers</span>
+<span class="cm"># Attention blocks dominate activation memory; FFN blocks dominate compute</span>
+<span class="cm"># Checkpoint attention only for best memory/compute tradeoff</span>
+<span class="kw">for</span> layer <span class="kw">in</span> model.model.layers:
+    layer.self_attn = CheckpointedTransformerLayer(layer.self_attn)`,
+  insight:"The 30% compute overhead figure is a useful rule of thumb, but the real overhead depends on which layers you checkpoint. Attention layers are expensive to recompute (quadratic in sequence length) but save substantial memory. FFN layers are cheaper to recompute but save less memory. Selective checkpointing — only checkpointing attention blocks, not FFN blocks — gives roughly 60% of the memory savings at 15% of the compute overhead. The use_reentrant=False argument to checkpoint() matters: the legacy reentrant mode has subtle bugs with certain layer types and does not support torch.compile. Always use use_reentrant=False for new code.",
+  prompt:"How do I implement selective gradient checkpointing to minimise compute overhead while staying within my GPU memory budget?"
+},
+
+mixed:{
+  title:"Mixed precision training — bf16, fp16, and fp8",
+  tagline:"Full precision (fp32) training is wasteful — modern hardware executes fp16/bf16 matrix multiplies 2–8× faster, and the weights consume half the memory. Mixed precision keeps a fp32 master copy of weights for numerical stability while running forward and backward passes in lower precision. BF16 is the default for modern hardware (A100, H100) because it has the same dynamic range as fp32 and never needs loss scaling. FP16 requires a loss scaler to prevent underflow.",
+  tags:['teal','blue','purple'],tn:['efficiency','training','hardware'],
+  viz(){
+    const dtype=document.getElementById('mp-dt')?.value??'bf16';
+    const modelB=parseFloat(document.getElementById('mp-mb')?.value??13);
+    const H=SH+10;
+    const dtypes=[
+      {name:'fp32',bytes:4,speedup:1.0,stable:1.0,col:'#E24B4A'},
+      {name:'fp16',bytes:2,speedup:2.8,stable:0.75,col:'#EF9F27'},
+      {name:'bf16',bytes:2,speedup:2.8,stable:0.98,col:'#1D9E75'},
+      {name:'fp8',bytes:1,speedup:5.5,stable:0.55,col:'#7F77DD'},
+    ];
+    const sel=dtypes.find(d=>d.name===dtype)||dtypes[2];
+    const weightGB=(modelB*1e9*sel.bytes)/1e9;
+    const masterGB=(modelB*1e9*4)/1e9;
+    const totalGB=weightGB+(dtype!=='fp32'?masterGB:0)+(modelB*1e9*4*3)/1e9;
+    const barH=22,gap=8,startY=14;
+    const metrics=['throughput vs fp32','numerical stability','memory (weights only)'];
+    const maxVals=[6,1,masterGB];
+    const vals=[sel.speedup,sel.stable,weightGB];
+    const mCols=['#1D9E75','#7F77DD','#EF9F27'];
+    return`
+<div class="sr"><span style="width:72px">dtype</span>
+<select id="mp-dt" onchange="refresh('mixed')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">
+${dtypes.map(d=>`<option value="${d.name}" ${d.name===dtype?'selected':''}>${d.name.toUpperCase()}</option>`).join('')}
+</select><span class="sv" style="color:${sel.col}">${dtype.toUpperCase()}</span></div>
+<div class="sr"><span style="width:72px">model size</span><input type="range" id="mp-mb" min="1" max="70" step="1" value="${modelB}" oninput="refresh('mixed')"><span class="sv">${modelB}B</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${metrics.map((m,i)=>{
+    const y=startY+i*(barH+gap);
+    const v=vals[i];const mv=maxVals[i];
+    const bw=(SW-2*SP-160)*(v/mv);
+    const label=i===0?`${v.toFixed(1)}× faster`:i===1?`${(v*100).toFixed(0)}% stable`:`${v.toFixed(1)} GB`;
+    return`<text x="${SP}" y="${y+15}" font-size="11" fill="var(--color-text-secondary)">${m}</text>
+    <rect x="${SP+160}" y="${y}" width="${SW-2*SP-160}" height="${barH}" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>
+    <rect x="${SP+160}" y="${y}" width="${bw.toFixed(1)}" height="${barH}" rx="4" fill="${mCols[i]}" opacity="0.75"/>
+    <text x="${SP+164+bw}" y="${y+15}" font-size="10" fill="${mCols[i]}" font-weight="500">${label}</text>`;
+  }).join('')}
+  <text x="${SP}" y="${H-4}" font-size="10" fill="var(--color-text-tertiary)">${dtype==='fp16'?'fp16: needs loss scaler — use GradScaler':dtype==='fp8'?'fp8: cutting edge, requires H100 + transformer engine':dtype==='bf16'?'bf16: recommended default for A100/H100':'fp32: baseline, use only if bf16 causes divergence'}</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">weight memory</div><div class="mcard-val">${weightGB.toFixed(1)} GB</div><div class="mcard-sub">${modelB}B × ${sel.bytes}B per param</div></div>
+  <div class="mcard"><div class="mcard-label">fp32 master copy</div><div class="mcard-val">${dtype!=='fp32'?masterGB.toFixed(1)+' GB (extra)':'included'}</div><div class="mcard-sub">${dtype!=='fp32'?'needed for optimizer stability':'no master copy needed'}</div></div>
+  <div class="mcard"><div class="mcard-label">recommended for</div><div class="mcard-val" style="font-size:12px">${{fp32:'debugging only',fp16:'V100, older GPUs',bf16:'A100/H100 default',fp8:'H100 frontier training'}[dtype]}</div><div class="mcard-sub">${dtype==='bf16'?'no loss scaling needed':'check hardware support first'}</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> torch
+<span class="kw">from</span> torch.cuda.amp <span class="kw">import</span> autocast, GradScaler
+
+<span class="cm"># BF16: preferred on A100/H100 — no loss scaler needed</span>
+<span class="kw">with</span> autocast(dtype=torch.bfloat16):
+    loss = model(batch)
+loss.backward()
+optimizer.step()
+
+<span class="cm"># FP16: needs GradScaler to prevent underflow in gradients</span>
+scaler = GradScaler()
+<span class="kw">with</span> autocast(dtype=torch.float16):
+    loss = model(batch)
+scaler.scale(loss).backward()
+scaler.unscale_(optimizer)
+torch.nn.utils.clip_grad_norm_(model.parameters(), <span class="st">1.0</span>)
+scaler.step(optimizer)
+scaler.update()
+
+<span class="cm"># HuggingFace Trainer handles all of this automatically</span>
+<span class="kw">from</span> transformers <span class="kw">import</span> TrainingArguments
+args = TrainingArguments(
+    bf16=<span class="st">True</span>,          <span class="cm"># or fp16=True for older hardware</span>
+    tf32=<span class="st">True</span>,          <span class="cm"># A100 TF32 mode: fp32 range, fp16 speed</span>
+    output_dir=<span class="st">"./out"</span>
+)`,
+  insight:"The most consequential mixed-precision choice is bf16 vs fp16, and it is almost always hardware-dependent. BF16 has the same 8-bit exponent range as fp32 — gradients never underflow, so no loss scaler is needed. FP16 has a smaller exponent range and gradients can silently underflow to zero, causing training loss to plateau or diverge. The GradScaler multiplies the loss by a large constant before backprop to keep gradients in fp16 range, then divides before the optimizer step. If you are on A100 or H100, always use bf16 — the loss scaler is a source of subtle bugs and bf16 has equivalent throughput. If you are on V100 or older, fp16 with GradScaler is your only option.",
+  prompt:"How do I diagnose and fix training loss divergence caused by fp16 gradient underflow, and when should I switch to bf16?"
+},
+
+strategy:{
+  title:"Strategy selection — choosing the right parallelism mix",
+  tagline:"Real large-scale training combines all three parallelism types: tensor parallelism within a NVLink node (TP=8), pipeline parallelism across nodes (PP=N), and data parallelism across pipeline replicas (DP=M). The standard formula is: total GPUs = TP × PP × DP. Getting this combination right determines whether your training run is compute-efficient or whether you spend half your GPU budget on communication overhead.",
+  tags:['purple','blue','amber'],tn:['architecture','distributed','planning'],
+  viz(){
+    const totalGPUs=parseInt(document.getElementById('strat-g')?.value??64);
+    const modelB=parseFloat(document.getElementById('strat-mb')?.value??70);
+    const gpuVRAM=parseInt(document.getElementById('strat-v')?.value??80);
+    const H=SH+30;
+    const paramGB=(modelB*1e9*2)/1e9;
+    const optGB=paramGB*6;
+    const minGPUsForModel=Math.ceil((paramGB+optGB/totalGPUs)/gpuVRAM);
+    const tp=Math.min(8,Math.pow(2,Math.ceil(Math.log2(Math.max(1,Math.ceil(paramGB/gpuVRAM))))));
+    const pp=Math.max(1,Math.ceil(Math.ceil(paramGB/gpuVRAM)/tp));
+    const dp=Math.max(1,Math.floor(totalGPUs/(tp*pp)));
+    const used=tp*pp*dp;
+    const wasted=totalGPUs-used;
+    const configs=[
+      {label:`TP=${tp}`,val:tp,col:'#534AB7',desc:'within NVLink node'},
+      {label:`PP=${pp}`,val:pp,col:'#1D9E75',desc:'across nodes'},
+      {label:`DP=${dp}`,val:dp,col:'#EF9F27',desc:'data replicas'},
+      {label:`unused=${wasted}`,val:wasted,col:'#888780',desc:'GPUs wasted'},
+    ];
+    const total=tp*pp*dp+wasted;
+    const barH=22,gap=8,startY=14;
+    return`
+<div class="sr"><span style="width:80px">total GPUs</span><input type="range" id="strat-g" min="8" max="512" step="8" value="${totalGPUs}" oninput="refresh('strategy')"><span class="sv">${totalGPUs} GPUs</span></div>
+<div class="sr"><span style="width:80px">model size</span><input type="range" id="strat-mb" min="7" max="405" step="7" value="${modelB}" oninput="refresh('strategy')"><span class="sv">${modelB}B</span></div>
+<div class="sr"><span style="width:80px">GPU VRAM</span><input type="range" id="strat-v" min="16" max="188" step="8" value="${gpuVRAM}" oninput="refresh('strategy')"><span class="sv">${gpuVRAM} GB</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${configs.map((c,i)=>{
+    const y=startY+i*(barH+gap);
+    const bw=c.val>0?(SW-2*SP-160)*(c.val/total):0;
+    return`<text x="${SP}" y="${y+15}" font-size="11" fill="${c.val>0&&i<3?c.col:'var(--color-text-tertiary)'}" font-weight="${i<3?500:400}">${c.label}</text>
+    <rect x="${SP+160}" y="${y}" width="${SW-2*SP-160}" height="${barH}" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>
+    <rect x="${SP+160}" y="${y}" width="${bw.toFixed(1)}" height="${barH}" rx="4" fill="${c.col}" opacity="${i<3?0.75:0.3}"/>
+    <text x="${SP+164+bw}" y="${y+15}" font-size="10" fill="${c.col}">${c.val} GPUs — ${c.desc}</text>`;
+  }).join('')}
+  <text x="${SW/2}" y="${H-12}" text-anchor="middle" font-size="11" fill="${wasted>0?'var(--color-text-warning)':'var(--color-text-success)'}" font-weight="500">total: TP${tp} × PP${pp} × DP${dp} = ${used} / ${totalGPUs} GPUs used${wasted>0?` (${wasted} wasted — adjust cluster size to ${used})`:'  ✓'}</text>
+  <text x="${SW/2}" y="${H}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">weights: ${paramGB.toFixed(0)} GB  |  min GPUs for model: ${minGPUsForModel}  |  rule: TP≤8 (NVLink), PP×TP=model fit</text>
+</svg>
+<div class="grid3">
+  <div class="mcard"><div class="mcard-label">tensor parallel (TP)</div><div class="mcard-val" style="color:#534AB7">TP=${tp}</div><div class="mcard-sub">within 8-GPU NVLink node — fast sync</div></div>
+  <div class="mcard"><div class="mcard-label">pipeline parallel (PP)</div><div class="mcard-val" style="color:#1D9E75">PP=${pp}</div><div class="mcard-sub">across nodes — hides inter-node latency</div></div>
+  <div class="mcard"><div class="mcard-label">data parallel (DP)</div><div class="mcard-val" style="color:#EF9F27">DP=${dp}</div><div class="mcard-sub">throughput scaling — more data replicas</div></div>
+</div>`;
+  },
+  code:`<span class="cm"># 3D parallelism with Megatron-DeepSpeed</span>
+<span class="cm"># Standard recipe for large model training (GPT-3 / LLaMA scale)</span>
+
+<span class="cm"># torchrun --nnodes=8 --nproc_per_node=8 train.py  (64 GPUs total)</span>
+<span class="cm"># TP=8 (within node NVLink) × PP=4 (across nodes) × DP=2</span>
+
+<span class="kw">import</span> deepspeed
+
+ds_config = {
+    <span class="st">"train_micro_batch_size_per_gpu"</span>: <span class="st">2</span>,
+    <span class="st">"gradient_accumulation_steps"</span>: <span class="st">8</span>,  <span class="cm"># effective batch = 2×8×64 = 1024</span>
+    <span class="st">"bf16"</span>: {<span class="st">"enabled"</span>: <span class="st">True</span>},
+    <span class="st">"zero_optimization"</span>: {
+        <span class="st">"stage"</span>: <span class="st">1</span>,             <span class="cm"># ZeRO-1 within DP group — optimizer shard only</span>
+        <span class="st">"overlap_comm"</span>: <span class="st">True</span>,
+    },
+    <span class="st">"pipeline"</span>: {
+        <span class="st">"stages"</span>: <span class="st">4</span>,
+        <span class="st">"pipe_chunk_mb"</span>: <span class="st">8</span>,     <span class="cm"># micro-batches per pipeline flush</span>
+    },
+}
+
+<span class="cm"># Megatron handles TP internally via column/row parallel layers</span>
+<span class="cm"># DeepSpeed handles PP scheduling and ZeRO</span>
+<span class="cm"># torchrun handles DP process groups</span>`,
+  insight:"The combination that trips up most teams is treating 3D parallelism as three independent decisions. They are coupled: TP must divide evenly into your layer count (TP=8 on a 32-layer model means 4 layers per TP group — fine). PP must divide evenly into your layer count (PP=4 on a 32-layer model means 8 layers per stage). DP is whatever remains. The constraint that bites you: total GPUs must equal TP × PP × DP exactly — if it does not, you waste GPUs. Always work backwards: given total GPUs and GPU VRAM, set TP=8 (fill a NVLink node), set PP to the minimum needed to fit the model, and let DP be the rest. Then size your cluster to be an exact multiple of TP × PP.",
+  prompt:"How do I profile a distributed training run to find whether I am compute-bound, memory-bound, or communication-bound, and which parallelism dimension to expand next?"
+}
+
+};
+
+let cur='ddp';
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  cur=key;
+  if(!silent){document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+  const c=C[key];
+  const tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  document.getElementById('content').innerHTML=`
+    <div class="ctitle">${c.title}</div>
+    <div style="margin:6px 0 14px">${c.tags.map((t,i)=>`<span class="tag ${tm[t]}">${c.tn[i]}</span>`).join('')}</div>
+    <div class="ctag">${c.tagline}</div>
+    ${c.viz()}
+    <div class="twocol">
+      <div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>${c.code}</pre></div>
+      <div><div class="clabel" style="margin-bottom:8px">Architect insight</div><div class="insight">${c.insight}</div>
+      <button class="ask-btn" onclick="sendPrompt('${c.prompt}')">Ask Claude: ${c.prompt.slice(0,42)}... ↗</button></div>
+    </div>`;
+}
+show('ddp',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

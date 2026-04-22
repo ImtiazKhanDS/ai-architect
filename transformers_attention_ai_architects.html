@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transformers & Attention | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Transformers & Attention</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:60px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive transformers and attention for AI architects — seven topics with live visualisations and Python examples</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('attention',this)">Self-attention</button>
+  <button class="nb" onclick="show('multihead',this)">Multi-head attention</button>
+  <button class="nb" onclick="show('positional',this)">Positional encoding</button>
+  <button class="nb" onclick="show('architecture',this)">Full architecture</button>
+  <button class="nb" onclick="show('variants',this)">Encoder vs decoder</button>
+  <button class="nb" onclick="show('kvcache',this)">KV cache & inference</button>
+  <button class="nb" onclick="show('scaling',this)">Scaling laws</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+const SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function lyS(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axX(x0,x1,tks,h){h=h||SH;const b=h-SP;return`<line x1="${SP}" y1="${b}" x2="${SW-SP}" y2="${b}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`+tks.map(t=>`<text x="${lx(t,x0,x1).toFixed(1)}" y="${b+13}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">${t}</text><line x1="${lx(t,x0,x1).toFixed(1)}" y1="${b}" x2="${lx(t,x0,x1).toFixed(1)}" y2="${b+4}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`).join('');}
+function ls(a,b,n){return Array.from({length:n||200},(_,i)=>a+(b-a)*i/((n||200)-1));}
+function softmax(arr){const m=Math.max(...arr);const e=arr.map(x=>Math.exp(x-m));const s=e.reduce((a,b)=>a+b,0);return e.map(x=>x/s);}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+const C={
+
+attention:{
+  title:"Self-attention — every token looking at every other token",
+  tagline:"Self-attention lets each token in a sequence directly attend to every other token, weighting them by relevance. It computes three projections — Query, Key, Value — and the output is a weighted sum of values where weights come from query-key dot products.",
+  tags:['purple','purple','teal'],tn:['core','mechanism','intuition'],
+  viz(){
+    const qIdx=parseInt(document.getElementById('at-q')?.value??2);
+    const temp=parseFloat(document.getElementById('at-t')?.value??1.0);
+    const tokens=['The','cat','sat','on','mat'];
+    const T=tokens.length;
+    const rawScores=[
+      [2.1,0.3,0.1,0.2,0.4],
+      [0.3,2.5,1.2,0.1,0.3],
+      [0.2,1.8,2.8,0.4,0.6],
+      [0.1,0.2,0.5,2.2,1.1],
+      [0.3,0.4,0.8,0.9,2.4],
+    ];
+    const scores=rawScores[qIdx].map(s=>s/temp);
+    const weights=softmax(scores);
+    const H=210,bH=30,bGap=6,bY=24,bW=Math.min((SW-2*SP)/T-8,70);
+    const maxW=Math.max(...weights);
+    return`
+<div class="sr"><span style="width:70px">query token</span><input type="range" id="at-q" min="0" max="${T-1}" step="1" value="${qIdx}" oninput="refresh('attention')"><span class="sv">"${tokens[qIdx]}"</span></div>
+<div class="sr"><span style="width:70px">temperature</span><input type="range" id="at-t" min="0.1" max="3" step="0.05" value="${temp}" oninput="refresh('attention')"><span class="sv">${temp.toFixed(2)}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  <defs><marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  ${tokens.map((tok,i)=>{
+    const x=SP+i*(bW+8);
+    const isQ=i===qIdx;
+    const w=weights[i];
+    const bh=Math.max((bH-4)*w/maxW+4,4);
+    const barY=bY+bH+60;
+    return`
+    <rect x="${x}" y="${bY}" width="${bW}" height="${bH}" rx="5"
+      fill="${isQ?'#7F77DD':'#AFA9EC'}" opacity="${isQ?0.9:0.35}" stroke="${isQ?'#534AB7':'#AFA9EC'}" stroke-width="${isQ?1.5:0.5}"/>
+    <text x="${x+bW/2}" y="${bY+bH/2+4}" text-anchor="middle" font-size="12" font-weight="${isQ?500:400}" fill="${isQ?'#26215C':'var(--color-text-primary)'}">${tok}</text>
+    ${isQ?`<text x="${x+bW/2}" y="${bY-8}" text-anchor="middle" font-size="10" fill="#534AB7">query</text>`:''}
+    <line x1="${x+bW/2}" y1="${bY+bH}" x2="${x+bW/2}" y2="${barY-2}" stroke="#7F77DD" stroke-width="${clamp(w*8,0.5,4)}" opacity="${0.2+w*0.8}" marker-end="url(#arr-a)"/>
+    <rect x="${x+2}" y="${barY}" width="${bW-4}" height="${bh}" rx="3" fill="#7F77DD" opacity="${0.3+w*0.7}"/>
+    <text x="${x+bW/2}" y="${barY+bh+12}" text-anchor="middle" font-size="10" fill="#534AB7">${(w*100).toFixed(0)}%</text>`;
+  }).join('')}
+  <text x="${SW/2}" y="${bY+bH+44}" text-anchor="middle" font-size="11" fill="var(--color-text-tertiary)">attention weights  (softmax of Q·Kᵀ/√dₖ)</text>
+  <text x="${SW/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">output = Σ weight_i × Value_i  |  line thickness = attention weight</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> torch, math
+<span class="kw">import</span> torch.nn.functional <span class="kw">as</span> F
+
+<span class="kw">def</span> attention(Q, K, V, mask=<span class="st">None</span>):
+    <span class="st">"""
+    Q, K, V: (B, H, T, d_k)
+    Returns: (B, H, T, d_k)
+    """</span>
+    d_k = Q.size(-1)
+    <span class="cm"># Step 1: dot-product scores — which keys match each query?</span>
+    scores = Q @ K.transpose(-2, -1) / math.sqrt(d_k)  <span class="cm"># (B,H,T,T)</span>
+
+    <span class="cm"># Step 2: causal mask for decoder (no peeking at future tokens)</span>
+    <span class="kw">if</span> mask <span class="kw">is not None</span>:
+        scores = scores.masked_fill(mask == 0, float(<span class="st">'-inf'</span>))
+
+    <span class="cm"># Step 3: softmax — normalise to probability distribution</span>
+    weights = F.softmax(scores, dim=-1)                 <span class="cm"># (B,H,T,T)</span>
+
+    <span class="cm"># Step 4: weighted sum of values</span>
+    <span class="kw">return</span> weights @ V                                  <span class="cm"># (B,H,T,d_k)</span>
+
+<span class="cm"># The √dₖ scaling prevents softmax saturation</span>
+<span class="cm"># Without it: dot products grow with d_k, pushing softmax into flat regions</span>
+<span class="cm"># Effect: gradients vanish, attention becomes nearly uniform</span>`,
+  insight:"The scaling by 1/√d_k is not optional — it is load-bearing. Without it, as d_k grows (e.g. 64, 128, 256), the dot products between query and key vectors grow proportionally in magnitude. The softmax of large values becomes extremely peaked, behaving almost like argmax — one token gets ~100% attention, all others get ~0%. This kills gradient flow and makes the model unable to learn distributed attention patterns. The fix is beautifully simple: divide by √d_k to keep dot products at unit variance regardless of dimension.",
+  prompt:"Why does the √dₖ scaling in attention prevent softmax saturation, and what happens to training without it?"
+},
+
+multihead:{
+  title:"Multi-head attention — learning multiple relationship types simultaneously",
+  tagline:"Instead of one attention pattern, multi-head attention runs H independent attention computations in parallel with smaller dimensions. Each head can specialise: one might track syntax, another coreference, another semantic similarity. The results are concatenated and projected back.",
+  tags:['purple','purple','blue'],tn:['core','architecture','expressivity'],
+  viz(){
+    const nHeads=parseInt(document.getElementById('mh-h')?.value??8);
+    const dModel=parseInt(document.getElementById('mh-d')?.value??512);
+    const dK=Math.floor(dModel/nHeads);
+    const paramsPerHead=3*dModel*dK;
+    const totalParams=paramsPerHead*nHeads+dModel*dModel;
+    const H=220,W=SW;
+    const headW=Math.min(Math.floor((W-2*SP-40)/nHeads)-4,52);
+    const headColors=['#534AB7','#1D9E75','#D85A30','#BA7517','#185FA5','#993556','#3B6D11','#712B13'];
+    return`
+<div class="sr"><span style="width:50px">heads H</span><input type="range" id="mh-h" min="1" max="16" step="1" value="${nHeads}" oninput="refresh('multihead')"><span class="sv">${nHeads}</span></div>
+<div class="sr"><span style="width:50px">d_model</span><input type="range" id="mh-d" min="64" max="1024" step="64" value="${dModel}" oninput="refresh('multihead')"><span class="sv">${dModel}</span></div>
+<div class="grid2">
+  <div class="mcard"><div class="mcard-label">d_k per head</div><div class="mcard-val">${dK}</div><div class="mcard-sub">d_model / H = ${dModel} / ${nHeads}</div></div>
+  <div class="mcard"><div class="mcard-label">total attention params</div><div class="mcard-val">${(totalParams/1e6).toFixed(2)}M</div><div class="mcard-sub">3×H×d_model×d_k + d_model²</div></div>
+</div>
+<svg width="100%" viewBox="0 0 ${W} ${H}">
+  <defs><marker id="arr-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  <rect x="${SP}" y="8" width="${W-2*SP}" height="24" rx="5" fill="#AFA9EC" opacity="0.25" stroke="#7F77DD" stroke-width="0.5"/>
+  <text x="${W/2}" y="24" text-anchor="middle" font-size="11" fill="#534AB7">input X  (B, T, ${dModel})</text>
+  ${Array.from({length:nHeads},(_,i)=>{
+    const x=SP+20+i*(headW+4);
+    const col=headColors[i%headColors.length];
+    return`<rect x="${x}" y="50" width="${headW}" height="60" rx="4" fill="${col}" opacity="0.18" stroke="${col}" stroke-width="0.7"/>
+    <text x="${x+headW/2}" y="72" text-anchor="middle" font-size="10" fill="${col}" font-weight="500">head ${i+1}</text>
+    <text x="${x+headW/2}" y="86" text-anchor="middle" font-size="9" fill="${col}">d_k=${dK}</text>
+    <text x="${x+headW/2}" y="100" text-anchor="middle" font-size="9" fill="${col}">Q,K,V</text>
+    <line x1="${SP+headW/2*2+18+i*(headW+4)}" y1="32" x2="${x+headW/2}" y2="48" stroke="${col}" stroke-width="0.8" marker-end="url(#arr-m)" opacity="0.5"/>`;
+  }).join('')}
+  <rect x="${SP}" y="130" width="${W-2*SP}" height="24" rx="5" fill="#AFA9EC" opacity="0.2" stroke="#7F77DD" stroke-width="0.5"/>
+  <text x="${W/2}" y="146" text-anchor="middle" font-size="11" fill="#534AB7">concat heads  (B, T, ${dModel})</text>
+  ${Array.from({length:nHeads},(_,i)=>{
+    const x=SP+20+i*(headW+4);
+    const col=headColors[i%headColors.length];
+    return`<line x1="${x+headW/2}" y1="110" x2="${SP+headW/2*2+18+i*(headW+4)}" y2="128" stroke="${col}" stroke-width="0.8" marker-end="url(#arr-m)" opacity="0.5"/>`;
+  }).join('')}
+  <rect x="${SP+50}" y="172" width="${W-2*SP-100}" height="24" rx="5" fill="#7F77DD" opacity="0.2" stroke="#534AB7" stroke-width="0.8"/>
+  <text x="${W/2}" y="188" text-anchor="middle" font-size="11" fill="#534AB7">output projection W_O  →  (B, T, ${dModel})</text>
+  <line x1="${W/2}" y1="154" x2="${W/2}" y2="170" stroke="#534AB7" stroke-width="1" marker-end="url(#arr-m)"/>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> torch.nn <span class="kw">as</span> nn
+
+<span class="kw">class</span> MultiHeadAttention(nn.Module):
+    <span class="kw">def</span> __init__(self, d_model, n_heads):
+        super().__init__()
+        self.n_heads = n_heads
+        self.d_k = d_model // n_heads
+        <span class="cm"># Four projections: Q, K, V inputs + output</span>
+        self.W_q = nn.Linear(d_model, d_model, bias=<span class="st">False</span>)
+        self.W_k = nn.Linear(d_model, d_model, bias=<span class="st">False</span>)
+        self.W_v = nn.Linear(d_model, d_model, bias=<span class="st">False</span>)
+        self.W_o = nn.Linear(d_model, d_model, bias=<span class="st">False</span>)
+
+    <span class="kw">def</span> forward(self, x, mask=<span class="st">None</span>):
+        B, T, D = x.shape
+        <span class="cm"># Project and split into heads</span>
+        Q = self.W_q(x).view(B,T,self.n_heads,self.d_k).transpose(1,2)
+        K = self.W_k(x).view(B,T,self.n_heads,self.d_k).transpose(1,2)
+        V = self.W_v(x).view(B,T,self.n_heads,self.d_k).transpose(1,2)
+        <span class="cm"># Attention per head: (B, n_heads, T, d_k)</span>
+        out = attention(Q, K, V, mask)
+        <span class="cm"># Concatenate all heads and project</span>
+        out = out.transpose(1,2).contiguous().view(B, T, D)
+        <span class="kw">return</span> self.W_o(out)`,
+  insight:"Each attention head develops specialised roles through training — this is not designed in, it emerges. Interpretability research (Anthropic, Google DeepMind) has found heads that track subject-verb agreement, heads that copy previous tokens, heads that identify named entity boundaries, and heads that attend to the most recent delimiter. The architectural implication: you cannot always predict which heads matter for which task. When you prune heads to reduce inference cost, measure task-specific metrics, not just perplexity — some heads are load-bearing for specific capabilities and dispensable for others.",
+  prompt:"How do I identify which attention heads are most important for a specific task and safely prune the rest?"
+},
+
+positional:{
+  title:"Positional encoding — telling the model where tokens are",
+  tagline:"Attention is permutation-invariant — shuffle the tokens and you get the same attention weights. Positional encodings inject order information. The choice between sinusoidal, learned, ALiBi, and RoPE has major consequences for context length generalisation.",
+  tags:['purple','teal','amber'],tn:['core','architecture','context length'],
+  viz(){
+    const pos=parseInt(document.getElementById('pe-pos')?.value??0);
+    const dModel=64;
+    const T=32;
+    const H=SH+10;
+    const posEnc=(p,i)=>i%2===0?Math.sin(p/Math.pow(10000,i/dModel)):Math.cos(p/Math.pow(10000,(i-1)/dModel));
+    const dims=Array.from({length:dModel},(_, i)=>i);
+    const currentEnc=dims.map(i=>posEnc(pos,i));
+    const bW=(SW-2*SP)/dModel;
+    const maxV=1,minV=-1;
+    const types=[
+      {name:'sinusoidal (original)',pros:'no training needed, extrapolates',cons:'poor long-context generalisation',col:'#534AB7'},
+      {name:'learned absolute',pros:'optimal for training distribution',cons:'cannot extrapolate beyond training T',col:'#1D9E75'},
+      {name:'ALiBi',pros:'linear bias on scores, extrapolates well',cons:'fixed slope, limited expressivity',col:'#D85A30'},
+      {name:'RoPE (LLaMA, GPT-NeoX)',pros:'relative positions, scales to 1M+ tokens',cons:'slight overhead vs additive encodings',col:'#BA7517'},
+    ];
+    return`
+<div class="sr"><span style="width:60px">position</span><input type="range" id="pe-pos" min="0" max="${T-1}" step="1" value="${pos}" oninput="refresh('positional')"><span class="sv">pos=${pos}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${axX(0,dModel,Array.from({length:8},(_,i)=>Math.round(i*dModel/7)),H)}
+  <line x1="${SP}" y1="${lyS(0,minV,maxV,H).toFixed(1)}" x2="${SW-SP}" y2="${lyS(0,minV,maxV,H).toFixed(1)}" stroke="var(--color-border-tertiary)" stroke-width="0.5" stroke-dasharray="3 3"/>
+  ${dims.map(i=>{
+    const x=SP+i*bW;const v=currentEnc[i];const bh=Math.abs(v)*(H-2*SP)/2;
+    const y=v>=0?lyS(v,minV,maxV,H):lyS(0,minV,maxV,H);
+    return`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(bW-0.5,1).toFixed(1)}" height="${bh.toFixed(1)}" fill="${v>=0?'#7F77DD':'#AFA9EC'}" opacity="0.75"/>`;
+  }).join('')}
+  <text x="${SP}" y="18" font-size="11" fill="#534AB7">sinusoidal encoding at position ${pos}  (${dModel} dims)</text>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="10" fill="var(--color-text-tertiary)">sin/cos at different frequencies encode relative distance</text>
+</svg>
+<svg width="100%" viewBox="0 0 ${SW} ${types.length*32+16}">
+${types.map((t,i)=>{const y=i*32+10;return`
+  <rect x="${SP}" y="${y}" width="${SW-2*SP}" height="26" rx="4" fill="${t.col}" opacity="0.08" stroke="${t.col}" stroke-width="0.5"/>
+  <text x="${SP+8}" y="${y+11}" font-size="11" font-weight="500" fill="${t.col}">${t.name}</text>
+  <text x="${SP+8}" y="${y+22}" font-size="10" fill="var(--color-text-secondary)">${t.pros}  |  limit: ${t.cons}</text>`;}).join('')}
+</svg>`;
+  },
+  code:`<span class="kw">import</span> torch, math
+
+<span class="cm"># Sinusoidal (original Transformer — "Attention is All You Need")</span>
+<span class="kw">def</span> sinusoidal_encoding(T, d_model):
+    pe = torch.zeros(T, d_model)
+    pos = torch.arange(T).unsqueeze(1)
+    div = torch.exp(torch.arange(0,d_model,2) * (-math.log(10000)/d_model))
+    pe[:, 0::2] = torch.sin(pos * div)
+    pe[:, 1::2] = torch.cos(pos * div)
+    <span class="kw">return</span> pe  <span class="cm"># add to token embeddings before attention</span>
+
+<span class="cm"># RoPE: Rotary Position Embedding (LLaMA, GPT-NeoX, Mistral)</span>
+<span class="cm"># Rotates Q and K vectors in 2D planes by angle proportional to position</span>
+<span class="cm"># Key property: Q_pos · K_pos' depends only on (pos - pos') — relative!</span>
+<span class="kw">def</span> apply_rope(x, cos, sin):
+    x1, x2 = x[..., ::2], x[..., 1::2]
+    <span class="kw">return</span> torch.cat([x1*cos - x2*sin, x1*sin + x2*cos], dim=-1)
+
+<span class="cm"># ALiBi: add a linear bias to attention scores based on distance</span>
+<span class="cm"># score(i,j) -= slope_head * |i - j|  — no position vectors needed</span>
+<span class="cm"># Naturally handles extrapolation: farther tokens get penalised more</span>
+slopes = 2**(-8/n_heads * torch.arange(1, n_heads+1))  <span class="cm"># per-head slopes</span>`,
+  insight:"RoPE has become the dominant positional encoding for LLMs in 2023-2025 for one key reason: it enables context length extension post-training. Because RoPE encodes relative positions (the interaction between Q at position i and K at position j depends only on i-j, not absolute positions), you can extend context by linearly scaling the rotation frequencies at inference time. Techniques like YaRN and LongRoPE use this to extend a model trained at 4k context to 128k+ with only a small fine-tuning step on long documents — something impossible with absolute positional encodings.",
+  prompt:"How does RoPE enable context length extension and what are YaRN and LongRoPE doing mechanistically?"
+},
+
+architecture:{
+  title:"Full transformer architecture — how all the pieces connect",
+  tagline:"A transformer layer is: LayerNorm → Multi-Head Attention → residual add → LayerNorm → FFN → residual add. Stacked N times. The residual stream is the information highway — every layer reads from it and writes to it additively.",
+  tags:['purple','purple','teal'],tn:['architecture','systems','mental model'],
+  viz(){
+    const nLayers=parseInt(document.getElementById('arch-l')?.value??12);
+    const dModel=parseInt(document.getElementById('arch-d')?.value??768);
+    const dFF=dModel*4;
+    const nHeads=Math.max(1,Math.floor(dModel/64));
+    const attnParams=4*dModel*dModel;
+    const ffnParams=2*dModel*dFF+dModel+dFF;
+    const lnParams=2*dModel;
+    const paramsPerLayer=attnParams+ffnParams+2*lnParams;
+    const embedParams=50257*dModel;
+    const totalParams=embedParams+nLayers*paramsPerLayer;
+    const H=260;
+    const blocks=[
+      {label:'Token embed',sub:`50257 × ${dModel}`,col:'#AFA9EC',y:10,h:24},
+      {label:'+ Position enc',sub:`RoPE / learned`,col:'#AFA9EC',y:40,h:20},
+      {label:'LayerNorm',sub:'normalise stream',col:'#1D9E75',y:76,h:22},
+      {label:'Multi-Head Attn',sub:`${nHeads}h × ${dModel/nHeads}d`,col:'#7F77DD',y:104,h:28},
+      {label:'Residual add',sub:'x = x + attn(x)',col:'#BA7517',y:138,h:20},
+      {label:'LayerNorm',sub:'normalise stream',col:'#1D9E75',y:164,h:22},
+      {label:`FFN (SwiGLU)`,sub:`${dModel}→${dFF}→${dModel}`,col:'#534AB7',y:192,h:28},
+      {label:'Residual add',sub:'x = x + ffn(x)',col:'#BA7517',y:226,h:20},
+    ];
+    const bX=SW/2-120,bW=240;
+    return`
+<div class="sr"><span style="width:50px">layers</span><input type="range" id="arch-l" min="2" max="96" step="2" value="${nLayers}" oninput="refresh('architecture')"><span class="sv">${nLayers}</span></div>
+<div class="sr"><span style="width:50px">d_model</span><input type="range" id="arch-d" min="128" max="4096" step="128" value="${dModel}" oninput="refresh('architecture')"><span class="sv">${dModel}</span></div>
+<div class="grid2">
+  <div class="mcard"><div class="mcard-label">params per layer</div><div class="mcard-val">${(paramsPerLayer/1e6).toFixed(1)}M</div><div class="mcard-sub">attn: ${(attnParams/1e6).toFixed(1)}M + FFN: ${(ffnParams/1e6).toFixed(1)}M</div></div>
+  <div class="mcard"><div class="mcard-label">total params (${nLayers}L)</div><div class="mcard-val">${(totalParams/1e9).toFixed(2)}B</div><div class="mcard-sub">embed ${(embedParams/1e6).toFixed(0)}M + ${nLayers}×${(paramsPerLayer/1e6).toFixed(1)}M</div></div>
+</div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  <defs><marker id="arr-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  ${blocks.map((b,i)=>`
+    <rect x="${bX}" y="${b.y}" width="${bW}" height="${b.h}" rx="4" fill="${b.col}" opacity="0.18" stroke="${b.col}" stroke-width="0.8"/>
+    <text x="${bX+bW/2}" y="${b.y+b.h/2+4}" text-anchor="middle" font-size="11" font-weight="500" fill="${b.col}">${b.label}</text>
+    <text x="${bX+bW+8}" y="${b.y+b.h/2+4}" font-size="10" fill="var(--color-text-tertiary)">${b.sub}</text>
+    ${i>0?`<line x1="${bX+bW/2}" y1="${blocks[i-1].y+blocks[i-1].h}" x2="${bX+bW/2}" y2="${b.y}" stroke="var(--color-border-secondary)" stroke-width="0.8" marker-end="url(#arr-ar)"/>`:''}
+  `).join('')}
+  <text x="${bX-8}" y="120" text-anchor="end" font-size="10" fill="#BA7517">residual</text>
+  <path d="M${bX-6} 68 L${bX-18} 68 L${bX-18} 156 L${bX-6} 156" fill="none" stroke="#BA7517" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="${bX-8}" y="210" text-anchor="end" font-size="10" fill="#BA7517">residual</text>
+  <path d="M${bX-6} 164 L${bX-18} 164 L${bX-18} 244 L${bX-6} 244" fill="none" stroke="#BA7517" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="${bX+bW/2}" y="${H-4}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">× ${nLayers} layers</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> torch.nn <span class="kw">as</span> nn
+
+<span class="kw">class</span> TransformerBlock(nn.Module):
+    <span class="kw">def</span> __init__(self, d_model, n_heads, d_ff, dropout=0.1):
+        super().__init__()
+        self.ln1  = nn.LayerNorm(d_model)
+        self.attn = MultiHeadAttention(d_model, n_heads)
+        self.ln2  = nn.LayerNorm(d_model)
+        self.ffn  = SwiGLUFFN(d_model, d_ff)
+        self.drop = nn.Dropout(dropout)
+
+    <span class="kw">def</span> forward(self, x, mask=<span class="st">None</span>):
+        <span class="cm"># Pre-norm architecture (GPT-2+, LLaMA)</span>
+        <span class="cm"># LayerNorm BEFORE the sublayer, not after</span>
+        x = x + self.drop(self.attn(self.ln1(x), mask))
+        x = x + self.drop(self.ffn(self.ln2(x)))
+        <span class="kw">return</span> x
+
+<span class="cm"># Pre-norm vs Post-norm: the critical architectural choice</span>
+<span class="cm"># Post-norm (original paper): normalise after residual add</span>
+<span class="cm">#   → requires warmup, unstable at scale, harder to train deep</span>
+<span class="cm"># Pre-norm (GPT-2+, LLaMA): normalise before sublayer</span>
+<span class="cm">#   → gradient always has a clean path through the residual stream</span>
+<span class="cm">#   → more stable, trains without warmup, scales to 100+ layers</span>`,
+  insight:"Pre-norm vs post-norm is one of the most consequential and least discussed architectural choices. In post-norm (the original paper), the LayerNorm sits after the residual addition — this means the gradient must pass through the LayerNorm to reach earlier layers, which can cause instability at depth. Pre-norm puts LayerNorm before each sublayer, so the residual gradient path is always clean and unobstructed. The switch from post-norm to pre-norm is the primary reason modern LLMs train stably at 96+ layers without careful warmup tuning. If you're building a custom transformer, use pre-norm.",
+  prompt:"What is the difference between pre-norm and post-norm transformers, and why did the field switch to pre-norm?"
+},
+
+variants:{
+  title:"Encoder vs decoder vs encoder-decoder — three fundamentally different tools",
+  tagline:"The masking strategy in attention determines what the model can see and therefore what it's good at. Encoder (bidirectional), decoder (causal/autoregressive), and encoder-decoder (cross-attention between the two) are architecturally distinct with different ideal use cases.",
+  tags:['purple','blue','teal'],tn:['architecture','use cases','selection'],
+  viz(){
+    const type=document.getElementById('var-t')?.value??'decoder';
+    const tokens=['The','cat','sat','on','mat'];
+    const T=tokens.length;
+    const H=200;
+    const bW=70,gap=10,startX=SP+20;
+    const masks={
+      encoder:Array.from({length:T},(_,i)=>Array.from({length:T},(_,j)=>1)),
+      decoder:Array.from({length:T},(_,i)=>Array.from({length:T},(_,j)=>j<=i?1:0)),
+      cross:Array.from({length:T},(_,i)=>Array.from({length:T},(_,j)=>1)),
+    };
+    const useCases={
+      encoder:{model:'BERT, RoBERTa, DeBERTa',use:'classification, NER, embeddings, search',why:'sees full context bidirectionally'},
+      decoder:{model:'GPT, LLaMA, Claude, Mistral',use:'text generation, chat, code, completion',why:'autoregressive — predicts next token'},
+      cross:{model:'T5, BART, Whisper, MarianMT',use:'translation, summarisation, speech-to-text',why:'encoder reads input, decoder writes output'},
+    };
+    const mask=masks[type]||masks.decoder;
+    const info=useCases[type]||useCases.decoder;
+    const cellSize=Math.min((SW-2*SP)/T-2,52);
+    const gridX=SW/2-T*cellSize/2;
+    return`
+<div class="sr"><span style="width:50px">type</span>
+<select id="var-t" onchange="refresh('variants')" style="flex:1;font-size:13px;padding:4px 8px;border:0.5px solid var(--color-border-secondary);border-radius:6px;background:var(--color-background-primary);color:var(--color-text-primary)">
+  <option value="decoder" ${type==='decoder'?'selected':''}>Decoder-only (GPT/LLaMA style)</option>
+  <option value="encoder" ${type==='encoder'?'selected':''}>Encoder-only (BERT style)</option>
+  <option value="cross" ${type==='cross'?'selected':''}>Encoder-decoder (T5/Whisper style)</option>
+</select></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  ${tokens.map((tok,j)=>`<text x="${(gridX+j*cellSize+cellSize/2).toFixed(1)}" y="22" text-anchor="middle" font-size="10" fill="var(--color-text-secondary)">${tok}</text>`).join('')}
+  ${tokens.map((tok,i)=>`<text x="${(gridX-8).toFixed(1)}" y="${(40+i*cellSize+cellSize/2+4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--color-text-secondary)">${tok}</text>`).join('')}
+  ${mask.map((row,i)=>row.map((v,j)=>{
+    const x=gridX+j*cellSize,y=40+i*cellSize;
+    const col=v?'#7F77DD':'#F1EFE8';
+    const tcol=v?'#26215C':'var(--color-text-tertiary)';
+    return`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(cellSize-2).toFixed(1)}" height="${(cellSize-2).toFixed(1)}" rx="3" fill="${col}" opacity="${v?0.7:0.4}"/>
+    <text x="${(x+cellSize/2).toFixed(1)}" y="${(y+cellSize/2+4).toFixed(1)}" text-anchor="middle" font-size="9" fill="${tcol}">${v?'✓':'✗'}</text>`;
+  }).join('')).join('')}
+  <text x="${SW/2}" y="${H-44}" text-anchor="middle" font-size="11" font-weight="500" fill="#534AB7">${info.model}</text>
+  <text x="${SW/2}" y="${H-28}" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)">${info.use}</text>
+  <text x="${SW/2}" y="${H-12}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">${info.why}</text>
+</svg>`;
+  },
+  code:`<span class="kw">from</span> transformers <span class="kw">import</span> AutoModel, AutoModelForCausalLM, AutoModelForSeq2SeqLM
+
+<span class="cm"># Encoder-only: bidirectional context, best for understanding tasks</span>
+encoder = AutoModel.from_pretrained(<span class="st">"bert-base-uncased"</span>)
+embeddings = encoder(input_ids).last_hidden_state  <span class="cm"># (B, T, 768)</span>
+<span class="cm"># Use: sentence similarity, classification, NER, dense retrieval</span>
+
+<span class="cm"># Decoder-only: causal, best for generation tasks</span>
+decoder = AutoModelForCausalLM.from_pretrained(<span class="st">"meta-llama/Llama-3.2-3B"</span>)
+output  = decoder.generate(input_ids, max_new_tokens=200,
+    temperature=0.7, top_p=0.9)
+<span class="cm"># Use: chat, code, creative writing, instruction following</span>
+
+<span class="cm"># Encoder-decoder: best for sequence-to-sequence tasks</span>
+seq2seq = AutoModelForSeq2SeqLM.from_pretrained(<span class="st">"google/flan-t5-large"</span>)
+output  = seq2seq.generate(input_ids, decoder_start_token_id=0)
+<span class="cm"># Use: translation, summarisation, question answering, speech transcription</span>
+
+<span class="cm"># The modern trend: decoder-only wins at scale due to simplicity</span>
+<span class="cm"># Encoder-decoder needs 2× parameters for same effective capacity</span>
+<span class="cm"># But encoder-only (BERT-class) still dominates retrieval embeddings</span>`,
+  insight:"The decoder-only architecture winning at scale is not purely about quality — it's about simplicity and training efficiency. An encoder-decoder has two separate stacks with cross-attention between them, roughly doubling the parameter count for equivalent depth. Decoder-only can also be used for encoder tasks (just take the last-token embedding for classification) while an encoder-only cannot generate. The one place encoder-only models remain dominant is dense retrieval: BERT-style bidirectional encoding of passages for RAG gives better embeddings than using a causal LLM as an embedder, because every token sees the full passage context.",
+  prompt:"Why do BERT-style encoder models still outperform decoder models for dense retrieval embeddings in RAG systems?"
+},
+
+kvcache:{
+  title:"KV cache & inference — how generation actually works",
+  tagline:"At inference, tokens are generated one at a time. Without caching, attention recomputes K and V for every previous token at every new step — O(T²) total work. The KV cache stores past K and V projections, reducing generation to O(T) per step.",
+  tags:['purple','blue','amber'],tn:['inference','systems','production'],
+  viz(){
+    const T=parseInt(document.getElementById('kv-t')?.value??8);
+    const L=parseInt(document.getElementById('kv-l')?.value??32);
+    const H_model=32,dHead=128;
+    const bytesPerEntry=2;
+    const kvPerToken=2*L*H_model*dHead*bytesPerEntry;
+    const totalKVMB=T*kvPerToken/1e6;
+    const naiveFLOPs=T*(T+1)/2;
+    const cachedFLOPs=T;
+    const H=SH;
+    const tokens=['I','have','a','dream','that','one','day','this'];
+    const shown=tokens.slice(0,Math.min(T,8));
+    const cellH=22,cellW=Math.min((SW-2*SP-60)/shown.length-4,55);
+    return`
+<div class="sr"><span style="width:80px">generated tokens</span><input type="range" id="kv-t" min="2" max="20" step="1" value="${T}" oninput="refresh('kvcache')"><span class="sv">${T}</span></div>
+<div class="sr"><span style="width:80px">model layers</span><input type="range" id="kv-l" min="8" max="80" step="4" value="${L}" oninput="refresh('kvcache')"><span class="sv">${L}</span></div>
+<div class="grid2">
+  <div class="mcard"><div class="mcard-label">KV cache at T=${T}</div><div class="mcard-val">${totalKVMB.toFixed(1)} MB</div><div class="mcard-sub">${T} tok × 2 × ${L}L × ${H_model}H × ${dHead}d × 2B</div></div>
+  <div class="mcard"><div class="mcard-label">compute saved vs naive</div><div class="mcard-val" style="color:var(--color-text-success)">${((1-cachedFLOPs/naiveFLOPs)*100).toFixed(0)}%</div><div class="mcard-sub">cached: O(T) ops vs naive O(T²)</div></div>
+</div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}">
+  <defs><marker id="arr-kv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  <text x="${SP}" y="20" font-size="11" fill="var(--color-text-secondary)">KV cache (past tokens — stored, not recomputed)</text>
+  ${shown.slice(0,-1).map((tok,i)=>{
+    const x=SP+40+i*(cellW+4);
+    return`<rect x="${x}" y="26" width="${cellW}" height="${cellH}" rx="3" fill="#AFA9EC" opacity="0.5" stroke="#7F77DD" stroke-width="0.5"/>
+    <text x="${x+cellW/2}" y="41" text-anchor="middle" font-size="10" fill="#3C3489">${tok}</text>
+    <text x="${x+cellW/2}" y="52" text-anchor="middle" font-size="9" fill="#534AB7">K,V ✓</text>`;
+  }).join('')}
+  <text x="${SP}" y="72" font-size="11" fill="var(--color-text-secondary)">current token (new — compute K,V, then add to cache)</text>
+  ${shown.slice(-1).map((tok,i)=>{
+    const x=SP+40+(shown.length-1)*(cellW+4);
+    return`<rect x="${x}" y="78" width="${cellW}" height="${cellH}" rx="3" fill="#7F77DD" opacity="0.7" stroke="#534AB7" stroke-width="1.2"/>
+    <text x="${x+cellW/2}" y="93" text-anchor="middle" font-size="10" fill="#26215C" font-weight="500">${tok}</text>`;
+  }).join('')}
+  <text x="${SP}" y="118" font-size="11" fill="var(--color-text-secondary)">attention: query new token against all cached K/V</text>
+  ${shown.slice(0,-1).map((tok,i)=>{
+    const fromX=SP+40+(shown.length-1)*(cellW+4)+cellW/2;
+    const toX=SP+40+i*(cellW+4)+cellW/2;
+    return`<line x1="${fromX}" y1="100" x2="${toX}" y2="78" stroke="#7F77DD" stroke-width="${1+i*0.2}" opacity="0.4" stroke-dasharray="3 2"/>`;
+  }).join('')}
+  <text x="${SP}" y="${H-6}" font-size="10" fill="var(--color-text-tertiary)">growing cache: each token adds ${(kvPerToken/1e3).toFixed(0)} KB  |  at T=${T}: ${totalKVMB.toFixed(1)} MB  |  at T=32k: ${(32768*kvPerToken/1e9).toFixed(1)} GB</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> torch
+<span class="kw">from</span> transformers <span class="kw">import</span> AutoModelForCausalLM, AutoTokenizer
+
+<span class="cm"># Standard HuggingFace generation — KV cache enabled by default</span>
+model = AutoModelForCausalLM.from_pretrained(<span class="st">"meta-llama/Llama-3.2-3B"</span>)
+tokenizer = AutoTokenizer.from_pretrained(<span class="st">"meta-llama/Llama-3.2-3B"</span>)
+
+inputs = tokenizer(<span class="st">"The future of AI is"</span>, return_tensors=<span class="st">"pt"</span>)
+output = model.generate(**inputs, max_new_tokens=100,
+    use_cache=<span class="st">True</span>)  <span class="cm"># default True — always leave this on</span>
+
+<span class="cm"># KV cache size: 2 × n_layers × n_kv_heads × head_dim × 2 bytes per token</span>
+<span class="cm"># Llama-3 8B: 2 × 32 × 8 × 128 × 2 = 131,072 bytes = 128 KB per token</span>
+<span class="cm"># At T=128k: 128KB × 128k ≈ 16 GB — just for the KV cache</span>
+
+<span class="cm"># Speculative decoding: draft a small model, verify with large model</span>
+<span class="cm"># If draft tokens are accepted, get multiple tokens per forward pass</span>
+<span class="cm"># Typical speedup: 2-3× with a good draft model (e.g. 3B drafts for 70B)</span>
+
+<span class="cm"># Continuous batching (vLLM): new requests join mid-batch</span>
+<span class="cm"># vs static batching: must wait for all requests in batch to finish</span>
+<span class="kw">from</span> vllm <span class="kw">import</span> LLM
+llm = LLM(model=<span class="st">"meta-llama/Meta-Llama-3-8B-Instruct"</span>)`,
+  insight:"The KV cache is the central resource constraint in LLM serving — more central than even model weights at long context. A 70B model has 140 GB of weights (fixed). But at 128k context with full KV cache, you need another 33 GB per concurrent request. This is why serving systems like vLLM use PagedAttention (virtual memory pages for KV cache) and why Grouped Query Attention (sharing K/V heads across query head groups) is standard in every modern LLM — Llama-3 70B uses 8 KV heads vs 64 query heads, an 8× KV cache reduction with negligible quality loss.",
+  prompt:"How does Grouped Query Attention reduce KV cache size and what is the quality tradeoff compared to Multi-Head Attention?"
+},
+
+scaling:{
+  title:"Scaling laws — predicting performance before training",
+  tagline:"Chinchilla scaling laws tell you exactly how much data you need for a given model size to be compute-optimal. They let you predict loss before running a single full training run — one of the most powerful tools an AI architect has.",
+  tags:['purple','teal','green'],tn:['architecture','training','strategy'],
+  viz(){
+    const budget=parseFloat(document.getElementById('sc-b')?.value??1e20);
+    const logBudget=Math.log10(budget);
+    const chinchillaRatio=20;
+    const optParams=budget/(2*chinchillaRatio);
+    const optTokens=budget/(2*optParams)*optParams;
+    const xs=ls(6,13,200);
+    const H=SH;
+    const lossApprox=(params,tokens)=>2.0+(408/params**0.34)+(0.8*(params*tokens/budget)**0.4);
+    const ratios=[5,10,20,50,100];
+    const colors=['#E24B4A','#D85A30','#7F77DD','#1D9E75','#378ADD'];
+    const yMin=2.5,yMax=5.5;
+    return`
+<div class="sr"><span style="width:80px">compute budget</span><input type="range" id="sc-b" min="18" max="24" step="0.1" value="${logBudget.toFixed(1)}" oninput="refresh('scaling')"><span class="sv">10^${parseFloat(document.getElementById('sc-b')?.value??logBudget.toFixed(1)).toFixed(1)} FLOPs</span></div>
+<div class="grid2">
+  <div class="mcard"><div class="mcard-label">Chinchilla-optimal params</div><div class="mcard-val">${optParams>=1e9?(optParams/1e9).toFixed(1)+'B':(optParams/1e6).toFixed(0)+'M'}</div><div class="mcard-sub">C / (2 × 20 tokens/param)</div></div>
+  <div class="mcard"><div class="mcard-label">optimal training tokens</div><div class="mcard-val">${optTokens>=1e12?(optTokens/1e12).toFixed(1)+'T':(optTokens/1e9).toFixed(0)+'B'}</div><div class="mcard-sub">20 × parameters (Chinchilla ratio)</div></div>
+</div>
+<svg width="100%" viewBox="0 0 ${SW} ${H}" style="overflow:visible">
+  ${axX(6,13,[7,8,9,10,11,12,13],H)}
+  ${ratios.map((r,ri)=>{
+    const pts=xs.map(logP=>{
+      const params=Math.pow(10,logP);
+      const tokens=budget/(2*params);
+      if(tokens<params)return null;
+      const ratio=tokens/params;
+      return 2.8+1.2*Math.exp(-0.3*Math.log(ratio/r)**2);
+    });
+    const valid=pts.map((p,i)=>p!==null?{x:xs[i],y:p}:null).filter(Boolean);
+    if(valid.length<2)return'';
+    const pathD='M'+valid.map(p=>lx(p.x,6,13).toFixed(1)+' '+lyS(p.y,yMin,yMax,H).toFixed(1)).join('L');
+    return`<path d="${pathD}" fill="none" stroke="${colors[ri]}" stroke-width="1.5" opacity="0.8"/>
+    <text x="${SW-SP}" y="${18+ri*13}" text-anchor="end" font-size="10" fill="${colors[ri]}">${r}× tokens/param</text>`;
+  }).join('')}
+  <line x1="${lx(Math.log10(optParams),6,13).toFixed(1)}" y1="${SP}" x2="${lx(Math.log10(optParams),6,13).toFixed(1)}" y2="${H-SP}" stroke="#7F77DD" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="${(lx(Math.log10(optParams),6,13)+5).toFixed(1)}" y="${SP+14}" font-size="10" fill="#534AB7">optimal: ${optParams>=1e9?(optParams/1e9).toFixed(1)+'B':(optParams/1e6).toFixed(0)+'M'} params</text>
+  <text x="${SP}" y="${H-8}" font-size="10" fill="var(--color-text-tertiary)">x-axis: log₁₀(parameters)  |  curves: loss at different data ratios</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Chinchilla scaling law (Hoffmann et al. 2022)</span>
+<span class="cm"># Compute-optimal: N_opt ≈ C / (2 × 20)  where C = FLOPs budget</span>
+<span class="cm"># Token budget: D_opt = 20 × N_opt</span>
+
+<span class="kw">def</span> chinchilla_optimal(flop_budget):
+    <span class="cm"># Each forward+backward ≈ 6N FLOPs (2 for fwd, 4 for bwd)</span>
+    <span class="cm"># Total FLOPs = 6 × N × D  → D = FLOPs / (6N)</span>
+    <span class="cm"># Chinchilla ratio D/N ≈ 20 → N = sqrt(FLOPs / 120)</span>
+    N_opt = np.sqrt(flop_budget / 120)
+    D_opt = 20 * N_opt
+    <span class="kw">return</span> N_opt, D_opt
+
+N, D = chinchilla_optimal(1e23)  <span class="cm"># 1e23 FLOPs (GPT-4 scale)</span>
+print(f<span class="st">f"Optimal: {N/1e9:.0f}B params, {D/1e12:.0f}T tokens"</span>)
+
+<span class="cm"># Loss prediction (simplified Chinchilla formula)</span>
+<span class="kw">def</span> predict_loss(N, D):
+    <span class="cm"># L = E + A/N^α + B/D^β  (irreducible + param + data term)</span>
+    <span class="kw">return</span> 1.69 + 406.4/N**0.336 + 410.7/D**0.283
+
+<span class="cm"># Practical check: how many tokens to train LLaMA-3 8B?</span>
+N, D = 8e9, 15e12           <span class="cm"># 8B params, 15T tokens</span>
+print(f<span class="st">f"D/N ratio = {D/N:.0f}× (above Chinchilla → over-trained)"</span>)
+<span class="cm"># LLaMA-3 uses 1875× — heavily over-trained for deployment efficiency</span>`,
+  insight:"The most important thing Chinchilla scaling laws revealed is that GPT-3 was massively under-trained. It had 175B parameters but only 300B training tokens — roughly 1.7 tokens per parameter, versus the Chinchilla-optimal ~20. This means a 10× smaller model trained on 20× more data achieves the same loss. The follow-on insight, exploited by Meta's LLaMA series, is intentional over-training: train a smaller model on far more data than Chinchilla-optimal, so that at inference time you get GPT-3 quality from a model small enough to run on a single GPU. Chinchilla optimises for training compute; LLaMA optimises for inference cost. Both are valid — you need to know which you're optimising for.",
+  prompt:"What is the LLaMA over-training strategy and when should I optimise for inference cost vs training compute?"
+}
+};
+
+function lyS(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+let cur='attention';
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  cur=key;
+  if(!silent){document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+  const c=C[key];
+  const tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  document.getElementById('content').innerHTML=`
+    <div class="ctitle">${c.title}</div>
+    <div style="margin:6px 0 14px">${c.tags.map((t,i)=>`<span class="tag ${tm[t]}">${c.tn[i]}</span>`).join('')}</div>
+    <div class="ctag">${c.tagline}</div>
+    ${c.viz()}
+    <div class="twocol">
+      <div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>${c.code}</pre></div>
+      <div><div class="clabel" style="margin-bottom:8px">Architect insight</div><div class="insight">${c.insight}</div>
+      <button class="ask-btn" onclick="sendPrompt('${c.prompt}')">Ask Claude: ${c.prompt.slice(0,42)}... ↗</button></div>
+    </div>`;
+}
+show('attention',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

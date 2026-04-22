@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probability & Stats | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Probability & Stats</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#E1F5EE;border-color:#1D9E75;color:#085041}
+@media(prefers-color-scheme:dark){.nb.active{background:#04342C;border-color:#1D9E75;color:#9FE1CB}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:14px}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+code{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:1px 5px;border-radius:4px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#0F6E56}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#534AB7}
+.insight{border-left:3px solid #1D9E75;padding:10px 14px;border-radius:0 8px 8px 0;background:#E1F5EE;font-size:13px;color:#085041;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#04342C;color:#9FE1CB;border-color:#1D9E75}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:44px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-teal{background:#E1F5EE;color:#085041}.t-purple{background:#EEEDFE;color:#3C3489}.t-amber{background:#FAEEDA;color:#633806}
+@media(prefers-color-scheme:dark){.t-teal{background:#04342C;color:#9FE1CB}.t-purple{background:#26215C;color:#CECBF6}.t-amber{background:#412402;color:#FAC775}}
+</style>
+
+<h2 class="sr-only">Interactive probability and statistics concepts for AI architects — six topics with live visualisations and Python examples</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('distributions',this)">Distributions</button>
+  <button class="nb" onclick="show('bayes',this)">Bayesian thinking</button>
+  <button class="nb" onclick="show('mle',this)">MLE & loss functions</button>
+  <button class="nb" onclick="show('calibration',this)">Calibration</button>
+  <button class="nb" onclick="show('clt',this)">CLT & sampling</button>
+  <button class="nb" onclick="show('kl',this)">KL divergence</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+const W=580,H=180;
+
+function gaussPDF(x,mu,sigma){
+  return Math.exp(-0.5*((x-mu)/sigma)**2)/(sigma*Math.sqrt(2*Math.PI));
+}
+function points(fn,x0,x1,n=200){
+  const ps=[];
+  for(let i=0;i<=n;i++){
+    const x=x0+(x1-x0)*i/n;
+    ps.push({x,y:fn(x)});
+  }
+  return ps;
+}
+function toSVG(pts,xRange,yMax,svgW,svgH,pad=20){
+  const [x0,x1]=xRange;
+  const sx=x=>(x-x0)/(x1-x0)*(svgW-2*pad)+pad;
+  const sy=y=>svgH-pad-y/yMax*(svgH-2*pad);
+  return pts.map(p=>`${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(' ');
+}
+function toPath(pts,xRange,yMax,svgW,svgH,pad=20){
+  const [x0,x1]=xRange;
+  const sx=x=>(x-x0)/(x1-x0)*(svgW-2*pad)+pad;
+  const sy=y=>svgH-pad-y/yMax*(svgH-2*pad);
+  return 'M'+pts.map(p=>`${sx(p.x).toFixed(1)} ${sy(p.y).toFixed(1)}`).join('L');
+}
+function axis(x0,x1,svgW,svgH,pad,ticks){
+  const sx=x=>(x-x0)/(x1-x0)*(svgW-2*pad)+pad;
+  const baseY=svgH-pad;
+  let s=`<line x1="${pad}" y1="${baseY}" x2="${svgW-pad}" y2="${baseY}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`;
+  ticks.forEach(t=>{
+    const tx=sx(t);
+    s+=`<line x1="${tx}" y1="${baseY}" x2="${tx}" y2="${baseY+4}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`;
+    s+=`<text x="${tx}" y="${baseY+14}" text-anchor="middle" font-size="11" fill="var(--color-text-tertiary)">${t}</text>`;
+  });
+  return s;
+}
+
+const concepts={
+  distributions:{
+    title:"Probability distributions — the shape of your data",
+    tagline:"Every model output is a distribution, not a number. Choosing the wrong distribution for your loss function is one of the most common architecture mistakes.",
+    tags:['teal','teal','purple'],
+    tnames:['core','training','loss design'],
+    viz:()=>{
+      const mu=parseFloat(document.getElementById('d-mu')?.value||0);
+      const s=parseFloat(document.getElementById('d-sig')?.value||1);
+      const pts=points(x=>gaussPDF(x,mu,s),-5,5);
+      const yMax=gaussPDF(mu,mu,s)*1.1;
+      const pathD=toPath(pts,[-5,5],yMax,W,H);
+      const meanX=20+(mu+5)/10*(W-40);
+      const ax=axis(-5,5,W,H,20,[-4,-2,0,2,4]);
+      return `
+<div style="margin:12px 0 8px">
+<div class="sr"><span style="width:60px">mean μ</span><input type="range" id="d-mu" min="-3" max="3" step="0.1" value="${mu}" oninput="refresh('distributions')"><span class="sv">${mu.toFixed(1)}</span></div>
+<div class="sr"><span style="width:60px">std σ</span><input type="range" id="d-sig" min="0.3" max="3" step="0.1" value="${s}" oninput="refresh('distributions')"><span class="sv">${s.toFixed(1)}</span></div>
+</div>
+<svg width="100%" viewBox="0 0 ${W} ${H}" style="overflow:visible">
+  ${ax}
+  <path d="${pathD}" fill="#E1F5EE" fill-opacity="0.6" stroke="#1D9E75" stroke-width="1.5"/>
+  <line x1="${meanX.toFixed(1)}" y1="20" x2="${meanX.toFixed(1)}" y2="${H-20}" stroke="#0F6E56" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="${(meanX+5).toFixed(1)}" y="32" font-size="11" fill="#0F6E56">μ=${mu.toFixed(1)}</text>
+  <text x="${(meanX+5).toFixed(1)}" y="46" font-size="11" fill="var(--color-text-tertiary)">σ=${s.toFixed(1)}</text>
+  <text x="${W-20}" y="${H-8}" font-size="10" fill="var(--color-text-tertiary)" text-anchor="end">N(μ,σ²)</text>
+</svg>`;
+    },
+    code:`<span class="kw">import</span> torch
+<span class="kw">import</span> torch.distributions <span class="kw">as</span> D
+
+<span class="cm"># Model outputs logits — convert to a distribution</span>
+logits = model(x)                    <span class="cm"># raw scores, shape (B, vocab)</span>
+dist   = D.Categorical(logits=logits)
+
+<span class="cm"># Sampling: temperature changes the distribution shape</span>
+hot  = D.Categorical(logits=logits/0.3)  <span class="cm"># sharper (more certain)</span>
+cold = D.Categorical(logits=logits/1.5)  <span class="cm"># flatter (more random)</span>
+
+<span class="cm"># For regression: Gaussian assumption → MSE loss</span>
+<span class="cm"># For counts:    Poisson → NLL of Poisson</span>
+<span class="cm"># For binary:    Bernoulli → Binary cross-entropy</span>
+dist_gauss = D.Normal(mu_pred, sigma_pred)
+nll = -dist_gauss.log_prob(y_true).mean()`,
+    insight:"An LLM doesn't output a word — it outputs a probability distribution over the entire vocabulary (~50k tokens). Temperature scaling, top-k, and nucleus sampling are all operations on that distribution. When a model 'hallucinates', it's often because the distribution is poorly calibrated, not necessarily because the model is 'wrong' — it's sampling from a high-entropy region.",
+    prompt:"How do temperature, top-k, and nucleus sampling change an LLM's output distribution?"
+  },
+  bayes:{
+    title:"Bayesian thinking — updating beliefs with evidence",
+    tagline:"Bayes' theorem is how you update what you believe when you see data. In AI, this is the foundation of uncertainty, priors, and why your model should never be 100% confident.",
+    tags:['purple','teal','amber'],
+    tnames:['core','uncertainty','architecture'],
+    viz:()=>{
+      const prior=parseFloat(document.getElementById('b-prior')?.value||0.1);
+      const sens=parseFloat(document.getElementById('b-sens')?.value||0.9);
+      const spec=parseFloat(document.getElementById('b-spec')?.value||0.95);
+      const pPos=sens*prior+(1-spec)*(1-prior);
+      const posterior=(sens*prior)/pPos;
+      const barW=(W-60)/2;
+      return `
+<div style="margin:12px 0 8px">
+<div class="sr"><span style="width:120px">prior P(disease)</span><input type="range" id="b-prior" min="0.001" max="0.5" step="0.001" value="${prior}" oninput="refresh('bayes')"><span class="sv">${(prior*100).toFixed(1)}%</span></div>
+<div class="sr"><span style="width:120px">sensitivity</span><input type="range" id="b-sens" min="0.5" max="0.999" step="0.001" value="${sens}" oninput="refresh('bayes')"><span class="sv">${(sens*100).toFixed(0)}%</span></div>
+<div class="sr"><span style="width:120px">specificity</span><input type="range" id="b-spec" min="0.5" max="0.999" step="0.001" value="${spec}" oninput="refresh('bayes')"><span class="sv">${(spec*100).toFixed(0)}%</span></div>
+</div>
+<svg width="100%" viewBox="0 0 ${W} 140">
+  <rect x="30" y="20" width="${(barW*prior).toFixed(1)}" height="44" rx="4" fill="#1D9E75" opacity="0.7"/>
+  <rect x="30" y="20" width="${barW.toFixed(1)}" height="44" rx="4" fill="none" stroke="var(--color-border-secondary)" stroke-width="0.5"/>
+  <text x="30" y="76" font-size="11" fill="var(--color-text-secondary)">Prior</text>
+  <text x="30" y="89" font-size="13" font-weight="500" fill="var(--color-text-primary)">${(prior*100).toFixed(1)}%</text>
+  <text x="${(30+barW/2).toFixed(0)}" y="42" text-anchor="middle" font-size="11" fill="#085041">disease</text>
+
+  <text x="${(W/2).toFixed(0)}" y="52" text-anchor="middle" font-size="18" fill="var(--color-text-tertiary)">+test</text>
+  <line x1="${(W/2-20).toFixed(0)}" y1="50" x2="${(W/2+20).toFixed(0)}" y2="50" stroke="#1D9E75" stroke-width="1"/>
+
+  <rect x="${(W/2+30).toFixed(0)}" y="20" width="${(barW*posterior).toFixed(1)}" height="44" rx="4" fill="#534AB7" opacity="0.7"/>
+  <rect x="${(W/2+30).toFixed(0)}" y="20" width="${barW.toFixed(1)}" height="44" rx="4" fill="none" stroke="var(--color-border-secondary)" stroke-width="0.5"/>
+  <text x="${(W/2+30).toFixed(0)}" y="76" font-size="11" fill="var(--color-text-secondary)">Posterior</text>
+  <text x="${(W/2+30).toFixed(0)}" y="89" font-size="13" font-weight="500" fill="var(--color-text-primary)">${(posterior*100).toFixed(1)}%</text>
+  <text x="${(W/2+30+barW/2).toFixed(0)}" y="42" text-anchor="middle" font-size="11" fill="#3C3489">P(disease|+test)</text>
+  <text x="${W/2}" y="120" text-anchor="middle" font-size="11" fill="var(--color-text-tertiary)">P(B|A) = P(A|B)·P(B) / P(A)</text>
+</svg>`;
+    },
+    code:`<span class="kw">from</span> scipy <span class="kw">import</span> stats
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Bayesian updating: start with a prior, update with data</span>
+<span class="cm"># Classic example: is this model better than baseline?</span>
+
+<span class="cm"># Prior: model is probably not better (sceptical prior)</span>
+prior_better = 0.1
+
+<span class="cm"># Likelihood of seeing this eval result if model IS better</span>
+p_result_if_better   = 0.85
+p_result_if_not      = 0.15
+
+<span class="cm"># Bayes update</span>
+p_result = p_result_if_better*prior_better + p_result_if_not*(1-prior_better)
+posterior = (p_result_if_better * prior_better) / p_result
+<span class="cm"># → use this to decide whether to invest in further evaluation</span>
+
+<span class="cm"># In PyTorch: Bayesian Neural Nets via variational inference</span>
+<span class="kw">import</span> pyro
+<span class="kw">import</span> pyro.distributions <span class="kw">as</span> dist`,
+    insight:"The most practical Bayesian skill for an AI Architect isn't Bayesian neural networks — it's Bayesian *thinking* when evaluating model improvements. A model improving by 2% on an eval sounds good, but if your prior for genuine improvement is low (new approach, small dataset), the posterior probability of a real improvement may still be below 50%. This prevents chasing noise. It also underpins why uncertainty quantification (knowing when your model doesn't know) is an architectural requirement, not a nice-to-have.",
+    prompt:"How do I implement uncertainty quantification in a production LLM system?"
+  },
+  mle:{
+    title:"MLE & loss functions — what training actually optimises",
+    tagline:"Maximum Likelihood Estimation is the mathematical reason cross-entropy loss works. Every loss function is secretly a probability model in disguise.",
+    tags:['teal','teal','purple'],
+    tnames:['core','training','loss design'],
+    viz:()=>{
+      const n=parseInt(document.getElementById('m-n')?.value||20);
+      const mu=parseFloat(document.getElementById('m-mu')?.value||2);
+      const sigma=1.2;
+      let seed=42;
+      const rng=()=>{seed=(seed*1664525+1013904223)&0xffffffff;return (seed>>>0)/0xffffffff};
+      const boxMuller=()=>{const u1=rng(),u2=rng();return Math.sqrt(-2*Math.log(u1+1e-9))*Math.cos(2*Math.PI*u2)};
+      const data=Array.from({length:n},()=>mu+sigma*boxMuller());
+      const xMean=data.reduce((a,b)=>a+b,0)/n;
+      const nllFn=m=>data.reduce((s,x)=>s+0.5*((x-m)/sigma)**2,0)/n;
+      const muRange=[-2,6];
+      const nllPts=points(nllFn,...muRange,100);
+      const nllMax=Math.max(...nllPts.map(p=>p.y));
+      const nllMin=Math.min(...nllPts.map(p=>p.y));
+      const nllRange=nllMax-nllMin+0.1;
+      const pad=24;
+      const sx=x=>(x-muRange[0])/(muRange[1]-muRange[0])*(W-2*pad)+pad;
+      const sy=y=>H-pad-(y-nllMin)/nllRange*(H-2*pad);
+      const pathD='M'+nllPts.map(p=>`${sx(p.x).toFixed(1)} ${sy(p.y).toFixed(1)}`).join('L');
+      const mx=sx(xMean),my=sy(nllFn(xMean));
+      return `
+<div style="margin:12px 0 8px">
+<div class="sr"><span style="width:80px">true mean</span><input type="range" id="m-mu" min="-1" max="5" step="0.1" value="${mu}" oninput="refresh('mle')"><span class="sv">${mu.toFixed(1)}</span></div>
+<div class="sr"><span style="width:80px">n samples</span><input type="range" id="m-n" min="5" max="100" step="1" value="${n}" oninput="refresh('mle')"><span class="sv">${n}</span></div>
+</div>
+<svg width="100%" viewBox="0 0 ${W} ${H}" style="overflow:visible">
+  <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>
+  ${[-2,-1,0,1,2,3,4,5,6].map(t=>`<text x="${sx(t)}" y="${H-pad+14}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">${t}</text>`).join('')}
+  <path d="${pathD}" fill="none" stroke="#1D9E75" stroke-width="1.5"/>
+  <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5" fill="#1D9E75"/>
+  <line x1="${mx.toFixed(1)}" y1="${pad}" x2="${mx.toFixed(1)}" y2="${(H-pad).toFixed(0)}" stroke="#1D9E75" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="${(mx+6).toFixed(1)}" y="${(my-8).toFixed(1)}" font-size="11" fill="#085041">MLE = x̄ = ${xMean.toFixed(2)}</text>
+  <text x="${W-pad}" y="18" text-anchor="end" font-size="11" fill="var(--color-text-tertiary)">NLL (lower = better)</text>
+  ${data.slice(0,40).map(d=>`<line x1="${sx(d).toFixed(1)}" y1="${(H-pad-2)}" x2="${sx(d).toFixed(1)}" y2="${(H-pad+6)}" stroke="#1D9E75" stroke-width="0.8" opacity="0.5"/>`).join('')}
+</svg>`;
+    },
+    code:`<span class="kw">import</span> torch
+<span class="kw">import</span> torch.nn.functional <span class="kw">as</span> F
+
+<span class="cm"># Cross-entropy loss IS negative log-likelihood of Categorical</span>
+logits = model(x)               <span class="cm"># (B, C) — C classes</span>
+ce_loss = F.cross_entropy(logits, y)
+<span class="cm"># Equivalent to: -log P(y | model)</span>
+<span class="cm"># Minimising CE = maximising likelihood of the training data</span>
+
+<span class="cm"># MSE loss IS NLL of a Gaussian with fixed variance</span>
+mse = F.mse_loss(pred, target)
+<span class="cm"># Equivalent to: -log N(target | pred, σ²=0.5)</span>
+
+<span class="cm"># Binary cross-entropy = NLL of Bernoulli</span>
+bce = F.binary_cross_entropy_with_logits(logits, labels)
+
+<span class="cm"># If you want heteroscedastic regression (learn σ too):</span>
+mu, log_sigma = model(x).chunk(2, dim=-1)
+sigma = log_sigma.exp().clamp(min=1e-3)
+nll = -D.Normal(mu, sigma).log_prob(y).mean()`,
+    insight:"When you choose a loss function, you are implicitly choosing a probability model. MSE assumes Gaussian noise with constant variance. Cross-entropy assumes a categorical distribution. If your real data has heavy tails (outliers), MSE will be dominated by those outliers — a Huber loss (which assumes a mix of Gaussian and Laplacian noise) is more appropriate. Understanding this lets you design loss functions from first principles rather than copying from tutorials.",
+    prompt:"When should I use Huber loss vs MSE vs MAE, and how do I derive the right loss for my task?"
+  },
+  calibration:{
+    title:"Calibration — does 70% confidence mean 70% of the time?",
+    tagline:"A calibrated model's confidence scores match real-world frequencies. Overconfident models are one of the top causes of production AI failures.",
+    tags:['amber','teal','teal'],
+    tnames:['production','evaluation','safety'],
+    viz:()=>{
+      const overconf=parseFloat(document.getElementById('c-over')?.value||0.3);
+      const bins=10;
+      const bw=(W-60)/bins;
+      const perfect=Array.from({length:bins},(_,i)=>(i+0.5)/bins);
+      const overconfident=perfect.map(p=>Math.min(1,p+overconf*(1-p)));
+      const underconfident=perfect.map(p=>Math.max(0,p-0.15*(1-p)));
+      const pad=30;
+      const svgH=160;
+      const sx=i=>pad+i*bw+bw/2;
+      const sy=v=>svgH-pad-v*(svgH-2*pad);
+      const lineP='M'+perfect.map((_,i)=>`${sx(i).toFixed(1)} ${sy(perfect[i]).toFixed(1)}`).join('L');
+      const lineO='M'+perfect.map((_,i)=>`${sx(i).toFixed(1)} ${sy(overconfident[i]).toFixed(1)}`).join('L');
+      return `
+<div style="margin:12px 0 8px">
+<div class="sr"><span style="width:120px">overconfidence</span><input type="range" id="c-over" min="0" max="0.5" step="0.01" value="${overconf}" oninput="refresh('calibration')"><span class="sv">+${(overconf*100).toFixed(0)}%</span></div>
+</div>
+<svg width="100%" viewBox="0 0 ${W} ${svgH+20}" style="overflow:visible">
+  <line x1="${pad}" y1="${svgH-pad}" x2="${W-pad}" y2="${svgH-pad}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>
+  <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${svgH-pad}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>
+  <path d="${lineP}" fill="none" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="5 3"/>
+  <path d="${lineO}" fill="none" stroke="#D85A30" stroke-width="2"/>
+  ${overconfident.map((v,i)=>`<rect x="${(sx(i)-bw*0.35).toFixed(1)}" y="${sy(v).toFixed(1)}" width="${(bw*0.7).toFixed(1)}" height="${(sy(0)-sy(v)).toFixed(1)}" fill="#FAECE7" stroke="#D85A30" stroke-width="0.5" rx="2"/>`).join('')}
+  ${perfect.map((_,i)=>`<rect x="${(sx(i)-bw*0.35).toFixed(1)}" y="${sy(perfect[i]).toFixed(1)}" width="${(bw*0.7).toFixed(1)}" height="${(sy(0)-sy(perfect[i])).toFixed(1)}" fill="none" stroke="var(--color-border-secondary)" stroke-width="0.5" stroke-dasharray="3 2" rx="2"/>`).join('')}
+  <text x="${W-pad}" y="${svgH-pad-4}" text-anchor="end" font-size="11" fill="#993C1D">overconfident model</text>
+  <text x="${W-pad}" y="${svgH-pad-18}" text-anchor="end" font-size="11" fill="var(--color-text-tertiary)">perfect calibration</text>
+  <text x="${pad}" y="${svgH+14}" font-size="10" fill="var(--color-text-tertiary)">0%</text>
+  <text x="${W-pad}" y="${svgH+14}" text-anchor="end" font-size="10" fill="var(--color-text-tertiary)">100% confidence →</text>
+</svg>`;
+    },
+    code:`<span class="kw">from</span> sklearn.calibration <span class="kw">import</span> calibration_curve
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Check calibration on your validation set</span>
+probs = model.predict_proba(X_val)[:, 1]
+frac_pos, mean_pred = calibration_curve(y_val, probs, n_bins=10)
+
+<span class="cm"># Expected Calibration Error (ECE) — the key metric</span>
+<span class="kw">def</span> ece(probs, labels, n_bins=10):
+    bins = np.linspace(0, 1, n_bins+1)
+    ece_val = 0
+    <span class="kw">for</span> i <span class="kw">in</span> range(n_bins):
+        mask = (probs >= bins[i]) & (probs < bins[i+1])
+        <span class="kw">if</span> mask.sum() > 0:
+            acc  = labels[mask].mean()
+            conf = probs[mask].mean()
+            ece_val += mask.mean() * abs(acc - conf)
+    <span class="kw">return</span> ece_val
+
+<span class="cm"># Fix overconfidence: temperature scaling (post-hoc)</span>
+T = 1.5   <span class="cm"># tune on validation set</span>
+calibrated_logits = logits / T`,
+    insight:"LLMs are systematically overconfident. A model saying 'I'm 95% sure' should be wrong 5% of the time — most LLMs are wrong far more often at that stated confidence. Temperature scaling is the simplest fix (tune a single scalar T on a held-out set). ECE (Expected Calibration Error) should be a first-class metric in your eval suite alongside accuracy. In high-stakes domains — medical, legal, financial — miscalibrated confidence is a liability risk.",
+    prompt:"How do I measure and fix calibration in a production LLM, and what's an acceptable ECE threshold?"
+  },
+  clt:{
+    title:"Central limit theorem & sampling — why averages behave well",
+    tagline:"The CLT guarantees that means of samples converge to Gaussian, regardless of the underlying distribution. This underpins why stochastic gradient descent works and how to design reliable evals.",
+    tags:['teal','purple','purple'],
+    tnames:['core','training','evaluation'],
+    viz:()=>{
+      const n=parseInt(document.getElementById('cl-n')?.value||30);
+      const samples=parseInt(document.getElementById('cl-s')?.value||500);
+      let seed=1337;
+      const lcg=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/0xffffffff};
+      const sampleMeans=Array.from({length:samples},()=>{
+        let s=0;for(let i=0;i<n;i++)s+=lcg();
+        return s/n;
+      });
+      const mu=0.5,sigma=1/Math.sqrt(12*n);
+      const histBins=30;
+      const lo=mu-4*sigma,hi=mu+4*sigma;
+      const binW=(hi-lo)/histBins;
+      const counts=new Array(histBins).fill(0);
+      sampleMeans.forEach(m=>{const b=Math.floor((m-lo)/binW);if(b>=0&&b<histBins)counts[b]++});
+      const maxCount=Math.max(...counts);
+      const pad=24;const svgW=W;const svgH=H;
+      const sx=x=>(x-lo)/(hi-lo)*(svgW-2*pad)+pad;
+      const sy=v=>svgH-pad-v/maxCount*(svgH-2*pad);
+      const gaussPts=points(x=>gaussPDF(x,mu,sigma),lo,hi,100);
+      const gMax=gaussPDF(mu,mu,sigma);
+      const gPathD='M'+gaussPts.map(p=>`${sx(p.x).toFixed(1)} ${(svgH-pad-(p.y/gMax)*(svgH-2*pad)*0.92).toFixed(1)}`).join('L');
+      return `
+<div style="margin:12px 0 8px">
+<div class="sr"><span style="width:80px">sample size n</span><input type="range" id="cl-n" min="1" max="100" step="1" value="${n}" oninput="refresh('clt')"><span class="sv">${n}</span></div>
+<div class="sr"><span style="width:80px">num samples</span><input type="range" id="cl-s" min="50" max="2000" step="50" value="${samples}" oninput="refresh('clt')"><span class="sv">${samples}</span></div>
+</div>
+<svg width="100%" viewBox="0 0 ${svgW} ${svgH}">
+  <line x1="${pad}" y1="${svgH-pad}" x2="${svgW-pad}" y2="${svgH-pad}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>
+  ${counts.map((c,i)=>{
+    const x=sx(lo+i*binW);const bpx=(hi-lo)/histBins*(svgW-2*pad)/(hi-lo)-1;
+    return `<rect x="${x.toFixed(1)}" y="${sy(c).toFixed(1)}" width="${bpx.toFixed(1)}" height="${(svgH-pad-sy(c)).toFixed(1)}" fill="#1D9E75" opacity="0.4" rx="1"/>`;
+  }).join('')}
+  <path d="${gPathD}" fill="none" stroke="#0F6E56" stroke-width="2"/>
+  <text x="${svgW-pad}" y="18" text-anchor="end" font-size="11" fill="var(--color-text-tertiary)">n=${n}: σ_mean=${sigma.toFixed(3)}</text>
+</svg>`;
+    },
+    code:`<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Why SGD works: each mini-batch is an unbiased gradient estimate</span>
+<span class="cm"># CLT: with enough samples, the mean gradient converges to true gradient</span>
+<span class="cm"># σ of estimate = σ_true / √batch_size</span>
+
+batch_size = 32
+sigma_true = 1.0
+gradient_noise = sigma_true / np.sqrt(batch_size)
+<span class="cm"># batch=32 → noise is 1/√32 ≈ 0.18 of single-sample noise</span>
+
+<span class="cm"># Eval design: how many examples for a reliable accuracy estimate?</span>
+<span class="cm"># For 95% CI of ±1% on ~90% accuracy:</span>
+p = 0.9
+margin = 0.01
+n_needed = int(p * (1-p) / margin**2 * 1.96**2)
+print(f<span class="st">"Need {n_needed} examples"</span>)  <span class="cm"># → 3458</span>
+
+<span class="cm"># Bootstrap confidence intervals for any metric</span>
+<span class="kw">def</span> bootstrap_ci(metric_fn, data, n_boot=1000, ci=0.95):
+    stats = [metric_fn(np.random.choice(data, len(data))) <span class="kw">for</span> _ <span class="kw">in</span> range(n_boot)]
+    lo = np.percentile(stats, (1-ci)/2*100)
+    hi = np.percentile(stats, (1+ci)/2*100)
+    <span class="kw">return</span> lo, hi`,
+    insight:"Two practical CLT applications every architect needs: (1) eval sizing — if you run a 200-example eval and claim 'model A is 2% better', you almost certainly can't distinguish signal from noise. Bootstrap CI is the right tool. (2) batch size effects in training — doubling batch size halves gradient noise, but you need to scale the learning rate accordingly (linear scaling rule), or training will be faster but less stable. The CLT is the math behind both.",
+    prompt:"How does batch size affect training stability and what's the right learning rate scaling rule?"
+  },
+  kl:{
+    title:"KL divergence — measuring the distance between distributions",
+    tagline:"KL divergence is how you measure how different two probability distributions are. It's baked into cross-entropy loss, VAEs, RLHF, and knowledge distillation.",
+    tags:['purple','teal','amber'],
+    tnames:['core','loss design','RLHF'],
+    viz:()=>{
+      const shift=parseFloat(document.getElementById('k-shift')?.value||1.5);
+      const scale=parseFloat(document.getElementById('k-scale')?.value||1.0);
+      const pPts=points(x=>gaussPDF(x,0,1),-5,5);
+      const qPts=points(x=>gaussPDF(x,shift,scale),-5,5);
+      const yMax=Math.max(gaussPDF(0,0,1),gaussPDF(shift,shift,scale))*1.15;
+      const pPath=toPath(pPts,[-5,5],yMax,W,H);
+      const qPath=toPath(qPts,[-5,5],yMax,W,H);
+      const kl=(mu2,s2)=>Math.log(s2)+1/(2*s2**2)*(1+(mu2**2))-0.5;
+      const klVal=Math.max(0,kl(shift,scale));
+      const ax=axis(-5,5,W,H,20,[-4,-2,0,2,4]);
+      return `
+<div style="margin:12px 0 8px">
+<div class="sr"><span style="width:80px">Q mean shift</span><input type="range" id="k-shift" min="-3" max="3" step="0.1" value="${shift}" oninput="refresh('kl')"><span class="sv">${shift.toFixed(1)}</span></div>
+<div class="sr"><span style="width:80px">Q std scale</span><input type="range" id="k-scale" min="0.3" max="3" step="0.1" value="${scale}" oninput="refresh('kl')"><span class="sv">${scale.toFixed(1)}×</span></div>
+</div>
+<svg width="100%" viewBox="0 0 ${W} ${H}" style="overflow:visible">
+  ${ax}
+  <path d="${pPath}" fill="#E1F5EE" fill-opacity="0.5" stroke="#1D9E75" stroke-width="1.5"/>
+  <path d="${qPath}" fill="#EEEDFE" fill-opacity="0.5" stroke="#7F77DD" stroke-width="1.5"/>
+  <text x="44" y="36" font-size="11" fill="#0F6E56">P (reference)</text>
+  <text x="44" y="50" font-size="11" fill="#534AB7">Q (model)</text>
+  <text x="${W-24}" y="36" text-anchor="end" font-size="13" font-weight="500" fill="${klVal>1?'#D85A30':'#1D9E75'}">KL(P‖Q) = ${klVal.toFixed(3)}</text>
+  <text x="${W-24}" y="50" text-anchor="end" font-size="11" fill="var(--color-text-tertiary)">${klVal<0.1?'well matched':klVal<0.5?'moderate gap':klVal<2?'notable gap':'large divergence'}</text>
+</svg>`;
+    },
+    code:`<span class="kw">import</span> torch
+<span class="kw">import</span> torch.nn.functional <span class="kw">as</span> F
+
+<span class="cm"># KL divergence in RLHF: penalise drifting from reference model</span>
+<span class="cm"># reward = task_reward - β * KL(π_RL ‖ π_ref)</span>
+log_p_ref = ref_model(tokens).log_softmax(-1)
+log_p_rl  = rl_model(tokens).log_softmax(-1)
+kl = F.kl_div(log_p_ref, log_p_rl.exp(), reduction=<span class="st">'batchmean'</span>)
+reward = task_score - beta * kl  <span class="cm"># β controls how far RL can deviate</span>
+
+<span class="cm"># Cross-entropy = H(P) + KL(P ‖ Q)  where H(P) is entropy of true labels</span>
+<span class="cm"># Minimising CE ≡ minimising KL(data ‖ model)</span>
+ce = F.cross_entropy(logits, targets)
+
+<span class="cm"># Knowledge distillation: match student to teacher distribution</span>
+T = 4.0  <span class="cm"># temperature</span>
+kl_distill = F.kl_div(
+    F.log_softmax(student_logits/T, dim=-1),
+    F.softmax(teacher_logits/T, dim=-1),
+    reduction=<span class="st">'batchmean'</span>
+) * T**2`,
+    insight:"KL divergence is non-symmetric — KL(P‖Q) ≠ KL(Q‖P). In RLHF, the direction matters: you penalise KL(RL model ‖ reference) to stop the model from straying too far from the base model while chasing reward. In knowledge distillation, you minimise KL(teacher ‖ student) so the student learns to match the teacher's full distribution, not just the argmax. Getting the direction wrong gives you a model that either collapses (mode-seeking) or spreads too thin (mean-seeking).",
+    prompt:"Why does the direction of KL divergence matter in RLHF, and what happens if you reverse it?"
+  }
+};
+
+let current='distributions';
+function refresh(key){show(key,null,true);}
+
+function show(key,btn,silent){
+  current=key;
+  if(!silent){
+    document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+    if(btn)btn.classList.add('active');
+  }
+  const c=concepts[key];
+  const tcols=['t-teal','t-purple','t-amber'];
+  document.getElementById('content').innerHTML=`
+    <div class="ctitle">${c.title}</div>
+    <div style="margin:6px 0 14px">${c.tags.map((t,i)=>`<span class="tag ${tcols[i]}">${c.tnames[i]}</span>`).join('')}</div>
+    <div class="ctag">${c.tagline}</div>
+    ${c.viz()}
+    <div class="twocol">
+      <div>
+        <div class="clabel" style="margin-bottom:8px">Python example</div>
+        <pre>${c.code}</pre>
+      </div>
+      <div>
+        <div class="clabel" style="margin-bottom:8px">Architect insight</div>
+        <div class="insight">${c.insight}</div>
+        <button class="ask-btn" onclick="sendPrompt('${c.prompt}')">Ask Claude: ${c.prompt.slice(0,42)}... ↗</button>
+      </div>
+    </div>`;
+}
+
+show('distributions',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

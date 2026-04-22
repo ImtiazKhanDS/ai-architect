@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Storage & Formats | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Storage & Formats</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EEEDFE;border-color:#7F77DD;color:#26215C}
+@media(prefers-color-scheme:dark){.nb.active{background:#26215C;border-color:#7F77DD;color:#CECBF6}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#534AB7}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#0F6E56}
+.insight{border-left:3px solid #7F77DD;padding:10px 14px;border-radius:0 8px 8px 0;background:#EEEDFE;font-size:13px;color:#26215C;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#26215C;color:#CECBF6;border-color:#7F77DD}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:64px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}.t-blue{background:#E6F1FB;color:#0C447C}.t-green{background:#EAF3DE;color:#27500A}
+@media(prefers-color-scheme:dark){.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}.t-blue{background:#042C53;color:#B5D4F4}.t-green{background:#173404;color:#C0DD97}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4}
+</style>
+
+<h2 class="sr-only">Interactive storage and formats reference for AI architects covering file formats, columnar storage, lakehouses, vector databases, object storage, serialisation, and storage tiering</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('formats',this)">File formats</button>
+  <button class="nb" onclick="show('columnar',this)">Columnar storage</button>
+  <button class="nb" onclick="show('lakehouse',this)">Lakehouses</button>
+  <button class="nb" onclick="show('vector',this)">Vector databases</button>
+  <button class="nb" onclick="show('object',this)">Object storage</button>
+  <button class="nb" onclick="show('serial',this)">Serialisation</button>
+  <button class="nb" onclick="show('tiering',this)">Storage tiering</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+const SW=580,SH=185,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yMin,yMax,h){h=h||SH;return(h-SP)-((y-yMin)/(yMax-yMin))*(h-2*SP);}
+function axX(x0,x1,tks,h,fmt){h=h||SH;var b=h-SP;return'<line x1="'+SP+'" y1="'+b+'" x2="'+(SW-SP)+'" y2="'+b+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>'+tks.map(function(t){return'<text x="'+lx(t,x0,x1).toFixed(1)+'" y="'+(b+13)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">'+(fmt?fmt(t):t)+'</text><line x1="'+lx(t,x0,x1).toFixed(1)+'" y1="'+b+'" x2="'+lx(t,x0,x1).toFixed(1)+'" y2="'+(b+4)+'" stroke="var(--color-border-secondary)" stroke-width="0.5"/>';}).join('');}
+function ls(a,b,n){return Array.from({length:n||200},function(_,i){return a+(b-a)*i/((n||200)-1);});}
+function pth(xs,ys,x0,x1,yMin,yMax,h){h=h||SH;return'M'+xs.map(function(x,i){return lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yMin,yMax,h).toFixed(1);}).join('L');}
+function rng(seed,n){var s=seed;return Array.from({length:n},function(){s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;});}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function fmt2(n){return n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'K':n.toFixed(0);}
+
+var C={
+
+formats:{
+  title:"File formats -- choosing the right container for your data",
+  tagline:"Format choice is irreversible at scale. CSV chosen for convenience at 10 GB becomes a serious operational problem at 10 TB. The key axes are: row-oriented vs columnar (columnar wins for analytics and ML training), compression ratio, read speed, schema enforcement, and ecosystem support. Parquet is the default for ML datasets. Arrow is the default for in-memory transfer. JSON is for APIs and configuration only -- never for large datasets.",
+  tags:['blue','purple','amber'],tn:['formats','storage','performance'],
+  viz:function(){
+    var H=SH+20;
+    var rowsM=parseInt(document.getElementById('fmt-r')?document.getElementById('fmt-r').value:10);
+    var cols=parseInt(document.getElementById('fmt-c')?document.getElementById('fmt-c').value:50);
+    var fmts=[
+      {name:'CSV',readX:1.0,writeX:1.0,compress:1.0,schema:false,col:'#888780'},
+      {name:'JSON',readX:0.4,writeX:0.7,compress:0.85,schema:false,col:'#B4B2A9'},
+      {name:'Parquet',readX:9.0,writeX:3.5,compress:0.12,schema:true,col:'#7F77DD'},
+      {name:'Arrow',readX:18.0,writeX:7.0,compress:0.30,schema:true,col:'#1D9E75'},
+      {name:'HDF5',readX:6.0,writeX:4.0,compress:0.18,schema:true,col:'#EF9F27'},
+      {name:'Avro',readX:3.5,writeX:3.0,compress:0.25,schema:true,col:'#D85A30'},
+    ];
+    var csvGB=(rowsM*1e6*cols*8)/1e9;
+    var maxRead=19;
+    var barW=(SW-2*SP)/fmts.length-10;
+    var H2=H-60;
+    return '<div class="sr"><span style="width:72px">rows (M)</span><input type="range" id="fmt-r" min="1" max="1000" step="10" value="'+rowsM+'" oninput="refresh(\'formats\')"><span class="sv">'+rowsM+'M</span></div>'+
+    '<div class="sr"><span style="width:72px">columns</span><input type="range" id="fmt-c" min="5" max="500" step="5" value="'+cols+'" oninput="refresh(\'formats\')"><span class="sv">'+cols+' cols</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    fmts.map(function(f,i){
+      var x=SP+i*(barW+10);
+      var readH=H2*(f.readX/maxRead);
+      var sizeGB=(csvGB*f.compress).toFixed(1);
+      return '<rect x="'+x+'" y="'+(H2+20-readH)+'" width="'+(barW/2-2)+'" height="'+readH+'" rx="3" fill="'+f.col+'" opacity="0.75"/>'+
+      '<rect x="'+(x+barW/2+2)+'" y="'+(H2+20-H2*f.compress*0.8)+'" width="'+(barW/2-2)+'" height="'+(H2*f.compress*0.8)+'" rx="3" fill="'+f.col+'" opacity="0.40"/>'+
+      (f.schema?'<circle cx="'+(x+barW/2)+'" cy="'+(H2+32)+'" r="4" fill="'+f.col+'" opacity="0.8"/>':'<text x="'+(x+barW/2)+'" y="'+(H2+35)+'" text-anchor="middle" font-size="9" fill="#888780">-</text>')+
+      '<text x="'+(x+barW/2)+'" y="'+(H2+46)+'" text-anchor="middle" font-size="9" fill="'+f.col+'">'+f.name+'</text>'+
+      '<text x="'+(x+barW/2)+'" y="'+(H2+58)+'" text-anchor="middle" font-size="8" fill="var(--color-text-tertiary)">'+sizeGB+' GB</text>';
+    }).join('')+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="10" fill="var(--color-text-tertiary)">left bar = read speed (relative) | right bar = storage size | dot = schema enforcement</text>'+
+    '<text x="'+SP+'" y="'+(H2+10)+'" font-size="9" fill="var(--color-text-tertiary)">CSV baseline: '+csvGB.toFixed(0)+' GB uncompressed</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    '<div class="mcard"><div class="mcard-label">recommended for ML training</div><div class="mcard-val">Parquet</div><div class="mcard-sub">columnar, compressed, predicate pushdown</div></div>'+
+    '<div class="mcard"><div class="mcard-label">recommended for in-memory</div><div class="mcard-val">Arrow</div><div class="mcard-sub">zero-copy between pandas, Spark, models</div></div>'+
+    '<div class="mcard"><div class="mcard-label">Parquet vs CSV size</div><div class="mcard-val" style="color:var(--color-text-success)">'+(1/0.12).toFixed(0)+'x smaller</div><div class="mcard-sub">stop using CSV for anything over 1M rows</div></div>'+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> pandas <span class="kw">as</span> pd\n<span class="kw">import</span> pyarrow <span class="kw">as</span> pa\n<span class="kw">import</span> pyarrow.parquet <span class="kw">as</span> pq\n\n<span class="cm"># Parquet: columnar, compressed, predicate pushdown</span>\n<span class="cm"># Read only needed columns -- massive speedup on wide tables</span>\ndf = pd.read_parquet(\n    <span class="st">"s3://bucket/data/"</span>,\n    columns=[<span class="st">"text"</span>, <span class="st">"label"</span>, <span class="st">"score"</span>],\n    filters=[(<span class="st">"date"</span>, <span class="st">">"</span>, <span class="st">"2024-01-01"</span>)],  <span class="cm"># pushed to storage layer</span>\n)\n\n<span class="cm"># Write with tuned row group size (128MB is a good default)</span>\npq.write_table(\n    pa.Table.from_pandas(df),\n    <span class="st">"output.parquet"</span>,\n    row_group_size=<span class="st">128 * 1024 * 1024</span>,\n    compression=<span class="st">"snappy"</span>,   <span class="cm"># fast decompression for ML workloads</span>\n)\n\n<span class="cm"># Arrow: zero-copy in-memory -- no serialisation overhead</span>\ntable = pa.Table.from_pandas(df)\n<span class="cm"># Pass directly to PyTorch Dataset -- no copy</span>\n<span class="kw">class</span> ArrowDataset(torch.utils.data.Dataset):\n    <span class="kw">def</span> __init__(self, table):\n        self.table = table\n    <span class="kw">def</span> __len__(self): <span class="kw">return</span> len(self.table)\n    <span class="kw">def</span> __getitem__(self, i):\n        <span class="kw">return</span> {k: v[0] <span class="kw">for</span> k, v <span class="kw">in</span> self.table.slice(i,<span class="st">1</span>).to_pydict().items()}',
+  insight:"The format decision that causes the most migration pain is using CSV or JSON for large datasets because they are human-readable. At 10 GB a CSV is annoying -- slow reads, no schema, poor compression. At 1 TB it is a serious operational problem: full table scans on every query, no predicate pushdown, 8x the storage cost of Parquet. The migration cost grows with data volume, and live migrations require careful dual-write strategies. Arrow is the format most teams discover too late: it eliminates the serialisation cost between your data pipeline and your model training loop entirely. A dataset that takes 45 seconds to load from Parquet into a PyTorch DataLoader can be accessed in under 2 seconds via Arrow memory-mapped files.",
+  prompt:"How do I migrate a production ML pipeline from CSV to Parquet with zero downtime and validate the migration did not change any values?"
+},
+
+columnar:{
+  title:"Columnar storage -- why column orientation wins for ML",
+  tagline:"Row-oriented storage (PostgreSQL, MySQL) stores each row contiguously -- optimal for OLTP where you read full records. Columnar storage (Parquet, Arrow, DuckDB) stores each column contiguously -- optimal for analytics and ML where you read specific columns across millions of rows. For ML training on a 200-column table where your model uses 20 features, columnar storage reads 10x less data from disk than row-oriented. This is the single biggest I/O win available without changing your model.",
+  tags:['purple','teal','blue'],tn:['columnar','performance','storage'],
+  viz:function(){
+    var H=SH+10;
+    var nCols=parseInt(document.getElementById('col-nc')?document.getElementById('col-nc').value:200);
+    var usedCols=parseInt(document.getElementById('col-uc')?document.getElementById('col-uc').value:20);
+    var rowsM=parseFloat(document.getElementById('col-r')?document.getElementById('col-r').value:100);
+    var bytesPerVal=8;
+    var totalGB=(rowsM*1e6*nCols*bytesPerVal)/1e9;
+    var rowReadGB=totalGB;
+    var colReadGB=(rowsM*1e6*usedCols*bytesPerVal)/1e9;
+    var speedup=rowReadGB/colReadGB;
+    var xs=ls(1,nCols,nCols);
+    var pathRow=pth(xs,xs.map(function(){return rowReadGB;}),1,nCols,0,rowReadGB*1.1,H);
+    var pathCol=pth(xs,xs.map(function(x){return(rowsM*1e6*x*bytesPerVal)/1e9;}),1,nCols,0,rowReadGB*1.1,H);
+    var cutX=lx(usedCols,1,nCols);
+    return '<div class="sr"><span style="width:80px">total cols</span><input type="range" id="col-nc" min="10" max="500" step="10" value="'+nCols+'" oninput="refresh(\'columnar\')"><span class="sv">'+nCols+' cols</span></div>'+
+    '<div class="sr"><span style="width:80px">cols used</span><input type="range" id="col-uc" min="1" max="'+nCols+'" step="1" value="'+Math.min(usedCols,nCols)+'" oninput="refresh(\'columnar\')"><span class="sv">'+Math.min(usedCols,nCols)+' used</span></div>'+
+    '<div class="sr"><span style="width:80px">rows (M)</span><input type="range" id="col-r" min="1" max="1000" step="10" value="'+rowsM+'" oninput="refresh(\'columnar\')"><span class="sv">'+rowsM+'M</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'" style="overflow:visible">'+
+    axX(1,nCols,[Math.floor(nCols/4),Math.floor(nCols/2),Math.floor(3*nCols/4),nCols],H)+
+    '<path d="'+pathRow+'" fill="none" stroke="#E24B4A" stroke-width="2"/>'+
+    '<path d="'+pathCol+'" fill="none" stroke="#7F77DD" stroke-width="2"/>'+
+    '<line x1="'+cutX.toFixed(1)+'" y1="'+SP+'" x2="'+cutX.toFixed(1)+'" y2="'+(H-SP)+'" stroke="var(--color-border-secondary)" stroke-width="1.5" stroke-dasharray="3 2"/>'+
+    '<text x="'+(cutX+4)+'" y="'+(SP+12)+'" font-size="9" fill="var(--color-text-tertiary)">'+Math.min(usedCols,nCols)+' cols used</text>'+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="#E24B4A">row-oriented: reads '+rowReadGB.toFixed(1)+' GB always</text>'+
+    '<text x="'+(SW-SP)+'" y="32" text-anchor="end" font-size="11" fill="#7F77DD">columnar: reads '+colReadGB.toFixed(1)+' GB ('+Math.min(usedCols,nCols)+'/'+nCols+' cols)</text>'+
+    '<text x="'+SP+'" y="'+(H-4)+'" font-size="10" fill="var(--color-text-tertiary)">x-axis: columns selected | y-axis: data read from disk</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    '<div class="mcard"><div class="mcard-label">I/O reduction</div><div class="mcard-val" style="color:var(--color-text-success)">'+speedup.toFixed(1)+'x less</div><div class="mcard-sub">columnar reads '+Math.min(usedCols,nCols)+' of '+nCols+' columns</div></div>'+
+    '<div class="mcard"><div class="mcard-label">data read</div><div class="mcard-val">'+colReadGB.toFixed(1)+' GB</div><div class="mcard-sub">vs '+rowReadGB.toFixed(1)+' GB row-oriented</div></div>'+
+    '<div class="mcard"><div class="mcard-label">compression bonus</div><div class="mcard-val">+5-10x</div><div class="mcard-sub">same-type values compress far better than mixed rows</div></div>'+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> duckdb\n<span class="kw">import</span> pyarrow.parquet <span class="kw">as</span> pq\n\n<span class="cm"># DuckDB: columnar engine that queries Parquet directly on S3</span>\n<span class="cm"># No data loading -- pushes predicates and column selection to S3</span>\nconn = duckdb.connect()\ndf = conn.execute(<span class="st">"""\n    SELECT user_id, feature_a, feature_b, label\n    FROM read_parquet(\'s3://bucket/data/*.parquet\')\n    WHERE date >= \'2024-01-01\'\n      AND label IS NOT NULL\n    LIMIT 1000000\n"""</span>).df()\n\n<span class="cm"># Predicate pushdown: only rows + columns matching query are transferred</span>\n<span class="cm"># On a 200-col, 1B-row table selecting 10 cols: ~50x less I/O than Postgres</span>\n\n<span class="cm"># Column projection in Parquet: read only what you need</span>\nschema = pq.read_schema(<span class="st">"data.parquet"</span>)\nprint([f.name <span class="kw">for</span> f <span class="kw">in</span> schema])  <span class="cm"># inspect columns before reading</span>\n\ntable = pq.read_table(\n    <span class="st">"data.parquet"</span>,\n    columns=[<span class="st">"text"</span>, <span class="st">"label"</span>],  <span class="cm"># only materialise needed columns</span>\n    use_threads=<span class="st">True</span>,\n    pre_buffer=<span class="st">True</span>,          <span class="cm"># prefetch for sequential reads</span>\n)',
+  insight:"DuckDB is the most underused tool in the ML data stack. It queries Parquet files directly on S3 with full predicate and column pushdown -- no database server, no data loading, no cluster to manage. A query that selects 10 columns and filters on a date range from a 1 TB Parquet dataset on S3 completes in seconds, not minutes, and transfers a fraction of the data. Teams that discover DuckDB typically eliminate their Spark cluster for all but the largest data preparation jobs. The performance comparison that converts teams: run the same query on a 10 GB Parquet file via pandas read_parquet followed by filter versus DuckDB direct query. The DuckDB query is typically 10-50x faster because it never materialises the filtered-out rows.",
+  prompt:"How do I replace a pandas-based data preparation pipeline with DuckDB to get 10-50x faster feature extraction from Parquet files on S3?"
+},
+
+lakehouse:{
+  title:"Lakehouses -- ACID transactions on object storage",
+  tagline:"Delta Lake, Apache Iceberg, and Apache Hudi add a transaction log on top of Parquet files, giving object storage the properties of a database: atomic writes, concurrent read/write safety, time travel, and schema evolution. For ML, time travel is the killer feature -- you can query the exact dataset as it existed at any past timestamp, making training runs reproducible months later. Delta Lake is the most widely adopted; Iceberg has the broadest multi-engine support.",
+  tags:['amber','purple','teal'],tn:['lakehouse','ACID','reproducibility'],
+  viz:function(){
+    var H=SH+20;
+    var versions=parseInt(document.getElementById('lh-v')?document.getElementById('lh-v').value:8);
+    var daysBack=parseInt(document.getElementById('lh-d')?document.getElementById('lh-d').value:30);
+    var seed=42;
+    var rv=rng(seed,versions*2);
+    var rowCounts=Array.from({length:versions},function(_,i){return Math.floor(50000+i*8000+rv[i]*15000);});
+    var timestamps=Array.from({length:versions},function(_,i){return versions-1-i;});
+    var barW=(SW-2*SP)/versions-8;
+    var maxRows=Math.max.apply(null,rowCounts)*1.1;
+    var targetVersion=Math.max(0,versions-1-Math.floor(daysBack/7));
+    return '<div class="sr"><span style="width:80px">table versions</span><input type="range" id="lh-v" min="3" max="16" step="1" value="'+versions+'" oninput="refresh(\'lakehouse\')"><span class="sv">'+versions+' versions</span></div>'+
+    '<div class="sr"><span style="width:80px">time travel (days)</span><input type="range" id="lh-d" min="0" max="90" step="7" value="'+daysBack+'" oninput="refresh(\'lakehouse\')"><span class="sv">'+daysBack+'d ago</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    rowCounts.map(function(rc,i){
+      var x=SP+i*(barW+8);
+      var bh=(H-70)*(rc/maxRows);
+      var isTgt=i===targetVersion;
+      return '<rect x="'+x+'" y="'+(H-55-bh)+'" width="'+barW+'" height="'+bh+'" rx="4" fill="'+(isTgt?'#EF9F27':'#7F77DD')+'" opacity="'+(isTgt?0.9:0.45)+'"/>'+
+      (isTgt?'<rect x="'+(x-1)+'" y="'+(H-57-bh)+'" width="'+(barW+2)+'" height="'+(bh+2)+'" rx="5" fill="none" stroke="#EF9F27" stroke-width="2"/>':'')+
+      '<text x="'+(x+barW/2)+'" y="'+(H-39)+'" text-anchor="middle" font-size="9" fill="'+(isTgt?'#EF9F27':'var(--color-text-tertiary)')+'">v'+(i+1)+'</text>'+
+      '<text x="'+(x+barW/2)+'" y="'+(H-27)+'" text-anchor="middle" font-size="8" fill="'+(isTgt?'#EF9F27':'var(--color-text-tertiary)')+'">'+(rc/1000).toFixed(0)+'K</text>'+
+      (isTgt?'<text x="'+(x+barW/2)+'" y="'+(H-13)+'" text-anchor="middle" font-size="8" font-weight="500" fill="#EF9F27">'+daysBack+'d ago</text>':'');
+    }).join('')+
+    '<text x="'+(SW/2)+'" y="'+(H-2)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">highlighted version = time-travel target | reproduces exact training dataset</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    '<div class="mcard"><div class="mcard-label">time travel target</div><div class="mcard-val" style="color:#EF9F27">version '+(targetVersion+1)+'</div><div class="mcard-sub">'+rowCounts[targetVersion].toLocaleString()+' rows as of '+daysBack+'d ago</div></div>'+
+    '<div class="mcard"><div class="mcard-label">current vs historical</div><div class="mcard-val">+'+(rowCounts[versions-1]-rowCounts[targetVersion]).toLocaleString()+' rows</div><div class="mcard-sub">added since training run</div></div>'+
+    '<div class="mcard"><div class="mcard-label">ACID guarantee</div><div class="mcard-val">atomic writes</div><div class="mcard-sub">no partial reads during concurrent writes</div></div>'+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> deltalake <span class="kw">import</span> DeltaTable, write_deltalake\n<span class="kw">import</span> pandas <span class="kw">as</span> pd\n\n<span class="cm"># Write -- atomic, no partial reads possible</span>\nwrite_deltalake(<span class="st">"s3://bucket/training-data"</span>, df, mode=<span class="st">"append"</span>)\n\n<span class="cm"># Time travel -- reproduce any historical dataset version</span>\ndt = DeltaTable(<span class="st">"s3://bucket/training-data"</span>)\n\n<span class="cm"># By version number (logged in MLflow at training time)</span>\ndf_v42 = dt.load_as_version(<span class="st">42</span>).to_pandas()\n\n<span class="cm"># By timestamp -- exact dataset at model training time</span>\ndf_at_train = dt.load_with_datetime(<span class="st">"2024-06-01T09:00:00"</span>).to_pandas()\n\n<span class="cm"># Schema evolution -- add column safely without rewriting table</span>\nfrom delta.tables <span class="kw">import</span> DeltaTable <span class="kw">as</span> SparkDeltaTable\n\n<span class="cm"># mergeSchema=True adds new columns without breaking existing readers</span>\ndf_new.write.format(<span class="st">"delta"</span>).option(<span class="st">"mergeSchema"</span>, <span class="st">"true"</span>).mode(<span class="st">"append"</span>).save(path)\n\n<span class="cm"># Log version at training time for reproducibility</span>\n<span class="kw">import</span> mlflow\n<span class="kw">with</span> mlflow.start_run():\n    version = DeltaTable(<span class="st">"s3://bucket/training-data"</span>).version()\n    mlflow.log_param(<span class="st">"delta_version"</span>, version)',
+  insight:"Time travel in Delta Lake solves the reproducibility problem that dataset versioning with DVC partially solves. The difference: DVC tracks which files were used for training by storing content hashes in git. Delta Lake lets you query the dataset as it existed at any past timestamp, even if the underlying files have been compacted or vacuumed. For ML this means: log the Delta table version number and timestamp in MLflow at the start of every training run. Six months later when you need to reproduce that run, load the table at that version and you get the identical dataset. This is the storage-layer foundation of reproducible ML -- it costs nothing extra if you are already using Delta Lake, and it eliminates an entire class of debugging problem.",
+  prompt:"How do I integrate Delta Lake time travel with MLflow to guarantee I can reproduce the exact training dataset for any historical model version six months later?"
+},
+
+vector:{
+  title:"Vector databases -- storing and searching embeddings at scale",
+  tagline:"A vector database stores dense embedding vectors alongside metadata and enables approximate nearest-neighbour (ANN) search in milliseconds. This is the retrieval layer of every RAG system and semantic search application. The key design decisions are: index type (HNSW vs IVF vs flat), distance metric (cosine vs dot product vs L2), metadata filtering strategy, and whether to use a purpose-built store or add vector search to an existing database via pgvector or Elasticsearch.",
+  tags:['teal','blue','purple'],tn:['vector','embeddings','search'],
+  viz:function(){
+    var H=SH+10;
+    var nDocs=parseInt(document.getElementById('vec-n')?document.getElementById('vec-n').value:1000000);
+    var dim=parseInt(document.getElementById('vec-d')?document.getElementById('vec-d').value:1536);
+    var indexType=document.getElementById('vec-i')?document.getElementById('vec-i').value:'hnsw';
+    var configs={
+      flat:{recall:1.0,qps:nDocs>100000?15:800,memMult:1.0,label:'Flat (exact)'},
+      ivf:{recall:0.93,qps:Math.min(4000,600+nDocs/800),memMult:1.05,label:'IVF'},
+      hnsw:{recall:0.97,qps:Math.min(9000,1500+nDocs/300),memMult:1.5,label:'HNSW'},
+      ivfpq:{recall:0.85,qps:Math.min(14000,2500+nDocs/150),memMult:0.22,label:'IVF+PQ'},
+    };
+    var cfg=configs[indexType]||configs.hnsw;
+    var rawGB=(nDocs*dim*4)/1e9;
+    var indexGB=rawGB*cfg.memMult;
+    var metrics=['recall@10','QPS (relative)','memory'];
+    var maxQPS=14000;
+    var vals=[cfg.recall,cfg.qps/maxQPS,1-Math.min(1,indexGB/100)];
+    var cols=['#7F77DD','#1D9E75','#EF9F27'];
+    var barH=22,gap=8,startY=14;
+    var bw=SW-2*SP-130;
+    return '<div class="sr"><span style="width:72px">corpus size</span><input type="range" id="vec-n" min="1000" max="10000000" step="10000" value="'+nDocs+'" oninput="refresh(\'vector\')"><span class="sv">'+fmt2(nDocs)+'</span></div>'+
+    '<div class="sr"><span style="width:72px">dimensions</span><input type="range" id="vec-d" min="128" max="4096" step="128" value="'+dim+'" oninput="refresh(\'vector\')"><span class="sv">'+dim+'d</span></div>'+
+    '<div class="sr"><span style="width:72px">index type</span>'+
+    '<select id="vec-i" onchange="refresh(\'vector\')" style="flex:1;font-size:13px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)">'+
+    Object.keys(configs).map(function(k){return '<option value="'+k+'"'+(k===indexType?' selected':'')+'>'+configs[k].label+'</option>';}).join('')+
+    '</select></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+(H+20)+'">'+
+    metrics.map(function(m,i){
+      var y=startY+i*(barH+gap);
+      var w=(bw*vals[i]).toFixed(1);
+      var label=i===0?(vals[0]*100).toFixed(0)+'%':i===1?cfg.qps.toLocaleString()+' QPS':indexGB.toFixed(1)+' GB';
+      return '<text x="'+SP+'" y="'+(y+15)+'" font-size="11" fill="var(--color-text-secondary)">'+m+'</text>'+
+      '<rect x="'+(SP+130)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="4" fill="var(--color-background-primary)" opacity="0.5"/>'+
+      '<rect x="'+(SP+130)+'" y="'+y+'" width="'+w+'" height="'+barH+'" rx="4" fill="'+cols[i]+'" opacity="0.75"/>'+
+      '<text x="'+(SP+134+parseFloat(w))+'" y="'+(y+15)+'" font-size="10" fill="'+cols[i]+'" font-weight="500">'+label+'</text>';
+    }).join('')+
+    '<text x="'+SP+'" y="'+(H+18)+'" font-size="10" fill="var(--color-text-tertiary)">raw vectors: '+rawGB.toFixed(1)+' GB | index overhead: '+((cfg.memMult-1)*100).toFixed(0)+'% | dim='+dim+'d fp32</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    '<div class="mcard"><div class="mcard-label">index memory</div><div class="mcard-val" style="color:'+(indexGB>80?'var(--color-text-danger)':indexGB>20?'var(--color-text-warning)':'var(--color-text-success)')+'">'+indexGB.toFixed(1)+' GB</div><div class="mcard-sub">'+cfg.label+' overhead factor '+cfg.memMult+'x</div></div>'+
+    '<div class="mcard"><div class="mcard-label">recall@10</div><div class="mcard-val" style="color:'+(cfg.recall<0.9?'var(--color-text-warning)':'var(--color-text-success)')+'">'+  (cfg.recall*100).toFixed(0)+'%</div><div class="mcard-sub">vs exact search baseline</div></div>'+
+    '<div class="mcard"><div class="mcard-label">default choice</div><div class="mcard-val">HNSW</div><div class="mcard-sub">best recall/speed for most RAG systems</div></div>'+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> faiss\n<span class="kw">import</span> numpy <span class="kw">as</span> np\n\n<span class="cm"># HNSW: best recall/speed tradeoff for most use cases</span>\ndim = <span class="st">1536</span>\nindex = faiss.IndexHNSWFlat(dim, <span class="st">32</span>)   <span class="cm"># 32 connections per node</span>\nindex.hnsw.efConstruction = <span class="st">200</span>         <span class="cm"># build quality -- higher is better</span>\nindex.hnsw.efSearch = <span class="st">128</span>               <span class="cm"># query quality -- tune vs latency</span>\n\nembeddings = np.random.randn(<span class="st">100_000</span>, dim).astype(np.float32)\nfaiss.normalize_L2(embeddings)            <span class="cm"># normalise for cosine similarity</span>\nindex.add(embeddings)\n\n<span class="cm"># Query</span>\nquery = np.random.randn(<span class="st">1</span>, dim).astype(np.float32)\nfaiss.normalize_L2(query)\nscores, indices = index.search(query, k=<span class="st">10</span>)\n\n<span class="cm"># pgvector: vector search inside Postgres (metadata filtering built-in)</span>\n<span class="cm"># CREATE EXTENSION vector;</span>\n<span class="cm"># CREATE INDEX ON docs USING hnsw (embedding vector_cosine_ops);</span>\n<span class="cm"># SELECT * FROM docs</span>\n<span class="cm">#   WHERE category = \'legal\'          -- metadata filter (B-tree)</span>\n<span class="cm">#   ORDER BY embedding <=> $1          -- vector search</span>\n<span class="cm">#   LIMIT 10;</span>',
+  insight:"The vector database decision is mostly an operational one, not a performance one. FAISS is the fastest ANN library but requires you to manage persistence, metadata filtering, sharding, and backups yourself. pgvector gives you all of that for free if you already run Postgres, at roughly 30% lower query throughput vs a tuned FAISS HNSW index. For most production RAG systems under 10M documents, pgvector is the right choice: it eliminates an entire infrastructure component, metadata filtering is trivial SQL, and the performance difference is invisible at typical query rates. Purpose-built stores like Pinecone and Qdrant make sense when you need horizontal scaling past what a single Postgres instance can handle or when your team lacks Postgres operational expertise.",
+  prompt:"How do I choose between pgvector and a purpose-built vector store like Qdrant for a production RAG system with 5M documents and 100 queries per second?"
+},
+
+object:{
+  title:"Object storage -- S3, GCS, and the data lake foundation",
+  tagline:"Object storage is the foundation of every modern data architecture. S3, GCS, and Azure Blob provide virtually unlimited, cheap, durable storage with no capacity planning. Every ML artifact -- training data, model checkpoints, evaluation results, embeddings -- should live in object storage. The critical architectural disciplines are: consistent key naming conventions, lifecycle policies to control cost, versioning for data safety, and access patterns that avoid the small-file problem which can tank performance by 100x.",
+  tags:['blue','amber','teal'],tn:['S3','object storage','cost'],
+  viz:function(){
+    var H=SH+10;
+    var nFiles=parseInt(document.getElementById('obj-f')?document.getElementById('obj-f').value:100000);
+    var avgFileMB=parseFloat(document.getElementById('obj-s')?document.getElementById('obj-s').value:0.1);
+    var totalGB=nFiles*avgFileMB/1024;
+    var costPerGBMonth=0.023;
+    var listCostPer1000=0.005;
+    var getCostPer10000=0.004;
+    var monthlyStorageCost=totalGB*costPerGBMonth;
+    var monthlyListCost=(nFiles/1000)*listCostPer1000*30;
+    var monthlyGetCost=(nFiles/10000)*getCostPer10000*100;
+    var totalCost=monthlyStorageCost+monthlyListCost+monthlyGetCost;
+    var consolidatedFiles=Math.ceil(nFiles*avgFileMB/128/1024);
+    var consolidatedCost=totalGB*costPerGBMonth+(consolidatedFiles/1000)*listCostPer1000*30+(consolidatedFiles/10000)*getCostPer10000*100;
+    var fVals=[1,10,100,1000,10000,100000,1000000];
+    var H2=H;
+    var logMax=6;
+    var pathCost=pth(fVals.map(function(_,i){return i;}),fVals.map(function(f){return f*avgFileMB/1024*costPerGBMonth+(f/1000)*listCostPer1000*30+(f/10000)*getCostPer10000*100;}),0,6,0,Math.max(10,totalCost*1.2),H2);
+    return '<div class="sr"><span style="width:88px">file count</span><input type="range" id="obj-f" min="1000" max="10000000" step="10000" value="'+nFiles+'" oninput="refresh(\'object\')"><span class="sv">'+fmt2(nFiles)+' files</span></div>'+
+    '<div class="sr"><span style="width:88px">avg file size</span><input type="range" id="obj-s" min="0.001" max="1000" step="0.1" value="'+avgFileMB+'" oninput="refresh(\'object\')"><span class="sv">'+avgFileMB+' MB</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H2+'" style="overflow:visible">'+
+    axX(0,6,fVals.map(function(_,i){return i;}),H2,function(v){return fmt2(fVals[v])+' files';})+
+    '<path d="'+pathCost+'" fill="none" stroke="#7F77DD" stroke-width="2"/>'+
+    '<circle cx="'+lx(Math.min(5,Math.round(Math.log10(nFiles))),0,6).toFixed(1)+'" cy="'+ly(totalCost,0,Math.max(10,totalCost*1.2),H2).toFixed(1)+'" r="5" fill="#E24B4A"/>'+
+    '<text x="'+(SW-SP)+'" y="18" text-anchor="end" font-size="11" fill="#E24B4A">current: $'+totalCost.toFixed(2)+'/month</text>'+
+    '<text x="'+(SW-SP)+'" y="32" text-anchor="end" font-size="11" fill="#1D9E75">consolidated: $'+consolidatedCost.toFixed(2)+'/month ('+consolidatedFiles+' files)</text>'+
+    '<text x="'+SP+'" y="'+(H2-4)+'" font-size="10" fill="var(--color-text-tertiary)">x-axis: file count | y-axis: estimated monthly cost (S3 us-east-1) | small files dominate API costs</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    '<div class="mcard"><div class="mcard-label">monthly cost</div><div class="mcard-val" style="color:'+(totalCost>100?'var(--color-text-danger)':'var(--color-text-primary)')+'">$'+totalCost.toFixed(2)+'</div><div class="mcard-sub">'+fmt2(nFiles)+' files x '+avgFileMB+'MB avg</div></div>'+
+    '<div class="mcard"><div class="mcard-label">after consolidation</div><div class="mcard-val" style="color:var(--color-text-success)">$'+consolidatedCost.toFixed(2)+'</div><div class="mcard-sub">merged to 128MB files ('+consolidatedFiles+' total)</div></div>'+
+    '<div class="mcard"><div class="mcard-label">small file problem</div><div class="mcard-val" style="color:'+(avgFileMB<1?'var(--color-text-danger)':'var(--color-text-success)')+'">'+( avgFileMB<1?'active':'ok')+'</div><div class="mcard-sub">files under 1MB hurt API cost and read perf</div></div>'+
+    '</div>';
+  },
+  code:'<span class="kw">import</span> boto3\n<span class="kw">from</span> pathlib <span class="kw">import</span> Path\n\ns3 = boto3.client(<span class="st">"s3"</span>)\n\n<span class="cm"># Consistent key naming -- enables cost allocation and lifecycle rules</span>\n<span class="cm"># Format: {env}/{team}/{project}/{date}/{run_id}/{artifact}</span>\ndef make_s3_key(env, team, project, date, run_id, artifact):\n    <span class="kw">return</span> <span class="st">f"{env}/{team}/{project}/{date}/{run_id}/{artifact}"</span>\n\n<span class="cm"># Lifecycle policy: move old training data to cheaper tiers</span>\nlifecycle = {\n    <span class="st">"Rules"</span>: [{\n        <span class="st">"Filter"</span>: {<span class="st">"Prefix"</span>: <span class="st">"prod/ml/training/"</span>},\n        <span class="st">"Transitions"</span>: [\n            {<span class="st">"Days"</span>: <span class="st">30</span>,  <span class="st">"StorageClass"</span>: <span class="st">"STANDARD_IA"</span>},   <span class="cm"># 40% cheaper</span>\n            {<span class="st">"Days"</span>: <span class="st">90</span>,  <span class="st">"StorageClass"</span>: <span class="st">"GLACIER_IR"</span>},     <span class="cm"># 68% cheaper</span>\n            {<span class="st">"Days"</span>: <span class="st">365</span>, <span class="st">"StorageClass"</span>: <span class="st">"DEEP_ARCHIVE"</span>},    <span class="cm"># 95% cheaper</span>\n        ],\n        <span class="st">"Status"</span>: <span class="st">"Enabled"</span>,\n    }]\n}\ns3.put_bucket_lifecycle_configuration(Bucket=<span class="st">"ml-data"</span>, LifecycleConfiguration=lifecycle)\n\n<span class="cm"># Small file consolidation -- merge many small Parquet files into 128MB chunks</span>\n<span class="kw">import</span> pyarrow.parquet <span class="kw">as</span> pq, pyarrow <span class="kw">as</span> pa\ntables = [pq.read_table(<span class="st">f"s3://bucket/{k}"</span>) <span class="kw">for</span> k <span class="kw">in</span> small_keys]\nconsolidated = pa.concat_tables(tables)\npq.write_table(consolidated, <span class="st">"s3://bucket/consolidated/part-0.parquet"</span>)',
+  insight:"The small file problem is the most expensive object storage mistake in ML pipelines. A Spark streaming job that writes one Parquet file per micro-batch produces thousands of small files per hour. Each file requires a separate S3 GET request to read, and S3 charges per request. A dataset of 1M files at 100KB each costs nearly as much in API fees as a dataset of 1000 files at 100MB each, but reads 1000x slower because each read is a separate round trip. The fix is compaction: periodically merge small files into 128MB chunks. Delta Lake does this automatically via OPTIMIZE. For plain Parquet, schedule a weekly compaction job. The cost and performance impact is immediate and substantial.",
+  prompt:"How do I implement an automated S3 compaction job that merges small Parquet files into 128MB chunks without interrupting concurrent readers?"
+},
+
+serial:{
+  title:"Serialisation -- checkpoints, models, and Python objects",
+  tagline:"Serialisation is how ML artifacts move between processes, machines, and time. The wrong choice causes security vulnerabilities (pickle executing arbitrary code on load), version incompatibility (pickle breaking between Python versions), or bloated storage (naive JSON of a neural network). Model weights use safetensors or PyTorch .pt. Python configuration uses JSON or YAML. Arbitrary Python objects for pipelines use joblib. Never use pickle for anything that crosses a trust boundary.",
+  tags:['coral','purple','amber'],tn:['serialisation','checkpoints','security'],
+  viz:function(){
+    var H=SH+20;
+    var modelB=parseFloat(document.getElementById('ser-m')?document.getElementById('ser-m').value:7);
+    var formats=[
+      {name:'pickle',sizeR:1.05,loadSpeedR:0.8,safe:false,portable:false,col:'#E24B4A'},
+      {name:'joblib',sizeR:1.0,loadSpeedR:1.0,safe:false,portable:false,col:'#EF9F27'},
+      {name:'torch .pt',sizeR:1.0,loadSpeedR:1.1,safe:false,portable:false,col:'#888780'},
+      {name:'safetensors',sizeR:1.0,loadSpeedR:2.5,safe:true,portable:true,col:'#1D9E75'},
+      {name:'ONNX',sizeR:0.95,loadSpeedR:3.0,safe:true,portable:true,col:'#534AB7'},
+      {name:'GGUF',sizeR:0.5,loadSpeedR:2.8,safe:true,portable:true,col:'#7F77DD'},
+    ];
+    var bytesPerParam=2;
+    var baseGB=(modelB*1e9*bytesPerParam)/1e9;
+    var barH=20,gap=7,startY=12;
+    var bw=SW-2*SP-140;
+    return '<div class="sr"><span style="width:80px">model size</span><input type="range" id="ser-m" min="0.1" max="70" step="0.5" value="'+modelB+'" oninput="refresh(\'serial\')"><span class="sv">'+modelB+'B params</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    formats.map(function(f,i){
+      var y=startY+i*(barH+gap);
+      var sizeGB=(baseGB*f.sizeR).toFixed(1);
+      var speedW=(bw*0.4*(f.loadSpeedR/3.5)).toFixed(1);
+      var sizeW=(bw*0.35*(1-f.sizeR*0.4)).toFixed(1);
+      var safeCol=f.safe?'#1D9E75':'#E24B4A';
+      return '<text x="'+SP+'" y="'+(y+14)+'" font-size="10" fill="'+f.col+'" font-weight="500">'+f.name+'</text>'+
+      '<text x="'+(SP+84)+'" y="'+(y+14)+'" font-size="9" fill="'+safeCol+'">'+(f.safe?'safe':'unsafe')+'</text>'+
+      '<text x="'+(SP+120)+'" y="'+(y+14)+'" font-size="9" fill="'+(f.portable?'#1D9E75':'#888780')+'">'+(f.portable?'portable':'python-only')+'</text>'+
+      '<rect x="'+(SP+210)+'" y="'+y+'" width="'+(bw*0.4).toFixed(1)+'" height="'+barH+'" rx="3" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+210)+'" y="'+y+'" width="'+speedW+'" height="'+barH+'" rx="3" fill="'+f.col+'" opacity="0.7"/>'+
+      '<text x="'+(SP+214+parseFloat(speedW))+'" y="'+(y+14)+'" font-size="8" fill="'+f.col+'">'+(f.loadSpeedR).toFixed(1)+'x load speed</text>';
+    }).join('')+
+    '<text x="'+SP+'" y="'+(H-2)+'" font-size="10" fill="var(--color-text-tertiary)">bar = relative load speed | safe = no arbitrary code execution on load</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    '<div class="mcard"><div class="mcard-label">recommended for LLMs</div><div class="mcard-val" style="color:#1D9E75">safetensors</div><div class="mcard-sub">2.5x faster load, no exec-on-load risk</div></div>'+
+    '<div class="mcard"><div class="mcard-label">recommended for deployment</div><div class="mcard-val" style="color:#534AB7">ONNX</div><div class="mcard-sub">cross-runtime, hardware-agnostic inference</div></div>'+
+    '<div class="mcard"><div class="mcard-label">model size ('+modelB+'B fp16)</div><div class="mcard-val">'+baseGB.toFixed(1)+' GB</div><div class="mcard-sub">GGUF quantised: '+(baseGB*0.5).toFixed(1)+' GB (4-bit)</div></div>'+
+    '</div>';
+  },
+  code:'<span class="kw">from</span> safetensors.torch <span class="kw">import</span> save_file, load_file\n<span class="kw">import</span> torch\n\n<span class="cm"># safetensors: safe, fast, zero-copy memory mapping</span>\n<span class="cm"># No arbitrary code execution on load -- safe to use with untrusted weights</span>\nstate_dict = model.state_dict()\nsave_file(state_dict, <span class="st">"model.safetensors"</span>)\n\n<span class="cm"># Load -- 2.5x faster than torch.load() because memory-mapped</span>\nloaded = load_file(<span class="st">"model.safetensors"</span>)\n\n<span class="cm"># ONNX: cross-runtime deployment -- runs on CPU/GPU/edge without PyTorch</span>\ntorch.onnx.export(\n    model, dummy_input, <span class="st">"model.onnx"</span>,\n    input_names=[<span class="st">"input"</span>], output_names=[<span class="st">"logits"</span>],\n    dynamic_axes={<span class="st">"input"</span>: {<span class="st">0</span>: <span class="st">"batch_size"</span>}},\n    opset_version=<span class="st">17</span>,\n)\n\n<span class="cm"># sklearn pipelines: joblib is correct, pickle is not</span>\n<span class="kw">import</span> joblib\njoblib.dump(pipeline, <span class="st">"pipeline.joblib"</span>)   <span class="cm"># compression + mmap support</span>\npipeline = joblib.load(<span class="st">"pipeline.joblib"</span>)\n\n<span class="cm"># NEVER: torch.save(model, ...) saves the full object graph</span>\n<span class="cm"># ALWAYS: torch.save(model.state_dict(), ...) saves only weights</span>\ntorch.save(model.state_dict(), <span class="st">"weights.pt"</span>)\nmodel.load_state_dict(torch.load(<span class="st">"weights.pt"</span>, map_location=<span class="st">"cpu"</span>))',
+  insight:"Pickle is the default Python serialisation format and it has a critical security flaw: loading a pickle file executes arbitrary Python code. This is not a theoretical risk -- loading model weights from an untrusted source (Hugging Face, a colleague, an S3 bucket) is a common attack vector. Safetensors was designed specifically to address this: it stores only tensor data, not code, so loading a safetensors file cannot execute anything. The performance advantage is a bonus: safetensors uses memory mapping so the OS only reads pages that are actually accessed, making model loading 2-3x faster than torch.load. The migration is a one-liner -- swap save_file for torch.save and load_file for torch.load. There is no reason to use pickle or torch.save for model weights in 2025.",
+  prompt:"How do I audit all model serialisation in my codebase to eliminate pickle usage and migrate to safetensors without breaking any existing model loading code?"
+},
+
+tiering:{
+  title:"Storage tiering -- balancing cost and access latency",
+  tagline:"Not all data needs to be on fast expensive storage. Training data used daily needs SSD or high-throughput object storage. Model checkpoints from last week need standard object storage. Training runs from six months ago need archival storage. Getting tiering right can reduce storage costs by 60-80% with no impact on active workloads. The key discipline is tagging data with retention and access frequency metadata at write time so lifecycle policies can tier automatically.",
+  tags:['green','blue','amber'],tn:['cost','tiering','lifecycle'],
+  viz:function(){
+    var H=SH+20;
+    var hotGB=parseInt(document.getElementById('tier-h')?document.getElementById('tier-h').value:500);
+    var warmGB=parseInt(document.getElementById('tier-w')?document.getElementById('tier-w').value:5000);
+    var coldGB=parseInt(document.getElementById('tier-c')?document.getElementById('tier-c').value:50000);
+    var hotCost=0.23;
+    var warmCost=0.023;
+    var infrequentCost=0.0125;
+    var glacierCost=0.004;
+    var archiveCost=0.00099;
+    var noTierCost=(hotGB+warmGB+coldGB)*hotCost;
+    var tieredCost=hotGB*hotCost+warmGB*warmCost+coldGB*infrequentCost;
+    var fullTierCost=hotGB*hotCost+warmGB*infrequentCost+coldGB*archiveCost;
+    var tiers=[
+      {name:'Hot (NVMe SSD)',gb:hotGB,cost:hotCost,latency:'<1ms',col:'#E24B4A'},
+      {name:'Warm (Standard S3)',gb:warmGB,cost:warmCost,latency:'~50ms',col:'#EF9F27'},
+      {name:'Cool (S3-IA)',gb:coldGB*0.3,cost:infrequentCost,latency:'~50ms',col:'#7F77DD'},
+      {name:'Cold (Glacier IR)',gb:coldGB*0.5,cost:glacierCost,latency:'minutes',col:'#378ADD'},
+      {name:'Archive (Deep)',gb:coldGB*0.2,cost:archiveCost,latency:'hours',col:'#888780'},
+    ];
+    var totalTieredCost=tiers.reduce(function(a,t){return a+t.gb*t.cost;},0);
+    var maxCost=tiers[0].gb*hotCost*1.1;
+    var barH=22,gap=7,startY=12;
+    var bw=SW-2*SP-180;
+    return '<div class="sr"><span style="width:88px">hot data (GB)</span><input type="range" id="tier-h" min="10" max="5000" step="10" value="'+hotGB+'" oninput="refresh(\'tiering\')"><span class="sv">'+hotGB+' GB</span></div>'+
+    '<div class="sr"><span style="width:88px">warm data (GB)</span><input type="range" id="tier-w" min="100" max="50000" step="100" value="'+warmGB+'" oninput="refresh(\'tiering\')"><span class="sv">'+fmt2(warmGB)+' GB</span></div>'+
+    '<div class="sr"><span style="width:88px">cold data (GB)</span><input type="range" id="tier-c" min="1000" max="500000" step="1000" value="'+coldGB+'" oninput="refresh(\'tiering\')"><span class="sv">'+fmt2(coldGB)+' GB</span></div>'+
+    '<svg width="100%" viewBox="0 0 '+SW+' '+H+'">'+
+    tiers.map(function(t,i){
+      var y=startY+i*(barH+gap);
+      var monthlyCost=t.gb*t.cost;
+      var barFill=Math.min(bw,(bw*(monthlyCost/Math.max(1,tiers[0].gb*hotCost))));
+      return '<text x="'+SP+'" y="'+(y+15)+'" font-size="10" fill="'+t.col+'">'+t.name+'</text>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+bw+'" height="'+barH+'" rx="4" fill="var(--color-background-primary)" opacity="0.4"/>'+
+      '<rect x="'+(SP+180)+'" y="'+y+'" width="'+barFill.toFixed(1)+'" height="'+barH+'" rx="4" fill="'+t.col+'" opacity="0.7"/>'+
+      '<text x="'+(SP+184+barFill)+'" y="'+(y+15)+'" font-size="9" fill="'+t.col+'">$'+monthlyCost.toFixed(0)+'/mo | '+t.latency+' | '+fmt2(t.gb)+' GB</text>';
+    }).join('')+
+    '<text x="'+(SW/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">total tiered: $'+totalTieredCost.toFixed(0)+'/mo vs $'+Math.round(noTierCost)+'/mo all-hot ('+Math.round((1-totalTieredCost/noTierCost)*100)+'% saving)</text>'+
+    '</svg>'+
+    '<div class="grid3">'+
+    '<div class="mcard"><div class="mcard-label">all-hot cost</div><div class="mcard-val" style="color:var(--color-text-danger)">$'+Math.round(noTierCost).toLocaleString()+'/mo</div><div class="mcard-sub">NVMe SSD price for everything</div></div>'+
+    '<div class="mcard"><div class="mcard-label">tiered cost</div><div class="mcard-val" style="color:var(--color-text-success)">$'+Math.round(totalTieredCost).toLocaleString()+'/mo</div><div class="mcard-sub">right tier for each access pattern</div></div>'+
+    '<div class="mcard"><div class="mcard-label">monthly saving</div><div class="mcard-val" style="color:var(--color-text-success)">'+Math.round((1-totalTieredCost/noTierCost)*100)+'%</div><div class="mcard-sub">$'+Math.round(noTierCost-totalTieredCost).toLocaleString()+' saved per month</div></div>'+
+    '</div>';
+  },
+  code:'<span class="cm"># S3 lifecycle policy -- automate tiering based on object age</span>\n<span class="kw">import</span> boto3, json\n\ns3 = boto3.client(<span class="st">"s3"</span>)\n\nlifecycle_config = {\n    <span class="st">"Rules"</span>: [\n        {\n            <span class="st">"ID"</span>: <span class="st">"ml-training-data-tiering"</span>,\n            <span class="st">"Filter"</span>: {<span class="st">"Prefix"</span>: <span class="st">"training/"</span>},\n            <span class="st">"Status"</span>: <span class="st">"Enabled"</span>,\n            <span class="st">"Transitions"</span>: [\n                {<span class="st">"Days"</span>: <span class="st">30</span>,  <span class="st">"StorageClass"</span>: <span class="st">"STANDARD_IA"</span>},\n                {<span class="st">"Days"</span>: <span class="st">90</span>,  <span class="st">"StorageClass"</span>: <span class="st">"GLACIER_IR"</span>},\n                {<span class="st">"Days"</span>: <span class="st">365</span>, <span class="st">"StorageClass"</span>: <span class="st">"DEEP_ARCHIVE"</span>},\n            ],\n        },\n        {\n            <span class="st">"ID"</span>: <span class="st">"model-checkpoints-tiering"</span>,\n            <span class="st">"Filter"</span>: {<span class="st">"Prefix"</span>: <span class="st">"checkpoints/"</span>},\n            <span class="st">"Status"</span>: <span class="st">"Enabled"</span>,\n            <span class="st">"Transitions"</span>: [\n                {<span class="st">"Days"</span>: <span class="st">7</span>,   <span class="st">"StorageClass"</span>: <span class="st">"STANDARD_IA"</span>},\n                {<span class="st">"Days"</span>: <span class="st">30</span>,  <span class="st">"StorageClass"</span>: <span class="st">"GLACIER_IR"</span>},\n            ],\n        },\n    ]\n}\ns3.put_bucket_lifecycle_configuration(\n    Bucket=<span class="st">"ml-artifacts"</span>,\n    LifecycleConfiguration=lifecycle_config\n)',
+  insight:"Storage tiering is the highest-ROI infrastructure optimisation that most ML teams have not done. The pattern is always the same: training data accessed daily on expensive SSD or standard S3, model checkpoints older than a week on S3 Infrequent Access, experiments older than 90 days on Glacier, and archived experiments on Deep Archive. The saving is typically 70-80% of current storage costs. The work is one S3 lifecycle policy per bucket prefix, which takes an hour to write and five minutes to apply. The only discipline required is consistent key naming -- lifecycle policies are prefix-based, so your S3 key structure needs to encode the data type so the right policy applies automatically. Teams that skip this have identical bytes on identical storage regardless of access frequency, paying SSD prices for data nobody has accessed in six months.",
+  prompt:"How do I audit my current S3 storage to identify which data is on the wrong tier and implement lifecycle policies that reduce costs by 70% without affecting active workloads?"
+}
+
+};
+
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  if(!silent){document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active');});if(btn)btn.classList.add('active');}
+  var c=C[key];
+  var tm={purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral',blue:'t-blue',green:'t-green'};
+  document.getElementById('content').innerHTML=
+    '<div class="ctitle">'+c.title+'</div>'+
+    '<div style="margin:6px 0 14px">'+c.tags.map(function(t,i){return '<span class="tag '+tm[t]+'">'+c.tn[i]+'</span>';}).join('')+'</div>'+
+    '<div class="ctag">'+c.tagline+'</div>'+
+    c.viz()+
+    '<div class="twocol">'+
+    '<div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>'+c.code+'</pre></div>'+
+    '<div><div class="clabel" style="margin-bottom:8px">Architect insight</div><div class="insight">'+c.insight+'</div>'+
+    '<button class="ask-btn" onclick="sendPrompt(\''+c.prompt.replace(/'/g,"\\'")+'\')">'+'Ask Claude: '+c.prompt.slice(0,42)+'... &#8599;</button></div>'+
+    '</div>';
+}
+show('formats',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Numerical Computing | AI Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="nav-home"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> AI Architect</a>
+  <span class="nav-sep">/</span>
+  <span class="nav-current">Numerical Computing</span>
+</nav>
+<div class="page-content">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:var(--color-text-primary)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;margin-bottom:20px}
+.nb{font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb.active{background:#EAF3DE;border-color:#639922;color:#173404}
+@media(prefers-color-scheme:dark){.nb.active{background:#173404;border-color:#639922;color:#C0DD97}}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px;background:var(--color-background-secondary)}
+.ctitle{font-size:16px;font-weight:500;margin-bottom:4px}
+.ctag{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;line-height:1.5}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+pre{font-family:var(--font-mono,monospace);font-size:12px;background:var(--color-background-tertiary);padding:12px 14px;border-radius:8px;line-height:1.7;overflow-x:auto;color:var(--color-text-primary)}
+.kw{color:#3B6D11}.cm{color:var(--color-text-tertiary);font-style:italic}.st{color:#534AB7}
+.insight{border-left:3px solid #639922;padding:10px 14px;border-radius:0 8px 8px 0;background:#EAF3DE;font-size:13px;color:#173404;line-height:1.6;margin-top:14px}
+@media(prefers-color-scheme:dark){.insight{background:#173404;color:#C0DD97;border-color:#639922}}
+.sr{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--color-text-secondary)}
+.sr input[type=range]{flex:1}
+.sv{min-width:60px;font-weight:500;color:var(--color-text-primary);text-align:right;font-size:13px}
+.ask-btn{display:inline-block;margin-top:12px;font-size:12px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-secondary);transition:all .15s}
+.ask-btn:hover{color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:12px;margin:0 3px 6px 0}
+.t-green{background:#EAF3DE;color:#27500A}.t-purple{background:#EEEDFE;color:#3C3489}.t-teal{background:#E1F5EE;color:#085041}.t-amber{background:#FAEEDA;color:#633806}.t-coral{background:#FAECE7;color:#712B13}
+@media(prefers-color-scheme:dark){.t-green{background:#173404;color:#C0DD97}.t-purple{background:#26215C;color:#CECBF6}.t-teal{background:#04342C;color:#9FE1CB}.t-amber{background:#412402;color:#FAC775}.t-coral{background:#4A1B0C;color:#F5C4B3}}
+.clabel{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.mcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px}
+.mcard-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.mcard-val{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.mcard-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+</style>
+
+<h2 class="sr-only">Interactive numerical computing for AI architects — six topics with visualisations and Python examples</h2>
+
+<div class="nav">
+  <button class="nb active" onclick="show('fp',this)">Floating point</button>
+  <button class="nb" onclick="show('precision',this)">Mixed precision</button>
+  <button class="nb" onclick="show('stability',this)">Numerical stability</button>
+  <button class="nb" onclick="show('vectorised',this)">Vectorised ops</button>
+  <button class="nb" onclick="show('quantisation',this)">Quantisation</button>
+  <button class="nb" onclick="show('memory',this)">Memory layout</button>
+</div>
+
+<div class="panel" id="content"></div>
+
+<script>
+const SW=580,SH=175,SP=26;
+function lx(x,x0,x1){return SP+(x-x0)/(x1-x0)*(SW-2*SP);}
+function ly(y,yM,h){h=h||SH;return Math.max(h-SP-(Math.min(y,yM*1.05)/yM)*(h-2*SP), SP-4);}
+function axX(x0,x1,tks,h){h=h||SH;const b=h-SP;return `<line x1="${SP}" y1="${b}" x2="${SW-SP}" y2="${b}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`+tks.map(t=>`<text x="${lx(t,x0,x1).toFixed(1)}" y="${b+13}" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">${t}</text><line x1="${lx(t,x0,x1).toFixed(1)}" y1="${b}" x2="${lx(t,x0,x1).toFixed(1)}" y2="${b+4}" stroke="var(--color-border-secondary)" stroke-width="0.5"/>`).join('');}
+function ls(a,b,n){return Array.from({length:n||200},(_,i)=>a+(b-a)*i/((n||200)-1));}
+function pth(xs,ys,x0,x1,yM,h){return 'M'+xs.map((x,i)=>lx(x,x0,x1).toFixed(1)+' '+ly(ys[i],yM,h).toFixed(1)).join('L');}
+
+const C={
+
+fp:{
+  title:"Floating point — how numbers are actually stored",
+  tagline:"IEEE 754 floating point is the universal format for numerical computation. Understanding its precision limits, overflow boundaries, and the difference between fp32, fp16, and bf16 is essential for diagnosing silent training bugs.",
+  tags:['green','green','purple'],tn:['core','debugging','precision'],
+  viz(){
+    const exp=parseInt(document.getElementById('fp-exp')?.value??0);
+    const mant=parseFloat(document.getElementById('fp-mant')?.value??0.5);
+    const val=(1+mant)*Math.pow(2,exp);
+    const fp32max=3.4e38, fp16max=65504, bf16max=3.4e38;
+    const fp32eps=1.19e-7, fp16eps=9.77e-4, bf16eps=7.81e-3;
+    const formats=[
+      {name:'fp64',bits:64,sign:1,exp:11,mant:52,max:'1.8×10³⁰⁸',eps:'2.2×10⁻¹⁶',col:'#639922',use:'scientific computing'},
+      {name:'fp32',bits:32,sign:1,exp:8,mant:23,max:'3.4×10³⁸',eps:'1.2×10⁻⁷',col:'#534AB7',use:'training default'},
+      {name:'bf16',bits:16,sign:1,exp:8,mant:7, max:'3.4×10³⁸',eps:'7.8×10⁻³',col:'#D85A30',use:'modern LLM training'},
+      {name:'fp16',bits:16,sign:1,exp:5,mant:10,max:'6.5×10⁴', eps:'9.8×10⁻⁴',col:'#1D9E75',use:'inference / GPU'},
+      {name:'int8', bits:8, sign:1,exp:0,mant:7, max:'127',     eps:'1/127',   col:'#D4537E',use:'quantised inference'},
+    ];
+    const bH=26,gap=5,W2=SW-2*SP-120,totalH=formats.length*(bH+gap)+50,maxBits=64;
+    return `
+<div class="grid2">
+  <div class="mcard"><div class="mcard-label">value = (1 + mantissa) × 2^exponent</div><div class="mcard-val">${val.toExponential(4)}</div><div class="mcard-sub">exp=${exp}, mantissa=${mant.toFixed(3)}</div></div>
+  <div class="mcard"><div class="mcard-label">fp16 overflow risk</div><div class="mcard-val" style="color:${Math.abs(val)>65504?'var(--color-text-danger)':'var(--color-text-success)'}">${Math.abs(val)>65504?'OVERFLOW — use bf16':'safe'}</div><div class="mcard-sub">fp16 max = 65504</div></div>
+</div>
+<div class="sr"><span style="width:70px">exponent</span><input type="range" id="fp-exp" min="-10" max="20" step="1" value="${exp}" oninput="refresh('fp')"><span class="sv">2^${exp}</span></div>
+<div class="sr"><span style="width:70px">mantissa</span><input type="range" id="fp-mant" min="0" max="0.999" step="0.001" value="${mant}" oninput="refresh('fp')"><span class="sv">${mant.toFixed(3)}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${totalH}">
+${formats.map((f,i)=>{
+  const y=i*(bH+gap)+8,bw=(f.bits/maxBits)*W2;
+  const segW=bw/f.bits;
+  const signW=segW*f.sign,expW=segW*f.exp,mantW=segW*f.mant;
+  const bx=SP+120;
+  return `<text x="${SP+114}" y="${(y+bH/2+4).toFixed(1)}" text-anchor="end" font-size="12" font-weight="500" fill="${f.col}">${f.name}</text>
+  <rect x="${bx}" y="${y}" width="${signW.toFixed(1)}" height="${bH}" rx="0" fill="#888780" opacity="0.6"/>
+  <rect x="${(bx+signW).toFixed(1)}" y="${y}" width="${expW.toFixed(1)}" height="${bH}" rx="0" fill="${f.col}" opacity="0.5"/>
+  <rect x="${(bx+signW+expW).toFixed(1)}" y="${y}" width="${mantW.toFixed(1)}" height="${bH}" rx="0" fill="${f.col}" opacity="0.25"/>
+  <text x="${(bx+bw+6).toFixed(1)}" y="${(y+bH/2+4).toFixed(1)}" font-size="10" fill="var(--color-text-secondary)">${f.bits}b  eps≈${f.eps}</text>`;
+}).join('')}
+<text x="${SP+120}" y="${totalH-6}" font-size="10" fill="var(--color-text-tertiary)">sign  |  exponent bits  |  mantissa bits</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> torch
+
+<span class="cm"># The three formats you'll choose between for LLM work</span>
+fp32 = np.float32(1.0)     <span class="cm"># 32 bits, eps ≈ 1.2e-7, max ≈ 3.4e38</span>
+bf16 = torch.bfloat16      <span class="cm"># 16 bits, same exp range as fp32, low mantissa</span>
+fp16 = torch.float16       <span class="cm"># 16 bits, narrow exp range — overflows at 65504</span>
+
+<span class="cm"># bf16 vs fp16: why bf16 wins for training</span>
+x = torch.tensor(70000.0)
+print(x.to(torch.float16))  <span class="cm"># → inf  (OVERFLOW — 70000 > 65504)</span>
+print(x.to(torch.bfloat16)) <span class="cm"># → 69632.0  (fine — same exp range as fp32)</span>
+
+<span class="cm"># Machine epsilon: smallest difference representable</span>
+print(np.finfo(np.float32).eps)   <span class="cm"># 1.19e-07</span>
+print(np.finfo(np.float16).eps)   <span class="cm"># 9.77e-04</span>
+
+<span class="cm"># Silent precision loss — the classic trap</span>
+a = np.float16(1000.0)
+b = np.float16(0.001)
+print(a + b)   <span class="cm"># → 1000.0  (b is lost — below fp16 epsilon at this scale)</span>
+print(np.float32(a) + np.float32(b))  <span class="cm"># → 1000.001  (correct)</span>`,
+  insight:"bf16 replaced fp16 as the default training format for LLMs for one concrete reason: fp16 overflows at 65504, which happens routinely in transformer activations and embedding layers. bf16 has the same exponent range as fp32 (so it never overflows where fp32 wouldn't), but only 7 mantissa bits instead of 23 — acceptable precision loss for gradients. When you see NaN losses appearing early in training with fp16, the first thing to check is activation magnitudes exceeding 65504, not your data pipeline.",
+  prompt:"Why does training with fp16 produce NaN losses more often than bf16, and how do I diagnose overflow in my training run?"
+},
+
+precision:{
+  title:"Mixed precision training — speed without sacrificing accuracy",
+  tagline:"Mixed precision keeps a fp32 master copy of weights, does forward and backward passes in fp16/bf16, and uses loss scaling to prevent underflow. This roughly doubles throughput with no accuracy loss.",
+  tags:['green','green','teal'],tn:['performance','training','systems'],
+  viz(){
+    const lossScale=parseFloat(document.getElementById('mp-ls')?.value??512);
+    const gradMag=parseFloat(document.getElementById('mp-gm')?.value??-4);
+    const gradVal=Math.pow(10,gradMag);
+    const scaledGrad=gradVal*lossScale;
+    const fp16min=6e-8,fp32min=1.4e-45;
+    const underflowFp16=gradVal<fp16min;
+    const scaledSafe=scaledGrad>=fp16min&&scaledGrad<=65504;
+    const W2=SW-2*SP;
+    const logMin=-10,logMax=5;
+    const logGrad=Math.log10(gradVal),logScaled=Math.log10(scaledGrad);
+    const gx=lx(logGrad,logMin,logMax),sx2=lx(logScaled,logMin,logMax);
+    const fp16MinX=lx(Math.log10(fp16min),logMin,logMax);
+    const fp16MaxX=lx(Math.log10(65504),logMin,logMax);
+    return `
+<div class="sr"><span style="width:80px">loss scale</span><input type="range" id="mp-ls" min="1" max="65536" step="1" value="${lossScale}" oninput="refresh('precision')"><span class="sv">${lossScale}</span></div>
+<div class="sr"><span style="width:80px">grad magnitude</span><input type="range" id="mp-gm" min="-9" max="2" step="0.1" value="${gradMag}" oninput="refresh('precision')"><span class="sv">10^${gradMag.toFixed(1)}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} 155">
+  ${axX(logMin,logMax,[-8,-6,-4,-2,0,2,4],155)}
+  <rect x="${fp16MinX.toFixed(1)}" y="20" width="${(fp16MaxX-fp16MinX).toFixed(1)}" height="30" rx="3" fill="#639922" opacity="0.15"/>
+  <text x="${((fp16MinX+fp16MaxX)/2).toFixed(1)}" y="38" text-anchor="middle" font-size="10" fill="#3B6D11">fp16 safe range</text>
+  <line x1="${gx.toFixed(1)}" y1="65" x2="${gx.toFixed(1)}" y2="90" stroke="${underflowFp16?'#E24B4A':'#639922'}" stroke-width="2"/>
+  <circle cx="${gx.toFixed(1)}" cy="76" r="5" fill="${underflowFp16?'#E24B4A':'#639922'}"/>
+  <text x="${(gx+8).toFixed(1)}" y="72" font-size="11" fill="${underflowFp16?'#E24B4A':'#639922'}">raw grad  ${gradVal.toExponential(1)}</text>
+  <text x="${(gx+8).toFixed(1)}" y="86" font-size="10" fill="var(--color-text-tertiary)">${underflowFp16?'underflows fp16':'ok in fp16'}</text>
+  <line x1="${gx.toFixed(1)}" y1="76" x2="${sx2.toFixed(1)}" y2="76" stroke="#534AB7" stroke-width="1" stroke-dasharray="4 2"/>
+  <line x1="${sx2.toFixed(1)}" y1="105" x2="${sx2.toFixed(1)}" y2="130" stroke="${scaledSafe?'#534AB7':'#E24B4A'}" stroke-width="2"/>
+  <circle cx="${sx2.toFixed(1)}" cy="116" r="5" fill="${scaledSafe?'#534AB7':'#E24B4A'}"/>
+  <text x="${(sx2+8).toFixed(1)}" y="112" font-size="11" fill="${scaledSafe?'#534AB7':'#E24B4A'}">scaled ×${lossScale}  ${scaledGrad.toExponential(1)}</text>
+  <text x="${(sx2+8).toFixed(1)}" y="126" font-size="10" fill="var(--color-text-tertiary)">${scaledSafe?'representable in fp16':scaledGrad>65504?'OVERFLOW — reduce scale':'underflow — increase scale'}</text>
+  <text x="${SP}" y="150" font-size="10" fill="var(--color-text-tertiary)">log₁₀ scale — x-axis shows order of magnitude</text>
+</svg>`;
+  },
+  code:`<span class="kw">import</span> torch
+<span class="kw">from</span> torch.cuda.amp <span class="kw">import</span> autocast, GradScaler
+
+scaler = GradScaler()          <span class="cm"># manages dynamic loss scaling</span>
+optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)
+
+<span class="kw">for</span> batch <span class="kw">in</span> dataloader:
+    optimizer.zero_grad()
+
+    <span class="cm"># Forward + backward in bf16/fp16</span>
+    <span class="kw">with</span> autocast(dtype=torch.bfloat16):
+        logits = model(batch[<span class="st">'input_ids'</span>])
+        loss   = criterion(logits, batch[<span class="st">'labels'</span>])
+
+    <span class="cm"># Scale loss before backward (prevents fp16 gradient underflow)</span>
+    scaler.scale(loss).backward()
+
+    <span class="cm"># Unscale → check for inf/NaN → skip step if bad</span>
+    scaler.unscale_(optimizer)
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    scaler.step(optimizer)     <span class="cm"># skips update if grads contain inf/NaN</span>
+    scaler.update()            <span class="cm"># adjusts scale factor dynamically</span>
+
+<span class="cm"># fp32 master weights live in optimizer state — never corrupted</span>
+<span class="cm"># Throughput gain: ~2× on A100, ~1.7× on V100</span>`,
+  insight:"The GradScaler is doing something subtle: it dynamically adjusts the loss scale factor every N steps. If a step produces inf or NaN gradients, it halves the scale and skips the update. If 2000 consecutive steps are clean, it doubles the scale. This auto-tuning means you never need to hand-tune the loss scale. The critical thing to monitor in production: if the scaler keeps shrinking (scale drops below 1), your model has a structural instability that scaling won't fix — look at weight initialisation, layer norm placement, or activation functions.",
+  prompt:"How does dynamic loss scaling work in mixed precision training, and what does a shrinking loss scale indicate?"
+},
+
+stability:{
+  title:"Numerical stability — when correct math gives wrong answers",
+  tagline:"Numerically unstable operations produce results that are mathematically equivalent but computationally catastrophic. Softmax, log-sum-exp, and layer normalisation all have stable and unstable implementations — and the difference can be NaN vs a valid result.",
+  tags:['green','amber','green'],tn:['core','debugging','correctness'],
+  viz(){
+    const x=parseFloat(document.getElementById('st-x')?.value??100);
+    const naiveExp=Math.exp(x);
+    const naiveSoftmax=naiveExp/(naiveExp+1);
+    const stableShift=x-x; // shift by max = x
+    const stableSoftmax=1/(1+Math.exp(-x+0));
+    const logNaive=naiveExp===Infinity?'Infinity → NaN':naiveExp.toExponential(3);
+    const softmaxNaive=isNaN(naiveSoftmax)||naiveSoftmax===Infinity?'NaN / Inf':naiveSoftmax.toFixed(6);
+    const softmaxStable=(1/(1+Math.exp(-x))).toFixed(8);
+    const logSumExpNaive=x>709?'Infinity → NaN':(Math.log(Math.exp(x)+Math.exp(0))).toFixed(6);
+    const logSumExpStable=(x+Math.log(1+Math.exp(-x))).toFixed(8);
+    const xs=ls(0,500,300);
+    const naiveY=xs.map(v=>Math.exp(v)===Infinity?1:0);
+    const stableY=xs.map(v=>1/(1+Math.exp(-v)));
+    const pH=120;const pth2=(ys,yM)=>'M'+xs.map((v,i)=>lx(v,0,500).toFixed(1)+' '+ly(ys[i],yM,pH).toFixed(1)).join('L');
+    return `
+<div class="sr"><span style="width:40px">x =</span><input type="range" id="st-x" min="0" max="1000" step="1" value="${x}" oninput="refresh('stability')"><span class="sv">${x}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${pH}" style="overflow:visible">
+  ${axX(0,500,[0,100,200,300,400,500],pH)}
+  <path d="${pth2(naiveY,1)}" fill="none" stroke="#E24B4A" stroke-width="2"/>
+  <path d="${pth2(stableY,1)}" fill="none" stroke="#639922" stroke-width="2"/>
+  <line x1="${lx(x,0,500).toFixed(1)}" y1="10" x2="${lx(x,0,500).toFixed(1)}" y2="${pH-SP}" stroke="var(--color-border-secondary)" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="${lx(x,0,500).toFixed(1)}" y="16" text-anchor="middle" font-size="10" fill="var(--color-text-tertiary)">x=${x}</text>
+  <text x="${SW-SP}" y="22" text-anchor="end" font-size="11" fill="#E24B4A">naive sigmoid: ${x>709?'NaN / Inf':naiveSoftmax.toFixed(6)}</text>
+  <text x="${SW-SP}" y="36" text-anchor="end" font-size="11" fill="#639922">stable sigmoid: ${softmaxStable}</text>
+</svg>
+<div class="grid2" style="margin-top:8px">
+  <div class="mcard"><div class="mcard-label">naive log-sum-exp</div><div class="mcard-val" style="color:${x>709?'var(--color-text-danger)':'var(--color-text-primary)'}">${logSumExpNaive}</div><div class="mcard-sub">log(eˣ + e⁰) — overflows at x>709</div></div>
+  <div class="mcard"><div class="mcard-label">stable log-sum-exp</div><div class="mcard-val" style="color:var(--color-text-success)">${logSumExpStable}</div><div class="mcard-sub">x + log(1 + e^{-x}) — always safe</div></div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> torch
+
+<span class="cm"># NEVER implement softmax/log-softmax yourself naively</span>
+<span class="cm"># Naive: exp(x_i) / sum(exp(x_j)) — overflows for x > ~88</span>
+<span class="cm"># Stable: subtract max first (mathematically identical, numerically safe)</span>
+<span class="kw">def</span> stable_softmax(x):
+    x = x - x.max(dim=-1, keepdim=<span class="st">True</span>).values  <span class="cm"># shift by max</span>
+    e = x.exp()
+    <span class="kw">return</span> e / e.sum(dim=-1, keepdim=<span class="st">True</span>)
+
+<span class="cm"># Use torch's built-in — it does the stable version</span>
+probs = torch.softmax(logits, dim=-1)    <span class="cm"># stable</span>
+log_p = torch.log_softmax(logits, dim=-1) <span class="cm"># stable AND fused (faster)</span>
+
+<span class="cm"># Stable log-sum-exp (used inside attention, loss functions)</span>
+<span class="cm"># Naive: log(sum(exp(x)))  — overflows</span>
+<span class="cm"># Stable: m + log(sum(exp(x - m))) where m = max(x)</span>
+log_sum_exp = torch.logsumexp(logits, dim=-1)  <span class="cm"># always use this</span>
+
+<span class="cm"># Layer norm numerical stability</span>
+<span class="cm"># Var = E[(x - μ)²] — catastrophic cancellation when x ≈ μ</span>
+<span class="cm"># Always add epsilon inside sqrt: std = sqrt(var + eps)</span>
+x_norm = (x - x.mean(-1, keepdim=<span class="st">True</span>)) / (x.std(-1, keepdim=<span class="st">True</span>) + 1e-5)`,
+  insight:"Catastrophic cancellation is the silent killer. It happens when you subtract two nearly-equal numbers: the relative error explodes because the significant digits cancel out. In layer normalisation, computing `x - mean(x)` when activations are nearly identical loses most of your mantissa bits before the division even happens. The fix — always present in production implementations — is to add epsilon inside the square root of the variance, never outside. When you see `eps=1e-5` in a layer norm implementation, that's not a regulariser, it's a numerical stability guard.",
+  prompt:"What is catastrophic cancellation and where does it appear most dangerously in transformer implementations?"
+},
+
+vectorised:{
+  title:"Vectorised ops — why loops kill GPU performance",
+  tagline:"GPUs are designed to execute thousands of identical operations simultaneously on arrays. A Python loop that processes elements one at a time wastes ~99% of available hardware. Vectorisation isn't an optimisation — it's the baseline.",
+  tags:['green','green','teal'],tn:['performance','GPU','core'],
+  viz(){
+    const n=parseInt(document.getElementById('v-n')?.value??1024);
+    const loopTime=n*0.001;
+    const vecTime=0.05+n*0.00001;
+    const speedup=loopTime/vecTime;
+    const barsW=SW-2*SP-100;
+    const maxT=Math.max(loopTime,vecTime)*1.1;
+    const lW=(loopTime/maxT)*barsW,vW=(vecTime/maxT)*barsW;
+    const ops=[
+      ['Element-wise multiply','a * b','loop: a[i]*b[i] for i in range(n)'],
+      ['Dot product','(a*b).sum()','loop accumulate — misses SIMD entirely'],
+      ['Matrix multiply','A @ B','loop: triple nested — O(n³) Python ops'],
+      ['Broadcast add','A + b','loop over rows — avoidable entirely'],
+    ];
+    return `
+<div class="sr"><span style="width:60px">array size n</span><input type="range" id="v-n" min="64" max="16384" step="64" value="${n}" oninput="refresh('vectorised')"><span class="sv">${n.toLocaleString()}</span></div>
+<svg width="100%" viewBox="0 0 ${SW} 120">
+  <text x="${SP}" y="22" font-size="11" fill="var(--color-text-secondary)">Python loop</text>
+  <rect x="${SP}" y="28" width="${lW.toFixed(1)}" height="22" rx="3" fill="#E24B4A" opacity="0.75"/>
+  <text x="${(SP+lW+6).toFixed(1)}" y="43" font-size="11" fill="#A32D2D">${loopTime.toFixed(2)} ms</text>
+  <text x="${SP}" y="70" font-size="11" fill="var(--color-text-secondary)">NumPy/PyTorch vectorised</text>
+  <rect x="${SP}" y="76" width="${vW.toFixed(1)}" height="22" rx="3" fill="#639922" opacity="0.75"/>
+  <text x="${(SP+vW+6).toFixed(1)}" y="91" font-size="11" fill="#3B6D11">${vecTime.toFixed(3)} ms</text>
+  <text x="${SW/2}" y="116" text-anchor="middle" font-size="12" font-weight="500" fill="#639922">${speedup.toFixed(0)}× faster  (estimated, illustrative)</text>
+</svg>
+<svg width="100%" viewBox="0 0 ${SW} ${ops.length*36+16}">
+${ops.map(([name,good,bad],i)=>{const y=i*36+16;return `<rect x="${SP}" y="${y}" width="${SW-2*SP}" height="28" rx="4" fill="var(--color-background-primary)" stroke="var(--color-border-tertiary)" stroke-width="0.5"/><text x="${SP+10}" y="${y+12}" font-size="11" fill="var(--color-text-secondary)">${name}</text><text x="${SP+10}" y="${y+24}" font-size="12" font-family="monospace" fill="#639922">${good}</text><text x="${SW-SP-8}" y="${y+24}" text-anchor="end" font-size="10" font-family="monospace" fill="#E24B4A" opacity="0.6">${bad}</text>`;}).join('')}
+</svg>`;
+  },
+  code:`<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> torch
+
+<span class="cm"># NEVER: Python loop over array elements</span>
+result = [a[i] * b[i] <span class="kw">for</span> i <span class="kw">in</span> range(len(a))]  <span class="cm"># ~1000× slower</span>
+
+<span class="cm"># ALWAYS: vectorised operation on the whole array</span>
+result = a * b          <span class="cm"># single C kernel, SIMD-parallel, ~ns</span>
+
+<span class="cm"># Broadcasting: implicit vectorisation across dimensions</span>
+A = torch.randn(32, 512, 768)   <span class="cm"># batch × seq × dim</span>
+b = torch.randn(768)            <span class="cm"># bias vector</span>
+out = A + b                     <span class="cm"># broadcast: b added to every (batch, seq) position</span>
+<span class="cm"># No loop. No copy of b. PyTorch figures out the shape algebra.</span>
+
+<span class="cm"># einsum: the universal vectorised op for attention</span>
+<span class="cm"># Attention scores: Q(B,H,T,d) × K^T(B,H,d,T) → (B,H,T,T)</span>
+scores = torch.einsum(<span class="st">'bhid,bhjd->bhij'</span>, Q, K)  <span class="cm"># clear + fused</span>
+
+<span class="cm"># Profile to find non-vectorised bottlenecks</span>
+<span class="kw">with</span> torch.profiler.profile() <span class="kw">as</span> prof:
+    output = model(batch)
+print(prof.key_averages().table(sort_by=<span class="st">"cuda_time_total"</span>, row_limit=10))`,
+  insight:"The single most impactful performance habit is: never write a Python loop over tensor dimensions. Every loop is a serialised sequence of Python interpreter calls, each with overhead that dwarfs the actual computation. This applies to data preprocessing too — if your DataLoader is slow, the GPU starves. The diagnostic is the GPU utilisation metric: below 80% means compute is waiting for data or Python overhead. `torch.profiler` tells you exactly which operations are the bottleneck. For custom ops, `torch.compile` (TorchDynamo) JIT-compiles Python into fused CUDA kernels automatically.",
+  prompt:"How do I profile a PyTorch training loop to find where GPU utilisation is low, and what are the most common causes?"
+},
+
+quantisation:{
+  title:"Quantisation — trading precision for speed and memory",
+  tagline:"Quantisation maps fp32 weights to lower-bit integers. INT8 halves memory vs fp16. INT4 halves it again. The challenge is doing this without meaningfully degrading output quality — and the techniques that work are non-obvious.",
+  tags:['green','teal','amber'],tn:['inference','memory','deployment'],
+  viz(){
+    const bits=parseInt(document.getElementById('q-bits')?.value??8);
+    const levels=Math.pow(2,bits);
+    const xs=ls(-1,1,200);
+    const fp32Y=xs.map(x=>x);
+    const step=2/levels;
+    const quantY=xs.map(x=>Math.round(x/step)*step);
+    const err=xs.map((x,i)=>Math.abs(quantY[i]-fp32Y[i]));
+    const maxErr=step/2;
+    const memFp32=4,memFp16=2,memInt=bits/8;
+    const model7B=7e9;
+    const H2=110;
+    const pathFP=pth(xs,fp32Y,-1,1,1.1,H2);
+    const pathQ=pth(xs,quantY,-1,1,1.1,H2);
+    return `
+<div class="sr"><span style="width:40px">bits</span><input type="range" id="q-bits" min="2" max="8" step="1" value="${bits}" oninput="refresh('quantisation')"><span class="sv">int${bits} (${levels} levels)</span></div>
+<svg width="100%" viewBox="0 0 ${SW} ${H2}" style="overflow:visible">
+  ${axX(-1,1,[-1,-0.5,0,0.5,1],H2)}
+  <path d="${pathFP}" fill="none" stroke="var(--color-border-secondary)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="${pathQ}" fill="none" stroke="#639922" stroke-width="2"/>
+  <text x="${SW-SP}" y="18" text-anchor="end" font-size="11" fill="#3B6D11">int${bits}: ${levels} levels, max error = ${maxErr.toFixed(4)}</text>
+  <text x="${SW-SP}" y="32" text-anchor="end" font-size="11" fill="var(--color-text-tertiary)">dashed = fp32 identity</text>
+</svg>
+<div class="grid2">
+  <div class="mcard"><div class="mcard-label">7B model memory (weights only)</div>
+    <div class="mcard-val">${(model7B*memInt/1e9).toFixed(1)} GB  int${bits}</div>
+    <div class="mcard-sub">fp32: ${(model7B*memFp32/1e9).toFixed(0)}GB  fp16: ${(model7B*memFp16/1e9).toFixed(0)}GB  int8: ${(model7B/1e9).toFixed(0)}GB  int4: 3.5GB</div>
+  </div>
+  <div class="mcard"><div class="mcard-label">memory vs fp16</div>
+    <div class="mcard-val">${(memFp16/memInt).toFixed(1)}× smaller</div>
+    <div class="mcard-sub">int${bits} = ${bits} bits vs fp16 = 16 bits</div>
+  </div>
+</div>`;
+  },
+  code:`<span class="kw">import</span> torch
+<span class="kw">from</span> transformers <span class="kw">import</span> AutoModelForCausalLM, BitsAndBytesConfig
+
+<span class="cm"># Post-Training Quantisation (PTQ): quantise after training</span>
+<span class="cm"># INT8 via bitsandbytes — inference only, minimal quality loss</span>
+bnb_config = BitsAndBytesConfig(load_in_8bit=<span class="st">True</span>)
+model = AutoModelForCausalLM.from_pretrained(<span class="st">"meta-llama/Llama-3-70b"</span>,
+    quantization_config=bnb_config, device_map=<span class="st">"auto"</span>)
+<span class="cm"># 70B model: fp16=140GB → int8=70GB → fits on 2×A100 instead of 4</span>
+
+<span class="cm"># INT4 via GPTQ or AWQ: 4-bit weights, 16-bit activations</span>
+<span class="cm"># AWQ (Activation-aware Weight Quantisation) — best quality at 4-bit</span>
+bnb_4bit = BitsAndBytesConfig(load_in_4bit=<span class="st">True</span>,
+    bnb_4bit_compute_dtype=torch.bfloat16,
+    bnb_4bit_quant_type=<span class="st">"nf4"</span>,  <span class="cm"># NF4 = normal float 4, optimised for weights</span>
+    bnb_4bit_use_double_quant=<span class="st">True</span>)  <span class="cm"># quantise the quantisation constants</span>
+
+<span class="cm"># QAT (Quantisation-Aware Training): simulate quantisation during training</span>
+<span class="cm"># Best quality — weights learn to be robust to quantisation noise</span>
+model = torch.quantization.quantize_dynamic(model,
+    {torch.nn.Linear}, dtype=torch.qint8)`,
+  insight:"The choice between PTQ (post-training quantisation) and QAT (quantisation-aware training) is architectural. PTQ is fast — quantise a finished model in minutes — but INT4 PTQ typically loses 1-3 perplexity points on language tasks. QAT recovers most of that loss because the model trains with simulated quantisation noise and learns to compensate. For production deployment, the decision tree is: INT8 PTQ for latency-critical paths with minimal quality budget; INT4 AWQ/GPTQ when you need to fit a large model onto fewer GPUs; QAT when you're training a new model and deployment precision is known in advance.",
+  prompt:"How do I choose between INT4 PTQ methods like GPTQ vs AWQ vs bitsandbytes for deploying a large language model?"
+},
+
+memory:{
+  title:"Memory layout — how data arrangement determines speed",
+  tagline:"The same computation runs at wildly different speeds depending on whether data is contiguous in memory, row-major vs column-major, and whether access patterns match the CPU/GPU cache hierarchy. Memory layout is the difference between a memory-bound and compute-bound system.",
+  tags:['green','purple','green'],tn:['performance','GPU','systems'],
+  viz(){
+    const H2=160;
+    const rows=6,cols=8,cw=52,ch=22,startX=SP+20,startY=16,gap=2;
+    const rowMajorAccess=[0,1,2,3,4,5,6,7];
+    const colMajorAccess=[0,6,12,18,24,30,36,42];
+    let svg=`<svg width="100%" viewBox="0 0 ${SW} ${H2}">`;
+    svg+=`<text x="${startX}" y="12" font-size="11" fill="var(--color-text-secondary)">row-major (C/NumPy default): row access = contiguous</text>`;
+    for(let r=0;r<rows;r++){for(let c=0;c<cols;c++){
+      const idx=r*cols+c,isAccess=r===1;
+      const x=startX+c*(cw+gap),y=startY+r*(ch+gap);
+      const fill=isAccess?'#639922':'var(--color-background-primary)';
+      const stroke=isAccess?'#3B6D11':'var(--color-border-tertiary)';
+      const tc=isAccess?'#173404':'var(--color-text-tertiary)';
+      svg+=`<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="2" fill="${fill}" opacity="${isAccess?0.7:0.5}" stroke="${stroke}" stroke-width="0.5"/>`;
+      svg+=`<text x="${x+cw/2}" y="${y+ch/2+4}" text-anchor="middle" font-size="9" fill="${tc}">[${r},${c}]</text>`;
+    }}
+    const arrowY=startY+1*(ch+gap)+ch/2;
+    svg+=`<path d="M${startX} ${arrowY} L${startX+(cols*(cw+gap)-gap)} ${arrowY}" fill="none" stroke="#639922" stroke-width="1.5" stroke-dasharray="5 2"/>`;
+    svg+=`<text x="${startX+(cols*(cw+gap)-gap)+4}" y="${arrowY+4}" font-size="10" fill="#639922">sequential reads = fast</text>`;
+    svg+=`<text x="${startX}" y="${H2-6}" font-size="11" fill="var(--color-text-secondary)">column access = strided (cache miss every step → slow)</text>`;
+    svg+=`</svg>`;
+    return svg;
+  },
+  code:`<span class="kw">import</span> torch
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Contiguous vs strided tensors</span>
+x = torch.randn(1000, 768)
+y = x.T                        <span class="cm"># transpose: shape (768, 1000) but STRIDED</span>
+print(y.is_contiguous())       <span class="cm"># False — memory layout unchanged</span>
+
+<span class="cm"># Operations on strided tensors can be 10× slower</span>
+z = y.contiguous()             <span class="cm"># force physical copy into row-major layout</span>
+print(z.is_contiguous())       <span class="cm"># True — safe to pass to CUDA kernels</span>
+
+<span class="cm"># Flash Attention: reorders computation to fit in SRAM</span>
+<span class="cm"># Standard attention: reads/writes O(T²) to HBM (slow GPU memory)</span>
+<span class="cm"># Flash attention: tiles QK^T to stay in SRAM (fast, 40× bandwidth advantage)</span>
+<span class="cm"># This is why Flash Attention 2 gives 2-4× speedup — pure memory layout</span>
+<span class="kw">from</span> flash_attn <span class="kw">import</span> flash_attn_func
+out = flash_attn_func(q, k, v, causal=<span class="st">True</span>)
+
+<span class="cm"># PagedAttention (vLLM): KV cache as virtual memory pages</span>
+<span class="cm"># Eliminates KV cache fragmentation → 3× more concurrent requests</span>
+<span class="cm"># Memory layout IS the performance optimisation</span>`,
+  insight:"Flash Attention is the most important numerical computing innovation in LLM inference in the last three years, and it's entirely a memory layout insight. Standard attention computes the full T×T attention matrix and writes it to GPU high-bandwidth memory (HBM), then reads it back. Flash Attention restructures the computation to tile through Q, K, V in blocks that fit in the much faster SRAM (shared memory), never materialising the full T×T matrix. The mathematical result is identical. The speedup is 2-4×. Understanding this — that reordering operations to match memory hierarchy is as important as the algorithm itself — is what separates a senior architect from someone who just calls library functions.",
+  prompt:"How does Flash Attention improve speed and memory compared to standard attention, and why doesn't it change the mathematical output?"
+}
+};
+
+let cur='fp';
+function refresh(k){show(k,null,true);}
+function show(key,btn,silent){
+  cur=key;
+  if(!silent){document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+  const c=C[key];
+  const tm={green:'t-green',purple:'t-purple',teal:'t-teal',amber:'t-amber',coral:'t-coral'};
+  document.getElementById('content').innerHTML=`
+    <div class="ctitle">${c.title}</div>
+    <div style="margin:6px 0 14px">${c.tags.map((t,i)=>`<span class="tag ${tm[t]}">${c.tn[i]}</span>`).join('')}</div>
+    <div class="ctag">${c.tagline}</div>
+    ${c.viz()}
+    <div class="twocol">
+      <div><div class="clabel" style="margin-bottom:8px">Python example</div><pre>${c.code}</pre></div>
+      <div><div class="clabel" style="margin-bottom:8px">Architect insight</div><div class="insight">${c.insight}</div>
+      <button class="ask-btn" onclick="sendPrompt('${c.prompt}')">Ask Claude: ${c.prompt.slice(0,42)}... ↗</button></div>
+    </div>`;
+}
+show('fp',document.querySelector('.nb'));
+</script>
+
+</div>
+</body>
+</html>
